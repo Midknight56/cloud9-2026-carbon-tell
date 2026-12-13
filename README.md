@@ -5,7 +5,7 @@
 | Criterion | What to try |
 | --- | --- |
 | Technological Implementation | [Origin analysis](analysis/origins.py) checks the first recorded use and all nine boundary assignments. The [allocator](src/allocation.ts) checks the best possible maximum independently of the proposed sequence. |
-| Design | A numbered 12 by 12 grid, row and column labels, outlined leader and count table carry the same information into print. |
+| Design | The home grid keeps its numbered cells, axes and outlined leader in print. Open the count table on screen for comparison details. |
 | Potential Impact | A coach can approve known alternatives, fix a repetition manually and take away one through six concrete starts. |
 | Quality of the Idea | Move the grid edge before calling a concentration distinctive. Then test how much repetition a different practice mix would create. |
 | Presentation | Compare the field and a single opponent, test the boundary and print the home plan. |

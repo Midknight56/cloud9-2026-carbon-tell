@@ -636,3 +636,59 @@ h2 {
     color: #222 !important;
   }
 }
+
+/* Let larger default text reflow without sending the controls off screen. */
+@media screen {
+  html {
+    font-size: 100%;
+  }
+  .toolbar select {
+    width: 100%;
+  }
+  .sheet,
+  .notes,
+  #plan {
+    container-type: inline-size;
+  }
+  .notes,
+  #plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shifts,
+  .notes details {
+    overflow-x: auto;
+  }
+  .shifts:focus-visible,
+  .notes summary:focus-visible {
+    outline-offset: -3px;
+  }
+  .tabs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.8125rem), 1fr));
+  }
+  .stamp {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .axis {
+    font-size: min(0.75rem, 15px);
+  }
+  .sq {
+    font-size: min(clamp(0.72rem, 1.1vw, 1rem), 5cqi, 22px);
+  }
+  @container (max-width: 18rem) {
+    .headline strong {
+      font-size: min(3.5rem, 31cqi);
+    }
+    h2 {
+      font-size: min(1.9rem, 17cqi);
+    }
+  }
+}
+@media screen and (max-width: 500px) {
+  .axis {
+    font-size: min(0.63rem, 12px);
+  }
+  .sq {
+    font-size: min(0.69rem, 5cqi);
+  }
+}

@@ -182,14 +182,14 @@ function render() {
     const noPeers = c.peerN === 0;
     const rankNote = c.lost
         ? 'Another area takes the lead after a grid shift.'
-        : 'The same area stays in the lead through all grid shifts.';
+        : 'This area leads or ties in all nine grid checks.';
     const selectedLabel = mode === 'own' ? c.team : mode === 'field' ? c.peerTeams + ' peer teams' : c.opponent.team;
     const comparisonQuality = mode === 'opponent'
         ? `${esc(c.opponent.team)} · ${c.opponent.n} usable. Excluded · ${exclusions(c.opponent.excluded)}.`
         : `Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer casts.`;
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
  <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
- <button id="showPlan" class="primary">Plan ${reps} reps ↓</button></div>
+ <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' reps' : 'Review observations'} ↓</button></div>
  <div class="title"><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
  <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
  <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
@@ -220,7 +220,7 @@ function render() {
  <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The historical grid remains fixed when you edit practice.'}</p>
  <button id="shift" aria-expanded="${shifted}">${shifted ? 'Hide boundary checks' : 'Shift grid · 9 checks'}</button>
  ${shifted
-        ? `<div class="shifts"><p>${noPeers ? 'These checks track the home team’s leading area only.' : 'Peer check at the original cell center. Each row tests a possible boundary assignment. Numbers are home / field counts.'}</p>
+        ? `<div class="shifts" tabindex="0" role="region" aria-label="Grid boundary checks"><p>${noPeers ? 'These checks track the home team’s leading area only.' : 'Peer check at the original cell center. Each row tests a possible boundary assignment. Numbers are home / field counts.'}</p>
  <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td>${['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both'][i]}</td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${noPeers ? '—' : r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
         : ''}
  <p class="muted">${c.rate} position samples per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
@@ -228,18 +228,22 @@ function render() {
  <table><thead><tr><th>Cell</th><th>Home</th><th>${mode === 'opponent' ? 'Opponent' : 'Peers'}</th></tr></thead><tbody>${allCells.map((k) => `<tr><td>${k}</td><td>${actual[k] || 0}</td><td>${noPeers ? '—' : otherMap[k] || 0}</td></tr>`).join('')}</tbody></table></details>
  </div></div>
  <section id="plan"><div class="row"><div><div class="eyebrow">Coach practice card</div><h2>${alternativeCount ? 'Rehearse an alternative' : 'Observation card'}</h2></div>
- <label class="push screen-only">Repetitions <select id="count">${[1, 2, 3, 4, 5, 6].map((n) => option(n, String(n), reps)).join('')}</select></label>
- <button id="clear">Clear edits</button><button id="print" class="primary">Print card</button></div>
- <p class="screen-only">${alternativeCount === 0 ? 'No alternative has two recorded starts. ' : alternativeCount === 1 ? 'Only one observed alternative qualifies. ' : ''}Approve starting cells seen in at least two rounds. Auto fills the least-used approved area. Check each location in practice.</p>
+ ${alternativeCount
+        ? `<label class="push screen-only">Repetitions <select id="count">${[1, 2, 3, 4, 5, 6].map((n) => option(n, String(n), reps)).join('')}</select></label>
+ <button id="clear">Clear edits</button>`
+        : ''}<button id="print" class="primary">Print card</button></div>
+ ${alternativeCount
+        ? `<p class="screen-only">${alternativeCount === 1 ? 'Only one observed alternative qualifies. ' : ''}Approve starting cells seen in at least two rounds. Auto fills the least-used approved area. Check each location in practice.</p>
  <div class="row choices">${targets.map((cell) => `<label><input id="c${key(cell)}" data-cell="${key(cell)}" type="checkbox" ${allowed.has(key(cell)) ? 'checked' : ''}>${key(cell)} · ${cell[2]} uses</label>`).join('')}</div>
  ${d.choices.length
-        ? `<div class="tabs">${d.plan.map((k, i) => `<div class="note"><small>REP ${i + 1} · ${manual[i] ? 'FIXED' : 'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i + 1}" data-slot="${i}">${option('', 'Auto', manual[i] || '')}${d.choices.map((v) => option(v, 'Set ' + v, manual[i] || '')).join('')}</select></div>`).join('')}</div>
+            ? `<div class="tabs">${d.plan.map((k, i) => `<div class="note"><small>REP ${i + 1} · ${manual[i] ? 'FIXED' : 'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i + 1}" data-slot="${i}">${option('', 'Auto', manual[i] || '')}${d.choices.map((v) => option(v, 'Set ' + v, manual[i] || '')).join('')}</select></div>`).join('')}</div>
  <p><b>${d.plan.length} reps across ${new Set(d.plan).size} starting ${new Set(d.plan).size === 1 ? 'cell' : 'cells'}.</b> Repeating an area is allowed.</p>
  <p><b>Hypothetical leading share</b> · ${d.max}/${c.n + reps} (${pct(d.max, c.n + reps)}) versus ${top.own + reps}/${c.n + reps} by repeating ${lead}. ${d.max === top.own + reps ? 'No improvement under this plan.' : ''}</p>
  <p>Best possible maximum with your fixed choices · ${d.bound}. Projected counts · ${Array.from(new Set(d.plan))
-            .map((k) => k + ' ' + d.map[k])
-            .join(' · ')}.</p>`
-        : '<p>No approved alternatives. Print observations or approve a previously used cell if available.</p>'}
+                .map((k) => k + ' ' + d.map[k])
+                .join(' · ')}.</p>`
+            : '<p>No approved alternatives. Print observations or approve a previously used cell if available.</p>'}`
+        : '<p>No alternative has two recorded starts. Review the observations before planning a rotation.</p>'}
  <p>History remains ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
  <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first casts in ${c.eligible} eligible rounds. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p></section>
  ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`;
@@ -254,7 +258,8 @@ root.addEventListener('click', (e) => {
     }
     if (t.id === 'showPlan') {
         el('#plan')?.scrollIntoView({ block: 'start' });
-        el('#count')?.focus({ preventScroll: true });
+        const target = el('#count') ?? el('#print');
+        target?.focus({ preventScroll: true });
         return;
     }
     if (t.id === 'shift')
@@ -287,7 +292,13 @@ root.addEventListener('change', (e) => {
         saveRoute();
     }
     else if (t.id === 'count') {
-        reps = Number(t.value);
+        const next = Number(t.value);
+        if (Object.keys(manual).some((i) => Number(i) >= next) &&
+            !confirm('Fewer repetitions will remove fixed choices from the discarded slots. Continue?')) {
+            t.value = String(reps);
+            return;
+        }
+        reps = next;
         for (const i in manual)
             if (+i >= reps)
                 delete manual[i];
