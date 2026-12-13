@@ -4,6 +4,7 @@ const esc = (v: unknown) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   )
+const plural = (n: number, word: string) => (n === 1 ? word : word + 's')
 const pct = (n: number, d: number) =>
   d ? String(Math.round((n * 1000) / d) / 10) + '%' : 'No opportunity'
 const el = (selector: string) => document.querySelector<HTMLElement>(selector)
@@ -249,14 +250,18 @@ function render() {
         ? 'Another area takes the lead after a grid shift.'
         : 'This area leads or ties in all nine grid checks.'
   const selectedLabel =
-    mode === 'own' ? c.team : mode === 'field' ? c.peerTeams + ' peer teams' : c.opponent.team
+    mode === 'own'
+      ? c.team
+      : mode === 'field'
+        ? c.peerTeams + ' peer ' + plural(c.peerTeams, 'team')
+        : c.opponent.team
   const comparisonQuality =
     mode === 'opponent'
       ? `${esc(c.opponent.team)} · ${c.opponent.n} usable. Excluded · ${exclusions(c.opponent.excluded)}.`
-      : `Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer casts.`
+      : `Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer ${plural(c.peerRecorded, 'cast')}.`
   root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
  <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
- <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' reps' : 'Review observations'} ↓</button></div>
+ <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' ' + plural(reps, 'rep') : 'Review observations'} ↓</button></div>
  <div class="title"><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
  <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
  <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
@@ -269,21 +274,21 @@ function render() {
    .filter(([m]) => m === 'own' || !noPeers)
    .map(([m, l]) => `<button id="${m}" data-mode="${m}" aria-pressed="${m === mode}">${l}</button>`)
    .join('')}</div>
- <div class="screen-only"><div class="caption"><b>${esc(selectedLabel)}</b><span>${mode === 'own' ? c.n : count} usable origins</span></div>
+ <div class="screen-only"><div class="caption"><b>${esc(selectedLabel)}</b><span>${mode === 'own' ? c.n : count} usable ${plural(mode === 'own' ? c.n : count, 'origin')}</span></div>
  ${chart(c)}</div>
- <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable origins</span></div>${chart(c, 'own')}</div>
+ <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable ${plural(c.n, 'origin')}</span></div>${chart(c, 'own')}</div>
  <p class="legend">${mode === 'field' ? 'Rust rings show our share. Numbers count peer uses.' : 'Numbers count usable first casts.'} Box = our leading cell. Underline = approved for practice.</p>
  <p class="muted">Map coordinates rise upward. Each square is 1/12 of the map on each axis. Color scales to this view’s peak.</p>
  </div>
  <div class="panel notes"><div class="eyebrow">Leading origin / ${lead}</div>
- <div class="headline"><strong>${pct(top.own, c.n)}</strong><div>${top.own} of ${c.n} usable origins<br><small>${c.series} series</small></div></div>
- <p>${c.n === 1 && !noPeers ? 'One usable start cannot establish a pattern. ' : ''}We used this ability in <b>${c.recorded} of ${c.eligible}</b> rounds with this character. The leading share uses only first casts with usable locations.</p>
+ <div class="headline"><strong>${pct(top.own, c.n)}</strong><div>${top.own} of ${c.n} usable ${plural(c.n, 'origin')}<br><small>${c.series} series</small></div></div>
+ <p>${c.n === 1 && !noPeers ? 'One usable start cannot establish a pattern. ' : ''}We used this ability in <b>${c.recorded} of ${c.eligible}</b> ${plural(c.eligible, 'round')} with this character. The leading share uses only first casts with usable locations.</p>
  ${
    noPeers
      ? `<p>No other team has a usable location in this setup. ${rankNote}</p>`
      : `
  <div class="comparison"><span>Home · ${lead}</span><b>${top.own}/${c.n}</b><div><i style="width:${(top.own * 100) / c.n}%"></i></div><span>${esc(mode === 'opponent' ? c.opponent.team : 'Peers')} · ${lead}</span><b>${otherMap[lead] || 0}/${count}</b><div><i style="width:${count ? ((otherMap[lead] || 0) * 100) / count : 0}%"></i></div></div>
- <p>${mode === 'opponent' && peerLead ? `${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.` : `The matched field covers ${c.peerTeams} other teams across ${c.peerSeries} series. Compare the same cell and ability.`}</p>`
+ <p>${mode === 'opponent' && peerLead ? `${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.` : `The matched field covers ${c.peerTeams} other ${plural(c.peerTeams, 'team')} across ${c.peerSeries} series. Compare the same cell and ability.`}</p>`
  }
  <div class="stamp">${noPeers ? '' : 'Field · '}${shiftLabel}</div>
  <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The historical grid remains fixed when you edit practice.'}</p>
@@ -294,7 +299,7 @@ function render() {
  <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td>${['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both'][i]}</td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${noPeers ? '—' : r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
      : ''
  }
- <p class="muted">${c.rate} position samples per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
+ <p class="muted">${c.rate} position ${plural(c.rate, 'sample')} per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
  <details><summary>Data quality and cell counts</summary><p>Excluded home · ${exclusions(c.excluded)}. ${comparisonQuality}</p>
  <table><thead><tr><th>Cell</th><th>Home</th><th>${mode === 'opponent' ? 'Opponent' : 'Peers'}</th></tr></thead><tbody>${allCells.map((k) => `<tr><td>${k}</td><td>${actual[k] || 0}</td><td>${noPeers ? '—' : otherMap[k] || 0}</td></tr>`).join('')}</tbody></table></details>
  </div></div>
@@ -312,7 +317,7 @@ function render() {
  ${
    d.choices.length
      ? `<div class="tabs">${d.plan.map((k, i) => `<div class="note"><small>REP ${i + 1} · ${manual[i] ? 'FIXED' : 'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i + 1}" data-slot="${i}">${option('', 'Auto', manual[i] || '')}${d.choices.map((v) => option(v, 'Set ' + v, manual[i] || '')).join('')}</select></div>`).join('')}</div>
- <p><b>${d.plan.length} reps across ${new Set(d.plan).size} starting ${new Set(d.plan).size === 1 ? 'cell' : 'cells'}.</b> Repeating an area is allowed.</p>
+ <p><b>${d.plan.length} ${plural(d.plan.length, 'rep')} across ${new Set(d.plan).size} starting ${new Set(d.plan).size === 1 ? 'cell' : 'cells'}.</b> Repeating an area is allowed.</p>
  <p><b>Hypothetical leading share</b> · ${d.max}/${c.n + reps} (${pct(d.max, c.n + reps)}) versus ${top.own + reps}/${c.n + reps} by repeating ${lead}. ${d.max === top.own + reps ? 'No improvement under this plan.' : ''}</p>
  <p>Best possible maximum with your fixed choices · ${d.bound}. Projected counts · ${Array.from(
    new Set(d.plan),
@@ -324,7 +329,7 @@ function render() {
      : '<p>No alternative has two recorded starts. Review the observations before planning a rotation.</p>'
  }
  <p>History remains ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
- <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first casts in ${c.eligible} eligible rounds. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p></section>
+ <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first ${plural(c.recorded, 'cast')} in ${c.eligible} eligible ${plural(c.eligible, 'round')}. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p></section>
  ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
 }
 root.addEventListener('click', (e) => {

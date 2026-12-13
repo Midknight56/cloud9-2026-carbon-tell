@@ -150,6 +150,9 @@ try {
   assert.equal(await page.locator('.note').count(), 2)
   await select('#count', 6)
   assert.equal(await page.locator('#rep5').inputValue(), '')
+  await select('#count', 1)
+  assert.match(await label('#showPlan'), /Plan 1 rep /i)
+  assert.match(await label('#plan'), /1 rep across 1 starting cell\./i)
   await click('#clear')
   assert.equal(await page.locator('.notes details[open]').count(), 1)
   assert.equal(await page.locator('.shifts tbody tr').count(), 9)
@@ -235,6 +238,8 @@ try {
     await page.reload()
     await page.locator('#study').waitFor()
     assert.match(await label('.notes'), /single start cannot establish a pattern/)
+    assert.match(await label('.notes'), /1 usable origin\b/i)
+    assert.doesNotMatch(await label('.notes'), /1 usable origins|1 rounds\b/i)
     assert.equal(await page.locator('#count, #clear, [data-cell],.note').count(), 0)
   }
   assert.deepEqual(errors, [])
