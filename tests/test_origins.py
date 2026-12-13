@@ -138,3 +138,14 @@ class Locations(unittest.TestCase):
         self.assertEqual(
             (card["recorded"], card["n"], card["excluded"]), (8, 7, {"unmatched": 1})
         )
+        # Narrowing the period or map can remove all peers or all alternatives.
+        # The coach must still see the observation and its limits.
+        alone = collect_cases(rows[:8])[0]
+        self.assertIsNone(alone["sensitive"])
+        self.assertEqual(alone["opponent"]["n"], 0)
+        self.assertFalse(alone["robust"])
+        self.assertTrue(all(check["sign"] is None for check in alone["checks"]))
+        concentrated = collect_cases(rows[:4] + rows[8:])[0]
+        self.assertEqual(concentrated["alternatives"], 0)
+        self.assertEqual(concentrated["n"], 3)
+        self.assertGreater(concentrated["peerN"], 0)

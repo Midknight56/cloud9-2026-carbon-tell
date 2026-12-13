@@ -181,6 +181,39 @@ try {
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
     await page.getByText('Offline.', { exact: false }).waitFor({ timeout: 8000 })
     assert.equal(await page.locator('#study').count(), 0)
+  } else {
+    const single = structuredClone(cases.cards[0])
+    single.data = [[...single.leader, single.n]]
+    Object.assign(single, {
+      peers: [],
+      peerN: 0,
+      peerRecorded: 0,
+      peerSeries: 0,
+      peerTeams: 0,
+      sensitive: null,
+      lost: true,
+      robust: false,
+      alternatives: 0,
+      opponent: { team: '', data: [], n: 0, dates: [], excluded: {} },
+    })
+    single.checks = single.checks.map((row, i) => ({
+      ...row,
+      sign: null,
+      other: 0,
+      own: i === 0 ? single.n : 0,
+      first: i === 0,
+    }))
+    await page.route('**/cases', (r) => r.fulfill({ json: { ...cases, cards: [single] } }))
+    await page.goto(url)
+    await page.locator('#study').waitFor()
+    assert.equal(await page.locator('#opponent, #field').count(), 0)
+    assert.match(await label('.notes'), /No peer comparison/i)
+    assert.match(await label('.notes'), /Another area takes the lead/)
+    assert.equal(await page.locator('.note').count(), 0)
+    assert.match(await label('#plan'), /No alternative has two/)
+    await page.emulateMedia({ media: 'print' })
+    assert.match(await label('#plan'), /Observation card/i)
+    assert.doesNotMatch(await label('#plan'), /0\/0|NaN|undefined/)
   }
   assert.deepEqual(errors, [])
   console.log(

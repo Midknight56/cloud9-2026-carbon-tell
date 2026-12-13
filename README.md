@@ -45,6 +45,8 @@ Move the grid half a cell horizontally, vertically and together. Include all nei
 
 ### Print the plan
 
+The shortlist puts studies with peer evidence and at least two alternatives first. Narrow the historical context to find smaller examples. Without peers, the display reports only the team's own observations and grid shifts. Without a second area observed twice, print an observation card and collect more examples before designing a rotation.
+
 Only cells observed at least twice can be approved. Apply fixed choices first. Place each other repetition in a least-used approved cell. Increase a separate candidate cap until the space below it in all approved cells can hold the remaining repetitions. Compare that lower bound with the largest final count across every cell, even ones that were excluded. Repeating the original leader is a reference at the same practice volume. A projection describes a hypothetical count. It does not predict a change in performance.
 
 ## Reproduce the build

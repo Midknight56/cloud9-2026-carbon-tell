@@ -102,7 +102,7 @@ def collect_cases(rounds, limit=10, scope=None):
 
                 own = [r for r in a if valid(r)]
                 peers = [r for r in b if valid(r)]
-                if len(own) < 4 or not peers:
+                if not own:
                     continue
 
                 def pts(items):
@@ -114,8 +114,6 @@ def collect_cases(rounds, limit=10, scope=None):
                 alternatives = sum(
                     n >= 2 for cell, n in counts.items() if cell != leader
                 )
-                if not alternatives:
-                    continue
                 test, lost, unstable = sensitive(team, peer, leader)
                 sid = len({r["sid"] for r in own})
                 nteams = len({r["team"] for r in peers})
@@ -129,10 +127,14 @@ def collect_cases(rounds, limit=10, scope=None):
                     and len(own) * 5 >= 4 * len(a)
                     and len(peers) * 5 >= 4 * len(b)
                 )
-                other_id = sorted(
-                    Counter(r["team"] for r in peers).items(),
-                    key=lambda kv: (-kv[1], kv[0]),
-                )[0][0]
+                other_id = (
+                    sorted(
+                        Counter(r["team"] for r in peers).items(),
+                        key=lambda kv: (-kv[1], kv[0]),
+                    )[0][0]
+                    if peers
+                    else None
+                )
                 opponent = [r for r in peers if r["team"] == other_id]
 
                 def exclusions(items):
@@ -172,13 +174,15 @@ def collect_cases(rounds, limit=10, scope=None):
                     "peerSeries": len({r["sid"] for r in peers}),
                     "leader": list(leader),
                     "opponent": {
-                        "team": opponent[0]["name"],
+                        "team": opponent[0]["name"] if opponent else "",
                         "n": len(opponent),
                         "data": tally(pts(opponent)),
                         "dates": [
                             min(r["date"] for r in opponent),
                             max(r["date"] for r in opponent),
-                        ],
+                        ]
+                        if opponent
+                        else [],
                         "excluded": exclusions([r for r in b if r["team"] == other_id]),
                     },
                     "checks": test,
@@ -188,7 +192,16 @@ def collect_cases(rounds, limit=10, scope=None):
                     "alternatives": alternatives,
                 }
                 candidates[key[0]].append(
-                    ((alternatives >= 2, len(own), len(peers)), card)
+                    (
+                        (
+                            bool(peers) and alternatives >= 2,
+                            bool(peers) and alternatives > 0,
+                            alternatives > 0,
+                            len(own),
+                            len(peers),
+                        ),
+                        card,
+                    )
                 )
     return [
         card
