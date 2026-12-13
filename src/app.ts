@@ -1,177 +1,359 @@
 const root = document.querySelector<HTMLElement>('#app')!
-const esc = (v:unknown) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
-const pct = (n:number,d:number) => d ? String(Math.round(n*1000/d)/10)+'%' : 'No opportunity'
-const el = (selector:string) => document.querySelector<HTMLElement>(selector)
-const option = (id:number|string,text:string,current:number|string) => '<option value="'+esc(id)+'" '+(id===current?'selected':'')+'>'+esc(text)+'</option>'
-let cards:Card[]=[], historyMode=false, report:Record<string,number>={}, ix=0
-function redraw(source?:HTMLElement) {
+const esc = (v: unknown) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  )
+const pct = (n: number, d: number) =>
+  d ? String(Math.round((n * 1000) / d) / 10) + '%' : 'No opportunity'
+const el = (selector: string) => document.querySelector<HTMLElement>(selector)
+const option = (id: number | string, text: string, current: number | string) =>
+  '<option value="' +
+  esc(id) +
+  '" ' +
+  (id === current ? 'selected' : '') +
+  '>' +
+  esc(text) +
+  '</option>'
+let cards: Card[] = [],
+  historyMode = false,
+  report: Record<string, number> = {},
+  ix = 0
+function redraw(source?: HTMLElement) {
   const oldId = source?.id || (document.activeElement as HTMLElement | null)?.id
-  const x=window.scrollX, y=window.scrollY
+  const x = window.scrollX,
+    y = window.scrollY
   render()
-  if(oldId) document.getElementById(oldId)?.focus({preventScroll:true})
-  window.scrollTo(x,y)
+  if (oldId) document.getElementById(oldId)?.focus({ preventScroll: true })
+  window.scrollTo(x, y)
 }
-function notice(){
-  return '<span class="source">'+(historyMode?'Historical study · Local use':'Practice · Invented data')+'</span>'
+function notice() {
+  return (
+    '<span class="source">' +
+    (historyMode ? 'Historical study · Local use' : 'Practice · Invented data') +
+    '</span>'
+  )
 }
-function method(text:string) {
-  return '<details class="method"><summary>How to read this study</summary><p>'+text+'</p>'+
-   (historyMode? '<h3>Import checks</h3><ul>'+Object.entries(report).map(([k,n])=>'<li>'+esc(k)+' · '+esc(n)+'</li>').join('')+'</ul>':
-   '<p>Names and events in practice mode are invented. This exercise demonstrates the calculation. It does not describe a real match.</p>')+
-   '</details>'
+function method(text: string) {
+  return (
+    '<details class="method"><summary>How to read this study</summary><p>' +
+    text +
+    '</p>' +
+    (historyMode
+      ? '<h3>Import checks</h3><ul>' +
+        Object.entries(report)
+          .map(([k, n]) => '<li>' + esc(k) + ' · ' + esc(n) + '</li>')
+          .join('') +
+        '</ul>'
+      : '<p>Names and events in practice mode are invented. This exercise demonstrates the calculation. It does not describe a real match.</p>') +
+    '</details>'
+  )
 }
-function showRecovery(){
-  root.innerHTML='<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
-  el('#retry')?.addEventListener('click',event=>{event.stopPropagation();location.reload()})
+function showRecovery() {
+  root.innerHTML =
+    '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
+  el('#retry')?.addEventListener('click', (event) => {
+    event.stopPropagation()
+    location.reload()
+  })
 }
-async function boot(){
- try {
-   const r = await fetch('/cases',{cache:'no-store'})
-   if(!r.ok)return showRecovery()
-   const d=await r.json()
-   historyMode=d.kind==='historical'
-   if(!Array.isArray(d.cards)||!d.cards.length)return showRecovery()
-   cards=d.cards; report=d.report
-   const param=Number(new URLSearchParams(location.search).get('case'))
-   ix=Number.isInteger(param) && param>=0 && param<cards.length?param:0
-   render()
- } catch {showRecovery()}
+async function boot() {
+  try {
+    const r = await fetch('/cases', { cache: 'no-store' })
+    if (!r.ok) return showRecovery()
+    const d = await r.json()
+    historyMode = d.kind === 'historical'
+    if (!Array.isArray(d.cards) || !d.cards.length) return showRecovery()
+    cards = d.cards
+    report = d.report
+    const param = Number(new URLSearchParams(location.search).get('case'))
+    ix = Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0
+    render()
+  } catch {
+    showRecovery()
+  }
 }
 function saveRoute() {
- const u=new URL(location.href)
- u.search=''; u.hash=''
- if(ix)u.searchParams.set('case',String(ix))
- history.replaceState({},'',u)
+  const u = new URL(location.href)
+  u.search = ''
+  u.hash = ''
+  if (ix) u.searchParams.set('case', String(ix))
+  history.replaceState({}, '', u)
 }
-let verifying=false
-async function refreshPermission(){
- if(!historyMode||verifying)return
- verifying=true
- try {
-   const r=await fetch('/status',{cache:'no-store', signal:AbortSignal.timeout(5000)})
-   if(!r.ok||(await r.json()).kind!=='historical'){
-     cards=[]; historyMode=false; root.replaceChildren(); location.reload()
-   }
- } catch { root.innerHTML='<p>Offline. Reload to check study access.</p>';cards=[];historyMode=false }
- finally {verifying=false}
+let verifying = false
+async function refreshPermission() {
+  if (!historyMode || verifying) return
+  verifying = true
+  try {
+    const r = await fetch('/status', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+    if (!r.ok || (await r.json()).kind !== 'historical') {
+      cards = []
+      historyMode = false
+      root.replaceChildren()
+      location.reload()
+    }
+  } catch {
+    root.innerHTML = '<p>Offline. Reload to check study access.</p>'
+    cards = []
+    historyMode = false
+  } finally {
+    verifying = false
+  }
 }
-window.addEventListener('pageshow',()=>{if(historyMode)void refreshPermission()})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshPermission()})
-window.setInterval(()=>{if(historyMode)void refreshPermission()},15000)
+window.addEventListener('pageshow', () => {
+  if (historyMode) void refreshPermission()
+})
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) void refreshPermission()
+})
+window.setInterval(() => {
+  if (historyMode) void refreshPermission()
+}, 15000)
 
-type Cell=[number,number,number]
-type Check={shift:number[];cell:number[];own:number;other:number;first:boolean;sign:number|null}
-type Card={team:string;event:string;circuit:string;agent:string;ability:string;dates:string[];patch:string;map:string;side:string;rate:number;eligible:number;recorded:number;excluded:Record<string,number>;n:number;series:number;data:Cell[];peers:Cell[];peerN:number;peerRecorded:number;peerTeams:number;peerSeries:number;peerExcluded:Record<string,number>;leader:number[];checks:Check[];sensitive:boolean|null;robust:boolean;lost:boolean;opponent:{team:string;n:number;data:Cell[];dates:string[];excluded:Record<string,number>}}
-let mode='own', shifted=false, reps=4, allowed=new Set<string>(),manual:Record<number,string>={}, edited=false
-const key=(cell:number[])=>String.fromCharCode(65+cell[0])+(cell[1]+1)
-const exclusions=(c:Record<string,number>)=>Object.entries(c).map(([k,v])=>esc(k)+' × '+v).join(', ')||'None'
-function prepare(){
- const c=cards[ix]; mode='own'; shifted=false;reps=4;manual={};edited=false
- allowed=new Set(c.data.filter(d=>d[2]>=2&&key(d)!==key(c.leader)).map(key))
+type Cell = [number, number, number]
+type Check = {
+  shift: number[]
+  cell: number[]
+  own: number
+  other: number
+  first: boolean
+  sign: number | null
 }
-import {allocate} from './allocation.js'
-function distribution(c:Card){
- const map=Object.fromEntries(c.data.map(d=>[key(d),d[2]])) as Record<string,number>
- const choices=c.data.filter(d=>d[2]>=2).map(key).filter(k=>allowed.has(k))
- return allocate(map,choices,reps,manual)
+type Card = {
+  team: string
+  event: string
+  circuit: string
+  agent: string
+  ability: string
+  dates: string[]
+  patch: string
+  map: string
+  side: string
+  rate: number
+  eligible: number
+  recorded: number
+  excluded: Record<string, number>
+  n: number
+  series: number
+  data: Cell[]
+  peers: Cell[]
+  peerN: number
+  peerRecorded: number
+  peerTeams: number
+  peerSeries: number
+  peerExcluded: Record<string, number>
+  leader: number[]
+  checks: Check[]
+  sensitive: boolean | null
+  robust: boolean
+  lost: boolean
+  opponent: {
+    team: string
+    n: number
+    data: Cell[]
+    dates: string[]
+    excluded: Record<string, number>
+  }
 }
-function chart(c:Card,view=mode){
- const own=Object.fromEntries(c.data.map(d=>[key(d),d[2]]))
- const selected=view==='field'?c.peers:view==='opponent'?c.opponent.data:c.data
- const other=Object.fromEntries(selected.map(d=>[key(d),d[2]]))
- const n=view==='field'?c.peerN:view==='opponent'?c.opponent.n:c.n
- const peak=Math.max(...selected.map(d=>d[2]),1)
- const squares=Array.from({length:144},(_,i)=>{
-  const x=i%12,y=11-Math.floor(i/12),k=key([x,y]),v=other[k]||0
-  return `<span class="sq ${k===key(c.leader)?'lead':''} ${allowed.has(k)?'approved':''}" style="--heat:${v/peak}" title="${k}, ${v} of ${n}, ${own[k]||0} home"><b>${v||''}</b>${view==='field'&&own[k]?`<i style="--d:${Math.max(12,Math.sqrt(own[k]/c.n)*70)}%"></i>`:''}</span>`
- }).join('')
- return `<div class="chart"><div class="axis y">${Array.from({length:12},(_,i)=>'<span>'+(12-i)+'</span>').join('')}</div>
- <div class="grid ${view}">${squares}</div><div class="axis x">${Array.from('ABCDEFGHIJKL').map(v=>'<span>'+v+'</span>').join('')}</div></div>`
+let mode = 'own',
+  shifted = false,
+  reps = 4,
+  allowed = new Set<string>(),
+  manual: Record<number, string> = {},
+  edited = false
+const key = (cell: number[]) => String.fromCharCode(65 + cell[0]) + (cell[1] + 1)
+const exclusions = (c: Record<string, number>) =>
+  Object.entries(c)
+    .map(([k, v]) => esc(k) + ' × ' + v)
+    .join(', ') || 'None'
+function prepare() {
+  const c = cards[ix]
+  mode = 'own'
+  shifted = false
+  reps = 4
+  manual = {}
+  edited = false
+  allowed = new Set(c.data.filter((d) => d[2] >= 2 && key(d) !== key(c.leader)).map(key))
 }
-let ready=false
-function render(){
- if(!ready){prepare();ready=true}
- const c=cards[ix], top=c.checks[0], lead=key(c.leader), d=distribution(c)
- const compare=mode==='opponent'?c.opponent.data:c.peers
- const otherMap=Object.fromEntries(compare.map(d=>[key(d),d[2]]))
- const count=mode==='opponent'?c.opponent.n:c.peerN
- const peerLead=[...c.opponent.data].sort((a,b)=>b[2]-a[2])[0]
- const allCells=Array.from(new Set([...c.data,...compare].map(key)))
- const actual=Object.fromEntries(c.data.map(d=>[key(d),d[2]]))
- const shiftLabel=c.sensitive===null?'No peer comparison':c.sensitive?'Boundary sensitive':c.robust?'Robust excess':top.sign===-1?'Stable and below peers':top.sign===0?'Stable and level':'Stable direction · Limited coverage'
- const targets=c.data.filter(d=>d[2]>=2)
- const selectedLabel=mode==='own'?c.team:mode==='field'?c.peerTeams+' peer teams':c.opponent.team
- root.innerHTML=`<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
- <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t,i)=>option(i,[t.team,t.map,t.side,t.agent,t.ability,t.patch].join(' / '),ix)).join('')}</select></label>
+import { allocate } from './allocation.js'
+function distribution(c: Card) {
+  const map = Object.fromEntries(c.data.map((d) => [key(d), d[2]])) as Record<string, number>
+  const choices = c.data
+    .filter((d) => d[2] >= 2)
+    .map(key)
+    .filter((k) => allowed.has(k))
+  return allocate(map, choices, reps, manual)
+}
+function chart(c: Card, view = mode) {
+  const own = Object.fromEntries(c.data.map((d) => [key(d), d[2]]))
+  const selected = view === 'field' ? c.peers : view === 'opponent' ? c.opponent.data : c.data
+  const other = Object.fromEntries(selected.map((d) => [key(d), d[2]]))
+  const n = view === 'field' ? c.peerN : view === 'opponent' ? c.opponent.n : c.n
+  const peak = Math.max(...selected.map((d) => d[2]), 1)
+  const squares = Array.from({ length: 144 }, (_, i) => {
+    const x = i % 12,
+      y = 11 - Math.floor(i / 12),
+      k = key([x, y]),
+      v = other[k] || 0
+    return `<span class="sq ${k === key(c.leader) ? 'lead' : ''} ${allowed.has(k) ? 'approved' : ''}" style="--heat:${v / peak}" title="${k}, ${v} of ${n}, ${own[k] || 0} home"><b>${v || ''}</b>${view === 'field' && own[k] ? `<i style="--d:${Math.max(12, Math.sqrt(own[k] / c.n) * 70)}%"></i>` : ''}</span>`
+  }).join('')
+  return `<div class="chart"><div class="axis y">${Array.from({ length: 12 }, (_, i) => '<span>' + (12 - i) + '</span>').join('')}</div>
+ <div class="grid ${view}">${squares}</div><div class="axis x">${Array.from('ABCDEFGHIJKL')
+   .map((v) => '<span>' + v + '</span>')
+   .join('')}</div></div>`
+}
+let ready = false
+function render() {
+  if (!ready) {
+    prepare()
+    ready = true
+  }
+  const c = cards[ix],
+    top = c.checks[0],
+    lead = key(c.leader),
+    d = distribution(c)
+  const compare = mode === 'opponent' ? c.opponent.data : c.peers
+  const otherMap = Object.fromEntries(compare.map((d) => [key(d), d[2]]))
+  const count = mode === 'opponent' ? c.opponent.n : c.peerN
+  const peerLead = [...c.opponent.data].sort((a, b) => b[2] - a[2])[0]
+  const allCells = Array.from(new Set([...c.data, ...compare].map(key)))
+  const actual = Object.fromEntries(c.data.map((d) => [key(d), d[2]]))
+  const shiftLabel =
+    c.sensitive === null
+      ? 'No peer comparison'
+      : c.sensitive
+        ? 'Boundary sensitive'
+        : c.robust
+          ? 'Robust excess'
+          : top.sign === -1
+            ? 'Stable and below peers'
+            : top.sign === 0
+              ? 'Stable and level'
+              : 'Stable direction · Limited coverage'
+  const targets = c.data.filter((d) => d[2] >= 2)
+  const selectedLabel =
+    mode === 'own' ? c.team : mode === 'field' ? c.peerTeams + ' peer teams' : c.opponent.team
+  root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
+ <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
  <button id="showPlan" class="primary">Plan ${reps} reps ↓</button></div>
  <div class="title"><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
- <h1>Where do we start ${esc(c.ability.replaceAll('-',' '))}?</h1>
+ <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
  <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
  <div class="layout"><div class="panel sheet">
- <div class="row modes">${[['own','Our openings'],['field','Compare field'],['opponent','Inspect opponent']].map(([m,l])=>`<button id="${m}" data-mode="${m}" aria-pressed="${m===mode}">${l}</button>`).join('')}</div>
- <div class="screen-only"><div class="caption"><b>${esc(selectedLabel)}</b><span>${mode==='own'?c.n:count} usable origins</span></div>
+ <div class="row modes">${[
+   ['own', 'Our openings'],
+   ['field', 'Compare field'],
+   ['opponent', 'Inspect opponent'],
+ ]
+   .map(([m, l]) => `<button id="${m}" data-mode="${m}" aria-pressed="${m === mode}">${l}</button>`)
+   .join('')}</div>
+ <div class="screen-only"><div class="caption"><b>${esc(selectedLabel)}</b><span>${mode === 'own' ? c.n : count} usable origins</span></div>
  ${chart(c)}</div>
- <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable origins</span></div>${chart(c,'own')}</div>
- <p class="legend">${mode==='field'?'Rust rings show our share. Numbers count peer uses.':'Numbers count usable first casts.'} Box = our leading cell. Underline = approved for practice.</p>
+ <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable origins</span></div>${chart(c, 'own')}</div>
+ <p class="legend">${mode === 'field' ? 'Rust rings show our share. Numbers count peer uses.' : 'Numbers count usable first casts.'} Box = our leading cell. Underline = approved for practice.</p>
  <p class="muted">Map coordinates rise upward. Each square is 1/12 of the map on each axis. Color scales to this view’s peak.</p>
  </div>
  <div class="panel notes"><div class="eyebrow">Leading origin / ${lead}</div>
- <div class="headline"><strong>${pct(top.own,c.n)}</strong><div>${top.own} of ${c.n} usable origins<br><small>${c.series} series</small></div></div>
+ <div class="headline"><strong>${pct(top.own, c.n)}</strong><div>${top.own} of ${c.n} usable origins<br><small>${c.series} series</small></div></div>
  <p>We used this ability in <b>${c.recorded} of ${c.eligible}</b> rounds with this character. The leading share uses only first casts with usable locations.</p>
- <div class="comparison"><span>Home · ${lead}</span><b>${top.own}/${c.n}</b><div><i style="width:${top.own*100/c.n}%"></i></div><span>${esc(mode==='opponent'?c.opponent.team:'Peers')} · ${lead}</span><b>${otherMap[lead]||0}/${count}</b><div><i style="width:${count?(otherMap[lead]||0)*100/count:0}%"></i></div></div>
- <p>${mode==='opponent'&&peerLead?`${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.`:`The matched field covers ${c.peerTeams} other teams across ${c.peerSeries} series. Compare the same cell and ability.`}</p>
+ <div class="comparison"><span>Home · ${lead}</span><b>${top.own}/${c.n}</b><div><i style="width:${(top.own * 100) / c.n}%"></i></div><span>${esc(mode === 'opponent' ? c.opponent.team : 'Peers')} · ${lead}</span><b>${otherMap[lead] || 0}/${count}</b><div><i style="width:${count ? ((otherMap[lead] || 0) * 100) / count : 0}%"></i></div></div>
+ <p>${mode === 'opponent' && peerLead ? `${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.` : `The matched field covers ${c.peerTeams} other teams across ${c.peerSeries} series. Compare the same cell and ability.`}</p>
  <div class="stamp">Field · ${shiftLabel}</div>
- <p>${c.sensitive?'A different grid edge changes the comparison. Check the neighboring cells before planning practice.':'The historical grid remains fixed when you edit practice.'}</p>
- <button id="shift" aria-expanded="${shifted}">${shifted?'Hide boundary checks':'Shift grid · 9 checks'}</button>
- ${shifted?`<div class="shifts"><p>Peer check at the original cell center. Each row tests a possible boundary assignment. Numbers are home / field counts.</p>
- <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r,i)=>`<tr><td>${['Original','Horizontal','Horizontal','Vertical','Vertical','Both','Both','Both','Both'][i]}</td><td>${r.cell.map(n=>n+1).join(', ')}</td><td>${r.own} / ${r.other}</td><td>${r.first?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div>`:''}
- <p class="muted">${c.rate} position samples per second. ${c.rate===1?'Locations are less precise at this rate. ':''}These are origins, never landing points.</p>
+ <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The historical grid remains fixed when you edit practice.'}</p>
+ <button id="shift" aria-expanded="${shifted}">${shifted ? 'Hide boundary checks' : 'Shift grid · 9 checks'}</button>
+ ${
+   shifted
+     ? `<div class="shifts"><p>Peer check at the original cell center. Each row tests a possible boundary assignment. Numbers are home / field counts.</p>
+ <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td>${['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both'][i]}</td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
+     : ''
+ }
+ <p class="muted">${c.rate} position samples per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
  <details><summary>Data quality and cell counts</summary><p>Excluded home · ${exclusions(c.excluded)}. Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer casts.</p>
- <table><thead><tr><th>Cell</th><th>Home</th><th>${mode==='opponent'?'Opponent':'Peers'}</th></tr></thead><tbody>${allCells.map(k=>`<tr><td>${k}</td><td>${actual[k]||0}</td><td>${otherMap[k]||0}</td></tr>`).join('')}</tbody></table></details>
+ <table><thead><tr><th>Cell</th><th>Home</th><th>${mode === 'opponent' ? 'Opponent' : 'Peers'}</th></tr></thead><tbody>${allCells.map((k) => `<tr><td>${k}</td><td>${actual[k] || 0}</td><td>${otherMap[k] || 0}</td></tr>`).join('')}</tbody></table></details>
  </div></div>
  <section id="plan"><div class="row"><div><div class="eyebrow">Coach practice card</div><h2>Rehearse an alternative</h2></div>
- <label class="push screen-only">Repetitions <select id="count">${[1,2,3,4,5,6].map(n=>option(n,String(n),reps)).join('')}</select></label>
+ <label class="push screen-only">Repetitions <select id="count">${[1, 2, 3, 4, 5, 6].map((n) => option(n, String(n), reps)).join('')}</select></label>
  <button id="clear">Clear edits</button><button id="print" class="primary">Print card</button></div>
- <p class="screen-only">${targets.length<3?'Only one observed alternative qualifies. ':''}Approve starting cells seen in at least two rounds. Auto fills the least-used approved area. Check each location in practice.</p>
- <div class="row choices">${targets.map(cell=>`<label><input id="c${key(cell)}" data-cell="${key(cell)}" type="checkbox" ${allowed.has(key(cell))?'checked':''}>${key(cell)} · ${cell[2]} uses</label>`).join('')}</div>
- ${d.choices.length?`<div class="tabs">${d.plan.map((k,i)=>`<div class="note"><small>REP ${i+1} · ${manual[i]?'FIXED':'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i+1}" data-slot="${i}">${option('','Auto',manual[i]||'')}${d.choices.map(v=>option(v,'Set '+v,manual[i]||'')).join('')}</select></div>`).join('')}</div>
- <p><b>Hypothetical leading share</b> · ${d.max}/${c.n+reps} (${pct(d.max,c.n+reps)}) versus ${top.own+reps}/${c.n+reps} by repeating ${lead}. ${d.max===top.own+reps?'No improvement under this plan.':''}</p>
- <p>Best possible maximum with your fixed choices · ${d.bound}. After practice · ${Array.from(new Set(d.plan)).map(k=>k+' '+d.map[k]).join(' · ')}.</p>`:'<p>No approved alternatives. Print observations or select a cell.</p>'}
+ <p class="screen-only">${targets.length < 3 ? 'Only one observed alternative qualifies. ' : ''}Approve starting cells seen in at least two rounds. Auto fills the least-used approved area. Check each location in practice.</p>
+ <div class="row choices">${targets.map((cell) => `<label><input id="c${key(cell)}" data-cell="${key(cell)}" type="checkbox" ${allowed.has(key(cell)) ? 'checked' : ''}>${key(cell)} · ${cell[2]} uses</label>`).join('')}</div>
+ ${
+   d.choices.length
+     ? `<div class="tabs">${d.plan.map((k, i) => `<div class="note"><small>REP ${i + 1} · ${manual[i] ? 'FIXED' : 'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i + 1}" data-slot="${i}">${option('', 'Auto', manual[i] || '')}${d.choices.map((v) => option(v, 'Set ' + v, manual[i] || '')).join('')}</select></div>`).join('')}</div>
+ <p><b>${d.plan.length} reps across ${new Set(d.plan).size} starting ${new Set(d.plan).size === 1 ? 'cell' : 'cells'}.</b> Repeating an area is allowed.</p>
+ <p><b>Hypothetical leading share</b> · ${d.max}/${c.n + reps} (${pct(d.max, c.n + reps)}) versus ${top.own + reps}/${c.n + reps} by repeating ${lead}. ${d.max === top.own + reps ? 'No improvement under this plan.' : ''}</p>
+ <p>Best possible maximum with your fixed choices · ${d.bound}. Projected counts · ${Array.from(
+   new Set(d.plan),
+ )
+   .map((k) => k + ' ' + d.map[k])
+   .join(' · ')}.</p>`
+     : '<p>No approved alternatives. Print observations or select a cell.</p>'
+ }
  <p>History remains ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
  <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first casts in ${c.eligible} eligible rounds. Compare ${top.other}/${c.peerN} among peers. Use the original grid.</p></section>
  ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
 }
-root.addEventListener('click',e=>{
- const t=(e.target as HTMLElement).closest('button');if(!t||!cards[ix])return
- if(t.id==='print'){window.print();return}
- if(t.id==='showPlan'){el('#plan')?.scrollIntoView({block:'start'});el('#count')?.focus({preventScroll:true});return}
- if(t.id==='shift')shifted=!shifted
- if(t.id==='clear'){const old=mode;prepare();mode=old}
- if(t.id==='reset'){ix=0;prepare();saveRoute()}
- if(t.dataset.mode)mode=t.dataset.mode
- redraw(t)
+root.addEventListener('click', (e) => {
+  const t = (e.target as HTMLElement).closest('button')
+  if (!t || !cards[ix]) return
+  if (t.id === 'print') {
+    window.print()
+    return
+  }
+  if (t.id === 'showPlan') {
+    el('#plan')?.scrollIntoView({ block: 'start' })
+    el('#count')?.focus({ preventScroll: true })
+    return
+  }
+  if (t.id === 'shift') shifted = !shifted
+  if (t.id === 'clear') {
+    const old = mode
+    prepare()
+    mode = old
+  }
+  if (t.id === 'reset') {
+    ix = 0
+    prepare()
+    saveRoute()
+  }
+  if (t.dataset.mode) mode = t.dataset.mode
+  redraw(t)
 })
-root.addEventListener('change',e=>{
- const t=e.target as HTMLInputElement
- if(t.id==='study'){
-   if(edited&&!confirm('Discard your practice edits and load another case?')){t.value=String(ix);return}
-   ix=Number(t.value);prepare();saveRoute()
- }else if(t.id==='count'){
-   reps=Number(t.value);for(const i in manual)if(+i>=reps)delete manual[i];edited=true
- }else if(t.dataset.cell){
-   const k=t.dataset.cell
-   if(t.checked)allowed.add(k)
-   else{
-    if(Object.values(manual).includes(k)&&!confirm('Remove this cell and clear its fixed assignments?')){t.checked=true;return}
-    allowed.delete(k);for(const i in manual)if(manual[i]===k)delete manual[i]
-   }
-   edited=true
- }else if(t.dataset.slot!==undefined){
-   const i=Number(t.dataset.slot)
-   if(t.value&&allowed.has(t.value))manual[i]=t.value;else delete manual[i]
-   edited=true
- }
- redraw(t)
+root.addEventListener('change', (e) => {
+  const t = e.target as HTMLInputElement
+  if (t.id === 'study') {
+    if (edited && !confirm('Discard your practice edits and load another case?')) {
+      t.value = String(ix)
+      return
+    }
+    ix = Number(t.value)
+    prepare()
+    saveRoute()
+  } else if (t.id === 'count') {
+    reps = Number(t.value)
+    for (const i in manual) if (+i >= reps) delete manual[i]
+    edited = true
+  } else if (t.dataset.cell) {
+    const k = t.dataset.cell
+    if (t.checked) allowed.add(k)
+    else {
+      if (
+        Object.values(manual).includes(k) &&
+        !confirm('Remove this cell and clear its fixed assignments?')
+      ) {
+        t.checked = true
+        return
+      }
+      allowed.delete(k)
+      for (const i in manual) if (manual[i] === k) delete manual[i]
+    }
+    edited = true
+  } else if (t.dataset.slot !== undefined) {
+    const i = Number(t.dataset.slot)
+    if (t.value && allowed.has(t.value)) manual[i] = t.value
+    else delete manual[i]
+    edited = true
+  }
+  redraw(t)
 })
 
 void boot()

@@ -1,0 +1,81 @@
+# Carbon Tell
+
+## Judging criteria at a glance
+
+| Criterion | What to try |
+| --- | --- |
+| Technological Implementation | [Origin analysis](analysis/origins.py) checks the first recorded use and all nine boundary assignments. The [allocator](src/allocation.ts) checks the best possible maximum independently of the proposed sequence. |
+| Design | A numbered 12 by 12 grid, row and column labels, outlined leader and count table carry the same information into print. |
+| Potential Impact | A coach can approve known alternatives, fix a repetition manually and take away one through six concrete starts. |
+| Quality of the Idea | Move the grid edge before calling a concentration distinctive. Then test how much repetition a different practice mix would create. |
+| Presentation | Compare the field and a single opponent, test the boundary and print the home plan. |
+
+## In short
+
+Choose where to rehearse the next few opening uses of a recurring ability. A map grid shows whether the team keeps starting from one area. Field and opponent comparisons show how common that area is. A printable card assigns practice repetitions to locations the team has used.
+
+For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/handout.pdf).
+
+![Carbon Tell practice study](docs/evidence/desktop.png)
+
+## One minute with the coach
+
+On Windows with Python 3.12 installed, double-click **run.cmd** or run the command below from the project folder. Go to [the local study](http://127.0.0.1:9182/). Ctrl+C in the server window stops it. Practice works offline with the checked-in JavaScript and the standard Python library. It needs no sign-in or match archive.
+
+```powershell
+python serve.py
+```
+
+1. Open the invented Granary study. D5 contains 15 of 27 usable first casts. There are 29 recorded uses. The missing locations do not count as a different area.
+2. Choose **Compare field** and **Shift grid**. Read the nine assignments. The comparison is boundary sensitive.
+3. Click **Inspect opponent** and compare that team’s leading cell with ours. Then **Plan 4 reps**. The automatic plan uses D3 twice, H4 once and I10 once.
+4. Fix a repetition, uncheck its cell and try canceling the change. Clear edits and print. Even when the screen shows an opponent, the printed grid and the practice plan are both for the home team.
+
+## How it works
+
+### Select the first use before testing quality
+
+Take the first matching live use in the first 20 seconds after freeze time. A poor location is an exclusion. A later use cannot replace it. The supplement must match the series, event, player, game, ability and timestamp. Only unique joins with usable interpolated positions inside the map bounds qualify. A cast origin is where the user started the ability. It says nothing about where it landed or whether an opponent saw it.
+
+### Keep the area fixed
+
+Use equal twelfths of the map. Coordinates increase rightward and upward. A point on a boundary goes into the higher cell, with the top edge kept inside the grid. The largest count wins and ties use row then column order. Compare the same cell with the field excluding the subject. Team, roster, circuit, map, side, patch, character, ability and movement sampling rate define the home context. The comparison team is the peer with the most usable first casts in that context.
+
+Move the grid half a cell horizontally, vertically and together. Include all neighbors touching the original cell center. The original, two horizontal, two vertical and four diagonal assignments give nine checks. If the tracked cell stops leading or the difference from the field changes sign, label it sensitive. A robust excess also needs 20 usable team casts across three series, 40 from three or more other teams and at least 80% usable positions on each side. These are descriptive safeguards.
+
+### Print the plan
+
+Only cells observed at least twice can be approved. Apply fixed choices first. Place each other repetition in a least-used approved cell. Increase a separate candidate cap until the space below it in all approved cells can hold the remaining repetitions. Compare that lower bound with the largest final count across every cell, even ones that were excluded. Repeating the original leader is a reference at the same practice volume. A projection describes a hypothetical count. It does not predict a change in performance.
+
+## Reproduce the build
+
+Tested with Python 3.12.10, Node.js 24.19.0 and npm 11.17.0. Use the locked versions in the two dependency files. Installing dependencies and a browser may require internet access. Run these PowerShell commands from the project root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:Path = (Resolve-Path .venv\Scripts).Path + ";" + $env:Path
+npm.cmd ci --ignore-scripts
+npx.cmd playwright install chromium
+npm.cmd test
+npm.cmd run test:browser
+npm.cmd run demo
+```
+
+The demo archive in `dist/` contains an explicit list of web assets and a fresh practice study. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9282 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9282/). It has no private mode. Do not serve the project or data directory with a general web server.
+
+## Prepare an authorized local study
+
+Only eligible participants who have read and accepted the [GRID license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) should use this section. Point `STL_DATA_DIR` at the separately obtained starter. Keep all inputs and outputs outside repositories, sync folders and public servers. Use the same environment as above. These commands assume the starter is already in your private working area.
+
+```powershell
+$study = Join-Path $env:LOCALAPPDATA 'Cloud9Contest2026'
+$env:STL_DATA_DIR = Join-Path $study 'grid'
+$file = Join-Path $study 'carbon-tell-local.json'
+python serve.py --prepare $file
+python serve.py --source $file
+```
+
+The local server listens on 127.0.0.1. If no case qualifies it stops before writing a new file. Use a new output path for a different study. Optional `--start YYYY-MM-DD` and `--end YYYY-MM-DD` are inclusive. Repeated `--where field=value` options match the source label ignoring case. Quote terms containing spaces. Available fields are `circuit`, `team`, `map`, `side`, `patch`, `agent`, `ability`, `rate`. Example filters for a smaller preparation are `--where circuit=VCT --where side=attacker`. Coverage requirements still apply.
+
+The private results are for local contest use only. Closing the browser does not erase a prepared file. To disable it, put an empty `carbon-tell-local.stop` file beside it. A stopped server can also be started with `STL_STOP=1`. Private access closes at 23:00 UTC on February 3, 2027, or sooner if permission ends. An open view checks every 15 seconds and when visible again. Respect any earlier termination. Do not retain screenshots, copies or printouts past permission. Review the [notices](THIRD-PARTY-NOTICES.md) for rights and scope.
