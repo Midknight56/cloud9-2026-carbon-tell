@@ -11,12 +11,21 @@ const option = (id, text, current) => '<option value="' +
     '</option>';
 let cards = [], historyMode = false, report = {}, ix = 0;
 function redraw(source) {
+    const inPlan = source?.closest('#plan');
     const oldId = source?.id || document.activeElement?.id;
     const x = window.scrollX, y = window.scrollY;
+    const open = ['reset', 'study'].includes(oldId || '')
+        ? []
+        : Array.from(root.querySelectorAll('details'), (d) => d.open);
     render();
+    root.querySelectorAll('details').forEach((d, i) => {
+        d.open = open[i] || false;
+    });
     if (oldId)
         document.getElementById(oldId)?.focus({ preventScroll: true });
     window.scrollTo(x, y);
+    if (inPlan && oldId)
+        document.getElementById(oldId)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function notice() {
     return ('<span class="source">' +
@@ -170,6 +179,9 @@ function render() {
                         : 'Stable direction · Limited coverage';
     const targets = c.data.filter((d) => d[2] >= 2);
     const selectedLabel = mode === 'own' ? c.team : mode === 'field' ? c.peerTeams + ' peer teams' : c.opponent.team;
+    const comparisonQuality = mode === 'opponent'
+        ? `${esc(c.opponent.team)} · ${c.opponent.n} usable. Excluded · ${exclusions(c.opponent.excluded)}.`
+        : `Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer casts.`;
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
  <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
  <button id="showPlan" class="primary">Plan ${reps} reps ↓</button></div>
@@ -203,7 +215,7 @@ function render() {
  <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td>${['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both'][i]}</td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
         : ''}
  <p class="muted">${c.rate} position samples per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
- <details><summary>Data quality and cell counts</summary><p>Excluded home · ${exclusions(c.excluded)}. Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer casts.</p>
+ <details><summary>Data quality and cell counts</summary><p>Excluded home · ${exclusions(c.excluded)}. ${comparisonQuality}</p>
  <table><thead><tr><th>Cell</th><th>Home</th><th>${mode === 'opponent' ? 'Opponent' : 'Peers'}</th></tr></thead><tbody>${allCells.map((k) => `<tr><td>${k}</td><td>${actual[k] || 0}</td><td>${otherMap[k] || 0}</td></tr>`).join('')}</tbody></table></details>
  </div></div>
  <section id="plan"><div class="row"><div><div class="eyebrow">Coach practice card</div><h2>Rehearse an alternative</h2></div>
@@ -240,8 +252,10 @@ root.addEventListener('click', (e) => {
         shifted = !shifted;
     if (t.id === 'clear') {
         const old = mode;
+        const oldShift = shifted;
         prepare();
         mode = old;
+        shifted = oldShift;
     }
     if (t.id === 'reset') {
         ix = 0;

@@ -1,0 +1,140 @@
+[
+  {
+    "local_start": "2026-12-13T17:01:15-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "2f5692e7f035d89da00c8363d1909cc8aadc47aeeb26da58360cb9d2ad175ead",
+    "reports": [
+      {
+        "inspection": "PyShadowingNamesInspection",
+        "lines": [
+          61,
+          67,
+          81
+        ],
+        "count": 3
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-13T17:04:27-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "5de70e956ab113fbb3401aa6e6d66c9db586f80cf94901841e5bfdc8a57c61da",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-13T17:37:05-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "8da13623c5b8561e37a7b90c8e85e28e323a287a06edadc1ec4327af83f6dd56",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-13T17:22:55-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "31b8118d414d47b9cb2265b10ae874db01293cc6024fc4a7a5b23e12f07ae5a9",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          85,
+          120,
+          120
+        ],
+        "count": 3
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          85,
+          120,
+          120
+        ],
+        "count": 3
+      },
+      {
+        "inspection": "ExceptionCaughtLocallyJS",
+        "lines": [
+          26,
+          29
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          135
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          110,
+          124
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "JSSuspiciousEqPlus",
+        "lines": [
+          157
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-13T17:34:46-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "05f9397216e20655233bbdbdef75365b5bd33d2971097a976b2d1631eb4577b5",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          198,
+          259,
+          259
+        ],
+        "count": 3
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          198,
+          259,
+          259
+        ],
+        "count": 3
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          278
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          248,
+          263
+        ],
+        "count": 2
+      }
+    ]
+  }
+]
