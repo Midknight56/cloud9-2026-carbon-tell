@@ -242,9 +242,12 @@ function render() {
   const targets = c.data.filter((d) => d[2] >= 2)
   const alternativeCount = targets.filter((d) => key(d) !== lead).length
   const noPeers = c.peerN === 0
-  const rankNote = c.lost
-    ? 'Another area takes the lead after a grid shift.'
-    : 'This area leads or ties in all nine grid checks.'
+  const rankNote =
+    c.n === 1
+      ? 'These checks describe one start. A single start cannot establish a pattern.'
+      : c.lost
+        ? 'Another area takes the lead after a grid shift.'
+        : 'This area leads or ties in all nine grid checks.'
   const selectedLabel =
     mode === 'own' ? c.team : mode === 'field' ? c.peerTeams + ' peer teams' : c.opponent.team
   const comparisonQuality =
@@ -274,7 +277,7 @@ function render() {
  </div>
  <div class="panel notes"><div class="eyebrow">Leading origin / ${lead}</div>
  <div class="headline"><strong>${pct(top.own, c.n)}</strong><div>${top.own} of ${c.n} usable origins<br><small>${c.series} series</small></div></div>
- <p>We used this ability in <b>${c.recorded} of ${c.eligible}</b> rounds with this character. The leading share uses only first casts with usable locations.</p>
+ <p>${c.n === 1 && !noPeers ? 'One usable start cannot establish a pattern. ' : ''}We used this ability in <b>${c.recorded} of ${c.eligible}</b> rounds with this character. The leading share uses only first casts with usable locations.</p>
  ${
    noPeers
      ? `<p>No other team has a usable location in this setup. ${rankNote}</p>`
@@ -282,7 +285,7 @@ function render() {
  <div class="comparison"><span>Home · ${lead}</span><b>${top.own}/${c.n}</b><div><i style="width:${(top.own * 100) / c.n}%"></i></div><span>${esc(mode === 'opponent' ? c.opponent.team : 'Peers')} · ${lead}</span><b>${otherMap[lead] || 0}/${count}</b><div><i style="width:${count ? ((otherMap[lead] || 0) * 100) / count : 0}%"></i></div></div>
  <p>${mode === 'opponent' && peerLead ? `${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.` : `The matched field covers ${c.peerTeams} other teams across ${c.peerSeries} series. Compare the same cell and ability.`}</p>`
  }
- <div class="stamp">Field · ${shiftLabel}</div>
+ <div class="stamp">${noPeers ? '' : 'Field · '}${shiftLabel}</div>
  <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The historical grid remains fixed when you edit practice.'}</p>
  <button id="shift" aria-expanded="${shifted}">${shifted ? 'Hide boundary checks' : 'Shift grid · 9 checks'}</button>
  ${

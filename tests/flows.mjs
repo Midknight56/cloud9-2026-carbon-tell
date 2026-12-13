@@ -228,6 +228,14 @@ try {
     await page.emulateMedia({ media: 'print' })
     assert.match(await label('#plan'), /Observation card/i)
     assert.doesNotMatch(await label('#plan'), /0\/0|NaN|undefined/)
+    await page.emulateMedia({ media: 'screen' })
+    single.data = [[...single.leader, 1]]
+    single.checks = single.checks.map((c) => ({ ...c, own: 1, first: true }))
+    Object.assign(single, { n: 1, eligible: 1, series: 1, recorded: 1, excluded: {}, lost: false })
+    await page.reload()
+    await page.locator('#study').waitFor()
+    assert.match(await label('.notes'), /single start cannot establish a pattern/)
+    assert.equal(await page.locator('#count, #clear, [data-cell],.note').count(), 0)
   }
   assert.deepEqual(errors, [])
   console.log(
