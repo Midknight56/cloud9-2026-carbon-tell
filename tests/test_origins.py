@@ -1,0 +1,92 @@
+from datetime import datetime,timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from serve import payload,scope_allowed,outside
+from analysis.sample import sample_cases
+
+
+class ReleaseGate(unittest.TestCase):
+    def test_deadline(self):
+        self.assertTrue(scope_allowed(datetime(2027,2,3,22,59,59,tzinfo=timezone.utc)))
+        self.assertFalse(scope_allowed(datetime(2027,2,3,23,0,tzinfo=timezone.utc)))
+        with self.assertRaises(ValueError):
+            outside("web/study.json")
+
+    def test_withdrawal(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp,patch("serve.scope_allowed",return_value=True):
+            case=Path(tmp)/"example.json"
+            case.write_bytes(b"first")
+            self.assertEqual(payload(case,b"fallback"),b"first")
+            case.with_suffix(".stop").touch()
+            self.assertEqual(payload(case,b"fallback"),b"fallback")
+        self.assertEqual(payload(None,b"fixture"),b"fixture")
+
+from analysis.reader import position
+
+
+class Recording(unittest.TestCase):
+    def test_join_and_boundary(self):
+        event={"game_id":"1","player_id":"p","occurred_at":"2026-01-01T00:00:00Z",
+            "ability":"glow","quality":"ok","interpolated":{"position":{"x":50,"y":100}}}
+        bounds={"min":{"x":0,"y":0},"max":{"x":100,"y":100}}
+        def pos(s):
+            return position(s,"1","p",1767225600000,"glow",bounds)
+        self.assertEqual(pos(event),([.5,1],"ok"))
+        self.assertEqual(pos(None)[1],"unmatched")
+        self.assertEqual(pos({**event,"player_id":"q"})[1],"join conflict")
+        self.assertEqual(pos({**event,"quality":"gap_exceeded"})[1],"poor position")
+        event["interpolated"]["position"]["y"]=100.01
+        self.assertEqual(pos(event)[1],"out of bounds")
+
+from analysis.origins import axis,grid,sensitive,collect_cases
+
+
+class Locations(unittest.TestCase):
+    def test_edges(self):
+        self.assertEqual([axis(v) for v in (0,1/12,1)],[0,1,11])
+        self.assertEqual(axis(0,.5),-1)
+        with self.assertRaises(ValueError):
+            axis(-.0001)
+        self.assertEqual(sum(grid([(0,0),(1,1),(.5,.5)],.5,.5).values()),3)
+
+    def test_all_interpretations(self):
+        equal=[(x/12,y/12) for x in (4.25,4.75) for y in (8.25,8.75)]
+        checks,lost,unstable=sensitive(equal,equal,(4,8))
+        self.assertEqual(len(checks),9)
+        self.assertFalse(lost or unstable)
+        self.assertTrue(all(c["sign"]==0 for c in checks))
+        checks,lost,unstable=sensitive(equal,[],(4,8))
+        self.assertIsNone(unstable)
+        self.assertTrue(all(c["sign"] is None for c in checks))
+        checks,lost,unstable=sensitive(equal+[(.05,.05)],equal,(4,8))
+        self.assertTrue(all(c["sign"]<0 for c in checks))
+        self.assertFalse(unstable)
+
+    def test_dropped_lead(self):
+        checks,lost,unstable=sensitive([(.35,.7)]*5,[(.02,.03)]*5,(4,8))
+        self.assertTrue(unstable and lost)
+
+    def test_samples(self):
+        for c in sample_cases():
+            self.assertEqual(c["recorded"],29)
+            self.assertEqual(sum(q[2] for q in c["data"]),27)
+            self.assertEqual(c["peerN"],75)
+            self.assertGreaterEqual(c["alternatives"],2)
+
+    def test_no_promotion(self):
+        rows=[]
+        for side in (0,1):
+            for i in range(8):
+                loc=[.2,.2] if i<4 else [.75,.75]
+                row={"team":str(side),"agent":"Echo","ability":"a","ms":9000,
+                     "quality":"ok","origin":loc}
+                uses=[row]
+                if i==1:uses.append({**row,"quality":"unmatched","origin":None,"ms":8800})
+                rows.append({"sid":str(i),"map":"Example","patch":"1","circuit":"GC","rate":1,
+                    "date":"2026-01-01","teams":[{"id":str(side),"name":"Cloud9" if not side else "Other",
+                     "agents":["Echo"],"side":"attacker","roster":["p"]}],"uses":uses})
+        card=collect_cases(rows)[0]
+        self.assertEqual((card["recorded"],card["n"],card["excluded"]),(8,7,{"unmatched":1}))
