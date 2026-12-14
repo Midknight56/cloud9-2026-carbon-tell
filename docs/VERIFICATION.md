@@ -2,11 +2,19 @@
 
 December 13, 2026 · Windows · Local checks
 
+## Independent review of `069ab43` and follow-up tests
+
+Each card must have a usable grid and nine boundary checks. The review covered a missing check list, an observation with no peers and a valid practice plan. The independent allocator test covered 21,504 allocations.
+
+The reader checks that team identities match the sides, each side has five distinct active players and agents, and map identities agree. A feed restart in the opening window invalidates the round. Six new tests exercise these conditions. Rereading all 295 selected series retained the same 13,659 rounds.
+
+A malformed later study could leave an earlier handout available to print. The app now checks each card before showing the first one. A failed redraw clears the view and offers Retry. Browser tests exercised both failures and the successful recovery. The tests covered 3 invented cases, five layouts and doubled desktop text. The private historical view also passed a separate local run. The recorded demo predates these corrections.
+
 ## Practice and interaction
 
 An automated read identified D5 from the printed and on-screen counts and described the difference between four repetitions and four unique locations. The plan has four slots. The test checks conflicting fixed choices, clearing a cell, six repetitions and reversion. The printed card always carries the home study. Every allocation of one through six repetitions over seven allowed subsets for 512 small count triples agreed with an independent enumeration. There were 21,504 test cases, plus separate checks for fixed choices and excluded cells.
 
-The first implementation was checked in at `8fd0553`. Subsequent changes added local context filters, access checks and presentation refinements. The latest candidate has 10 Python tests. A single-area practice case with no peers verifies hidden comparison controls, the grid-shift warning and an observation-only handout. The revised shortlist reproduced the same 20 full-sample studies in the same order. The [browser script](../tests/flows.mjs) checks 3 practice cases in a clean headless Chromium page. Browser checks include the main flow, live control changes, five screen widths down to 320 pixels, desktop text at 200%, keyboard focus, retry after a simulated 503, blocked source files, page errors and unexpected external requests. The initial practice view also runs selected WCAG A and AA rules through axe. These checks do not establish full accessibility conformance.
+The first implementation was checked in at `8fd0553`. Subsequent changes added local context filters, access checks and presentation refinements. The reviewed build passed 16 Python tests. A single-area practice case with no peers verifies hidden comparison controls, the grid-shift warning and an observation-only handout. The revised shortlist reproduced the same 20 full-sample studies in the same order. The [browser script](../tests/flows.mjs) checks 3 practice cases in a clean headless Chromium page. Browser checks include the main flow, live control changes, five screen widths down to 320 pixels, desktop text at 200%, keyboard focus, retry after a simulated 503, blocked source files, page errors and unexpected external requests. The initial practice view also runs selected WCAG A and AA rules through axe. These checks do not establish full accessibility conformance.
 
 Compare the [desktop screenshot](evidence/desktop.png), [narrow view](evidence/mobile.png) and [A4 handout](evidence/handout.pdf). These files use invented records. The private browser run checks access interruption and never saves match screenshots.
 

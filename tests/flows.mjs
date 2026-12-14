@@ -196,6 +196,35 @@ try {
     await page.getByText('Offline.', { exact: false }).waitFor({ timeout: 8000 })
     assert.equal(await page.locator('#study').count(), 0)
   } else {
+      await page.goto(url)
+      await page.locator('#study').waitFor({ timeout: 5000 })
+      assert.ok(await page.locator('#print').isEnabled())
+      // Fail one redraw after validation, with a printable study already on screen.
+      await page.locator('#app').evaluate((root) => {
+        Object.defineProperty(root, 'innerHTML', {
+          configurable: true,
+          set() {
+            delete this.innerHTML
+            throw new Error('Simulated render failure')
+          },
+        })
+      })
+      await select('#study', 1)
+      await page.locator('#retry').waitFor({ timeout: 5000 })
+      assert.equal(await page.locator('#study, #print, #plan, .home-print').count(), 0)
+      const missing = structuredClone(cases)
+      delete missing.cards[1].checks
+      const incomplete = structuredClone(cases)
+      incomplete.cards[1].checks[8].cell = null
+      for (const data of [missing, incomplete, { ...cases, kind: 'unknown' }]) {
+        await page.route('**/cases', (r) => r.fulfill({ json: data }))
+        await page.goto(url) // Start at the intact first card.
+        await page.locator('#retry').waitFor({ timeout: 5000 })
+        assert.equal(await page.locator('#study, #print, #plan, .home-print').count(), 0)
+        await page.unroute('**/cases')
+      }
+      await click('#retry')
+      await page.locator('#study').waitFor({ timeout: 5000 })
     const single = structuredClone(cases.cards[0])
     single.data = [[...single.leader, single.n]]
     Object.assign(single, {

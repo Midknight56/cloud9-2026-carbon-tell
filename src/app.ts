@@ -60,6 +60,11 @@ function method(text: string) {
   )
 }
 function showRecovery() {
+  cards = []
+  historyMode = false
+  report = {}
+  allowed.clear()
+  manual = {}
   root.innerHTML =
     '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
   el('#retry')?.addEventListener('click', (event) => {
@@ -67,15 +72,80 @@ function showRecovery() {
     location.reload()
   })
 }
+// A failed selection or redraw must never leave another study's print action available.
+function onStudy(type: 'click' | 'change', handle: (event: Event) => void) {
+  root.addEventListener(type, (event) => {
+    if (!cards[ix]) return
+    try {
+      handle(event)
+    } catch {
+      showRecovery()
+    }
+  })
+}
+
+const label = (value: unknown) => typeof value === 'string' && value.trim().length > 0
+const count = (n: number) => Number.isSafeInteger(n) && n >= 0
+const counts = (values: Record<string, number>) =>
+  !!values && typeof values === 'object' && !Array.isArray(values) && Object.values(values).every(count)
+
+function position(cell: number[], min = 0) {
+  return Array.isArray(cell) && cell.length === 2 &&
+    cell.every((n) => Number.isInteger(n) && n >= min && n < 12)
+}
+
+function grid(rows: Cell[], total: number) {
+  return (
+    Array.isArray(rows) &&
+    rows.every((row) => Array.isArray(row) && row.length === 3 &&
+      position(row.slice(0, 2)) && count(row[2]) && row[2] > 0) &&
+    new Set(rows.map(key)).size === rows.length &&
+    rows.reduce((n, row) => n + row[2], 0) === total
+  )
+}
+
+function usableStudy(c: Card) {
+  if (!c || !c.opponent) return false
+  const other = c.opponent
+  const peers = c.peerN > 0
+  return (
+    [c.team, c.map, c.side, c.circuit, c.patch, c.event, c.agent, c.ability].every(label) &&
+    Array.isArray(c.dates) && c.dates.length === 2 && c.dates.every(label) &&
+    [c.eligible, c.recorded, c.n, c.series, c.peerN, c.peerRecorded, c.peerTeams, c.peerSeries, other.n].every(count) &&
+    c.n > 0 && c.n <= c.recorded && c.recorded <= c.eligible &&
+    c.peerN <= c.peerRecorded && other.n <= c.peerN &&
+    Number.isFinite(c.rate) && c.rate > 0 &&
+    [c.excluded, c.peerExcluded, other.excluded].every(counts) &&
+    grid(c.data, c.n) && grid(c.peers, c.peerN) && grid(other.data, other.n) &&
+    position(c.leader) && c.data.some((row) => key(row) === key(c.leader)) &&
+    (peers ? label(other.team) && other.n > 0 : other.team === '') &&
+    Array.isArray(other.dates) && other.dates.length === (peers ? 2 : 0) && other.dates.every(label) &&
+    typeof c.lost === 'boolean' && typeof c.robust === 'boolean' &&
+    (peers ? typeof c.sensitive === 'boolean' : c.sensitive === null) &&
+    Array.isArray(c.checks) && c.checks.length === 9 &&
+    c.checks.every((row) =>
+      row && Array.isArray(row.shift) && row.shift.length === 2 &&
+      row.shift.every((n) => n === 0 || n === 0.5) &&
+      // A shifted boundary can extend one cell beyond the original grid.
+      position(row.cell, -1) && count(row.own) && count(row.other) &&
+      typeof row.first === 'boolean' &&
+      (peers ? row.sign === -1 || row.sign === 0 || row.sign === 1 : row.sign === null),
+    )
+  )
+}
+
 async function boot() {
   try {
     const r = await fetch('/cases', { cache: 'no-store' })
     if (!r.ok) return showRecovery()
     const d = await r.json()
+    if (d?.kind !== 'practice' && d?.kind !== 'historical') return showRecovery()
+    if (d.kind === 'historical' && !counts(d.report)) return showRecovery()
+    if (!Array.isArray(d.cards) || !d.cards.length || !d.cards.every(usableStudy))
+      return showRecovery()
     historyMode = d.kind === 'historical'
-    if (!Array.isArray(d.cards) || !d.cards.length) return showRecovery()
     cards = d.cards
-    report = d.report
+    report = d.report ?? {}
     const param = Number(new URLSearchParams(location.search).get('case'))
     ix = Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0
     render()
@@ -332,9 +402,9 @@ function render() {
  <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first ${plural(c.recorded, 'cast')} in ${c.eligible} eligible ${plural(c.eligible, 'round')}. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p></section>
  ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
 }
-root.addEventListener('click', (e) => {
+onStudy('click', (e) => {
   const t = (e.target as HTMLElement).closest('button')
-  if (!t || !cards[ix]) return
+  if (!t) return
   if (t.id === 'print') {
     window.print()
     return
@@ -361,7 +431,7 @@ root.addEventListener('click', (e) => {
   if (t.dataset.mode) mode = t.dataset.mode
   redraw(t)
 })
-root.addEventListener('change', (e) => {
+onStudy('change', (e) => {
   const t = e.target as HTMLInputElement
   if (t.id === 'study') {
     if (edited && !confirm('Discard your practice edits and load another case?')) {
