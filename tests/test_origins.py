@@ -90,11 +90,23 @@ class Locations(unittest.TestCase):
         self.assertTrue(unstable and lost)
 
     def test_samples(self):
-        for c in sample_cases():
+        original = sample_cases()
+        self.assertEqual([c["map"] for c in original[:3]], ["Granary", "Pavilion", "Harbor"])
+        for c in original[:3]:
             self.assertEqual(c["recorded"], 29)
             self.assertEqual(sum(q[2] for q in c["data"]), 27)
             self.assertEqual(c["peerN"], 75)
             self.assertGreaterEqual(c["alternatives"], 2)
+
+    def test_contrasting_decisions(self):
+        stable, sparse = sample_cases()[3:]
+        self.assertEqual((stable["map"], stable["n"], stable["peerN"]), ("Orchard", 20, 45))
+        self.assertTrue(stable["robust"])
+        self.assertTrue(all(c["first"] and c["sign"] == 1 for c in stable["checks"]))
+        self.assertEqual((sparse["map"], sparse["n"], sparse["peerN"]), ("Quarry", 5, 0))
+        self.assertEqual(sparse["alternatives"], 0)
+        self.assertFalse(sparse["robust"])
+        self.assertIsNone(sparse["sensitive"])
 
     def test_no_promotion(self):
         rows = []

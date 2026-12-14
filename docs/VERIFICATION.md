@@ -2,6 +2,10 @@
 
 December 13, 2026 · Windows · Local checks
 
+## Judging review of b73615c
+
+The original three studies are unchanged. Orchard supplies a robust comparison and Quarry has no peers or repeated alternative. All 17 Python tests passed. The browser exercised all five studies, a cancelled reset that preserves edits and a confirmed reset that clears them. The separate historical run also passed. The earlier material below predates the two additional exercises.
+
 ## Independent review of `069ab43` and follow-up tests
 
 Each card must have a usable grid and nine boundary checks. The review covered a missing check list, an observation with no peers and a valid practice plan. The independent allocator test covered 21,504 allocations.

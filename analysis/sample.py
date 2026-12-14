@@ -10,6 +10,8 @@ def sample_cases():
             ("VCT", "Harbor", "attacker"),
             ("GC", "Granary", "defender"),
             ("GC", "Pavilion", "attacker"),
+            ("VCT", "Orchard", "defender"),
+            ("VCT", "Quarry", "attacker"),
         )
     ):
         for tid, name in enumerate(("Cloud9 practice", "Ibis", "Wren", "Lark")):
@@ -31,12 +33,25 @@ def sample_cases():
                     + [(6, 4)] * 6
                 )
             )
+            if place == "Orchard":
+                # Four equal quadrants keep the lead under every half-cell shift.
+                pattern = (
+                    [(5, 6)] * 16 + [(1, 2)] * 2 + [(8, 9)] * 2
+                    if tid == 0 else [(2 + tid, 1)] * 10 + [(9, 4)] * 5
+                )
+            if place == "Quarry":
+                if tid:
+                    continue
+                pattern = [(7, 4)] * 3 + [(3, 1), (2, 9)]
             for j, (x, y) in enumerate(pattern):
                 if i == 1:
                     x, y = 11 - y, x
                 if i == 2:
                     x, y = 11 - x, 11 - y
                 offset = 0.25 if j % 2 else 0.75
+                y_offset = 0.75 if j % 3 else 0.25
+                if place == "Orchard":
+                    y_offset = 0.75 if j % 4 < 2 else 0.25
                 pid = str(tid)
                 rows.append(
                     {
@@ -63,10 +78,10 @@ def sample_cases():
                                 "ability": "sight-beacon",
                                 "origin": [
                                     (x + offset) / 12,
-                                    (y + (0.75 if j % 3 else 0.25)) / 12,
+                                    (y + y_offset) / 12,
                                 ],
                                 "quality": "ok"
-                                if j not in (15, 21)
+                                if i >= 3 or j not in (15, 21)
                                 else "poor position",
                             }
                         ],

@@ -66,6 +66,12 @@ npm.cmd run demo
 
 The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9282 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9282/). It has no private mode. Do not serve the project or data directory with a general web server.
 
+## Challenge the Granary result
+
+Select **Orchard** for a stable comparison. F7 accounts for 16 of 20 usable starts and zero of 45 peer starts. Move the grid. The direction holds through all nine checks. Fix a practice slot, choose **Reset study** and cancel. The slot stays fixed.
+
+Then choose **Quarry** and confirm the change. There are five usable starts, no peer sample and no qualifying alternative. A coach can print observations. There is no suggested rotation. Both are invented exercises.
+
 ## Prepare an authorized local study
 
 Only eligible participants who have read and accepted the [GRID license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) should use this section. Point `STL_DATA_DIR` at the separately obtained starter. Keep all inputs and outputs outside repositories, sync folders and public servers. Use the same environment as above. These commands assume the starter is already in your private working area.

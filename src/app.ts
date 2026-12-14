@@ -424,6 +424,7 @@ onStudy('click', (e) => {
     shifted = oldShift
   }
   if (t.id === 'reset') {
+    if (edited && !confirm('Discard your practice edits and reset to the first study?')) return
     ix = 0
     prepare()
     saveRoute()
