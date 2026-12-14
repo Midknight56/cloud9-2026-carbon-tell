@@ -52,10 +52,14 @@ def collect_cases(rounds, limit=10, scope=None):
     from .scope import accepts, inside
 
     groups = defaultdict(list)
+    lineups = defaultdict(set)
     for r in rounds:
         if not inside(scope, r["date"]):
             continue
         for t in r["teams"]:
+            roster = tuple(sorted(t["roster"]))
+            if "cloud9" in t["name"].lower():
+                lineups[t["id"]].add(roster)
             earliest = {}
             for u in sorted(r["uses"], key=lambda rec: rec["ms"]):
                 if u["team"] == t["id"] and 0 <= u["ms"] < 20000:
@@ -69,10 +73,17 @@ def collect_cases(rounds, limit=10, scope=None):
                         "sid": r["sid"],
                         "date": r["date"],
                         "event": r.get("event", "Practice series"),
-                        "roster": tuple(t["roster"]),
+                        "roster": roster,
                         "casts": {b: u for (a, b), u in earliest.items() if a == agent},
                     }
                 )
+    # One preparation-local number per lineup, independent of input order,
+    # map, ability or ranking. Only that number goes to the viewer.
+    roster_numbers = {
+        (tid, roster): ordinal
+        for tid, rosters in lineups.items()
+        for ordinal, roster in enumerate(sorted(rosters), start=1)
+    }
     candidates = defaultdict(list)
     for key, g in sorted(groups.items()):
         if not accepts(
@@ -155,6 +166,7 @@ def collect_cases(rounds, limit=10, scope=None):
                     "agent": key[5],
                     "ability": ability,
                     "team": home[0]["name"],
+                    "rosterNumber": roster_numbers[tid, roster],
                     "event": " / ".join(sorted({r["event"] for r in home})),
                     "eligible": len(home),
                     "dates": [

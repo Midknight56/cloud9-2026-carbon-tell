@@ -111,9 +111,24 @@ function grid(rows: Cell[], total: number) {
   )
 }
 
+// With no sub-cell positions we can still bound every subset of a shifted
+// group. Its source cells form a union, so each contributes at most once.
+function withinFootprint(group: Check[], cells: Cell[], field: 'own' | 'other') {
+  for (let mask = 1; mask < (1 << group.length); mask++) {
+    const selected = group.filter((_, i) => (mask & (1 << i)) !== 0)
+    const requested = selected.reduce((n, row) => n + row[field], 0)
+    let capacity = 0
+    for (const [x, y, size] of cells) {
+      if (selected.some(({ cell: [u, v], shift: [dx, dy] }) =>
+        (x === u || (dx === 0.5 && x === u + 1)) &&
+        (y === v || (dy === 0.5 && y === v + 1)))) capacity += size
+    }
+    if (requested > capacity) return false
+  }
+  return true
+}
+
 // Reconcile the summary with its grids and the nine ordered boundary checks.
-// The report contains cell counts, so it can bound shifted totals but cannot
-// reconstruct sub-cell coordinates.
 function corroborated(c: Card) {
   const total = (rows: Record<string, number>) => Object.values(rows).reduce((a, b) => a + b, 0)
   const inCell = (grid: Cell[], [x, y]: number[]) =>
@@ -129,6 +144,10 @@ function corroborated(c: Card) {
         Object.hasOwn(c.peerExcluded, reason) && c.peerExcluded[reason] >= amount) ||
       key(lead) !== key(c.leader) || original.own !== lead[2] || !original.first ||
       original.other !== inCell(c.peers, c.leader)) return false
+  // The displayed opponent has the most usable casts. All other peer teams
+  // contribute at least one each.
+  if (c.peerTeams && (c.opponent.n < Math.ceil(c.peerN / c.peerTeams) ||
+      c.opponent.n > c.peerN - c.peerTeams + 1)) return false
   let i = 0
   for (const [dx, dy] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
     const group = []
@@ -142,6 +161,7 @@ function corroborated(c: Card) {
         group.push(row)
       }
     }
+    if (!withinFootprint(group, c.data, 'own') || !withinFootprint(group, c.peers, 'other')) return false
     const own = group.reduce((n, row) => n + row.own, 0)
     const other = group.reduce((n, row) => n + row.other, 0)
     const highest = Math.max(...group.map(row => row.own))
@@ -163,6 +183,7 @@ function usableStudy(c: Card) {
   const other = c.opponent
   const peers = c.peerN > 0
   return (
+    (c.rosterNumber === undefined || (Number.isSafeInteger(c.rosterNumber) && c.rosterNumber > 0)) &&
     [c.team, c.map, c.side, c.circuit, c.patch, c.event, c.agent, c.ability].every(label) &&
     Array.isArray(c.dates) && c.dates.length === 2 && c.dates.every(label) &&
     [c.eligible, c.recorded, c.n, c.series, c.peerN, c.peerRecorded, c.peerTeams, c.peerSeries, other.n].every(count) &&
@@ -257,6 +278,7 @@ type Check = {
 }
 type Card = {
   team: string
+  rosterNumber?: number
   event: string
   circuit: string
   agent: string
@@ -354,6 +376,14 @@ function chart(c: Card, view = mode, onPaper = false) {
    .map((v) => '<span>' + v + '</span>')
    .join('')}</div></div>`
 }
+function rosterLabel(c: Card, i: number) {
+  return c.rosterNumber === undefined
+    ? 'Study ' + (i + 1) + ' · roster unnumbered'
+    : 'Roster ' + c.rosterNumber
+}
+function studyLabel(c: Card, i: number) {
+  return [rosterLabel(c, i), c.team, c.map, c.side, c.agent, c.ability, c.patch].join(' / ')
+}
 let ready = false
 function render() {
   if (!ready) {
@@ -387,6 +417,13 @@ function render() {
               : 'Stable direction · Limited coverage'
   const targets = c.data.filter((d) => d[2] >= 2)
   const alternativeCount = targets.filter((d) => key(d) !== lead).length
+  const assigned = d.plan.filter(Boolean)
+  const repeatOnly = assigned.length > 0 && assigned.every(cell => cell === lead)
+  const planTitle = !assigned.length ? 'Observation card' : repeatOnly ? 'Repeat ' + lead + ' only' : 'Rehearse an alternative'
+  const planButton = !assigned.length
+    ? 'Review observations'
+    : (repeatOnly ? 'Repeat ' + lead + ' · ' : 'Plan ') + assigned.length + ' ' + plural(assigned.length, 'rep')
+  const printButton = !assigned.length ? 'Print observations' : repeatOnly ? 'Print repeat plan' : 'Print card'
   const noPeers = c.peerN === 0
   const rankNote =
     c.n === 1
@@ -405,12 +442,12 @@ function render() {
       ? `${esc(c.opponent.team)} · ${c.opponent.n} usable. Excluded · ${exclusions(c.opponent.excluded)}.`
       : `Peer · ${exclusions(c.peerExcluded)}. ${c.peerN} usable of ${c.peerRecorded} peer ${plural(c.peerRecorded, 'cast')}.`
   root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
- <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
- <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' ' + plural(reps, 'rep') : 'Review observations'} ↓</button></div>
- <div class="setup-detail screen-only">${esc([c.team, c.map, c.side, c.agent, c.ability, c.patch].join(' / '))}</div>
+ <div class="toolbar"><label><small>Roster / team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, studyLabel(t, i), ix)).join('')}</select></label>
+ <button id="showPlan" class="primary">${planButton} ↓</button></div>
+ <div class="setup-detail screen-only">${esc(studyLabel(c, ix))}</div>
  <div class="title"><div class="copy-art screen-only" aria-hidden="true"></div><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
  <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
- <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
+ <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · ${esc(rosterLabel(c, ix))} · Five players</p></div>
  <div class="layout"><div class="panel sheet">
  <div class="row modes">${[
    ['own', 'Our openings'],
@@ -444,7 +481,7 @@ function render() {
  <p>${mode === 'opponent' && peerLead ? `${esc(c.opponent.team)} most often started in ${key(peerLead)} (${peerLead[2]}/${count}). ${esc(c.opponent.dates.join(' to '))}. Excluded · ${exclusions(c.opponent.excluded)}.` : `The matched field covers ${c.peerTeams} other ${plural(c.peerTeams, 'team')} across ${c.peerSeries} series. Compare the same cell and ability.`}</p>`
  }
  <div class="stamp">${noPeers ? '' : 'Field · '}${shiftLabel}</div>
- <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The historical grid remains fixed when you edit practice.'}</p>
+ <p>${c.sensitive ? 'A different grid edge changes the comparison. Check the neighboring cells before planning practice.' : 'The original grid stays fixed when you edit practice.'}</p>
  <button id="shift" aria-expanded="${shifted}">${shifted ? 'Hide boundary checks' : 'Shift grid · 9 checks'}</button>
  ${
    shifted
@@ -459,19 +496,19 @@ function render() {
  <details><summary>Data quality and cell counts</summary><p>Excluded home · ${exclusions(c.excluded)}. ${comparisonQuality}</p>
  <table><thead><tr><th>Cell</th><th>Home</th><th>${mode === 'opponent' ? 'Opponent' : 'Peers'}</th></tr></thead><tbody>${allCells.map((k) => `<tr><td>${k}</td><td>${actual[k] || 0}</td><td>${noPeers ? '—' : otherMap[k] || 0}</td></tr>`).join('')}</tbody></table></details>
  </div></div>
- <section id="plan"><div class="row"><div><div class="eyebrow">Coach practice card</div><h2>${alternativeCount ? 'Rehearse an alternative' : 'Observation card'}</h2></div>
+ <section id="plan"><div class="row"><div><div class="eyebrow">Coach practice card</div><h2>${planTitle}</h2></div>
  ${
    alternativeCount
      ? `<label class="push screen-only">Repetitions <select id="count">${[1, 2, 3, 4, 5, 6].map((n) => option(n, String(n), reps)).join('')}</select></label>
  <button id="clear">Clear edits</button>`
      : ''
- }<button id="print" class="primary">Print card</button></div>
+ }<button id="print" class="primary">${printButton}</button></div>
  ${
    alternativeCount
      ? `<p class="screen-only">${alternativeCount === 1 ? 'Only one observed alternative qualifies. ' : ''}Approve starting cells seen in at least two rounds. Auto fills the least-used approved area. Check each location in practice.</p>
  <div class="row choices">${targets.map((cell) => `<label><input id="c${key(cell)}" data-cell="${key(cell)}" type="checkbox" ${allowed.has(key(cell)) ? 'checked' : ''}>${key(cell)} · ${cell[2]} uses</label>`).join('')}</div>
  ${
-   d.choices.length
+   assigned.length
      ? `<div class="tabs">${d.plan.map((k, i) => `<div class="note"><small>REP ${i + 1} · ${manual[i] ? 'FIXED' : 'AUTO'}</small><b>${k}</b><select id="rep${i}" aria-label="Repetition ${i + 1}" data-slot="${i}">${option('', 'Auto', manual[i] || '')}${d.choices.map((v) => option(v, 'Set ' + v, manual[i] || '')).join('')}</select></div>`).join('')}</div>
  <p><b>${d.plan.length} ${plural(d.plan.length, 'rep')} across ${new Set(d.plan).size} starting ${new Set(d.plan).size === 1 ? 'cell' : 'cells'}.</b> Repeating an area is allowed.</p>
  <p><b>Hypothetical leading share</b> · ${d.max}/${c.n + reps} (${pct(d.max, c.n + reps)}) versus ${top.own + reps}/${c.n + reps} by repeating ${lead}. ${d.max === top.own + reps ? 'No improvement under this plan.' : ''}</p>
@@ -484,10 +521,10 @@ function render() {
  }`
      : '<p>No alternative has two recorded starts. Review the observations before planning a rotation.</p>'
  }
- <p>History remains ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
+ <p>Recorded counts stay at ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
  <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first ${plural(c.recorded, 'cast')} in ${c.eligible} eligible ${plural(c.eligible, 'round')}. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p>
  <div class="print-only write-in"><strong>Practice notes</strong></div></section>
- ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
+ ${method('Roster numbers distinguish lineups for the same team within this preparation. Older studies without a roster number use their study number. We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
 }
 onStudy('click', (e) => {
   const t = (e.target as HTMLElement).closest('button')
@@ -557,7 +594,7 @@ function renderEdit(t: HTMLElement) {
     if (before[i] !== assignment(note) && t.id !== 'study' && t.id !== 'reset') note.classList.add('changed')
     return note.querySelector('b')?.textContent
   })
-  announce(`${el('h1')?.textContent} ${plan.length ? 'Rehearse in order. ' + plan.join(', ') : 'Observation card.'}`)
+  announce(`${el('h1')?.textContent} ${el('#plan h2')?.textContent}.${plan.length ? ' Rehearse in order. ' + plan.join(', ') : ''}`)
 }
 onStudy('change', (e) => {
   const t = e.target as HTMLInputElement

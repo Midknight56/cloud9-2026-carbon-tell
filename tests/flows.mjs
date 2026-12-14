@@ -21,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results/0.3.0'
+const folder = 'test-results/0.3.1'
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })
@@ -115,6 +115,13 @@ try {
     await select('#study', i)
     assert.equal(await page.locator('#study').inputValue(), String(i))
     assert.ok(!(await label('main')).match(/undefined|NaN|\[object Object\]/))
+    const roster = cases.cards[i].rosterNumber
+    const rosterLabel = roster ? 'Roster ' + roster : 'Study ' + (i+1) + ' · roster unnumbered'
+    assert.ok((await label('.title p')).includes(rosterLabel))
+    if (!historical) {
+      assert.ok(roster)
+      assert.doesNotMatch(await label('body'), /historical grid|historical coaching/i)
+    }
     await fit()
   }
   if (!historical) {
@@ -236,6 +243,15 @@ try {
       const incomplete = structuredClone(cases)
       incomplete.cards[1].checks[8].cell = null
       const corrupt = [
+        // Horizontal, vertical and diagonal groups draw from overlapping source cells.
+        c => { c.checks[1].own = 9 },
+        c => { c.checks[1].other = 9 },
+        c => { c.checks[3].own++ },
+        c => { c.checks[8].other++ },
+        c => { c.opponent.n--; c.opponent.data[0][2]-- },
+        c => { c.peerTeams = 52 },
+        c => { c.rosterNumber = 0 },
+        c => { c.rosterNumber = 1.5 },
         c => { c.checks[0].own-- },
         c => { c.checks[0].other++ },
         c => { c.leader = c.data.find(row => row[2] < c.checks[0].own).slice(0,2) },
@@ -264,6 +280,30 @@ try {
       }
       await click('#retry')
       await page.locator('#study').waitFor({ timeout: 5000 })
+    // Keep the team, map, patch and entire evidence grid identical. Only
+    // the two lineup ordinals distinguish these entries on screen and in print.
+    const first = cases.cards[0]
+    const second = { ...first, rosterNumber: 2 }
+    const legacy = { ...first }
+    delete legacy.rosterNumber
+    await page.route('**/cases', r => r.fulfill({ json: { ...cases, cards: [first, second, legacy] } }))
+    await page.goto(url)
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    const options = await page.locator('#study option').allTextContents()
+    assert.match(options[0], /^Roster 1 /)
+    assert.equal(options[1], options[0].replace('Roster 1', 'Roster 2'))
+    assert.match(options[2], /^Study 3 · roster unnumbered/)
+    await select('#study', 1)
+    assert.match(await label('.title p'), /Roster 2/)
+    assert.match(await page.locator('.setup-detail').textContent(), /^Roster 2/)
+    await page.emulateMedia({ media: 'print' })
+    assert.ok(await page.locator('.title p').isVisible())
+    assert.match(await label('.title p'), /Roster 2/)
+    await page.pdf({ path: folder + '/roster-two.pdf', format: 'A4', printBackground: false })
+    await page.emulateMedia({ media: 'screen' })
+    await select('#study', 2)
+    assert.match(await label('.title p'), /Study 3 · roster unnumbered/)
+    await page.unroute('**/cases')
     const single = structuredClone(cases.cards[0])
     single.data = [[...single.leader, single.n]]
     Object.assign(single, {

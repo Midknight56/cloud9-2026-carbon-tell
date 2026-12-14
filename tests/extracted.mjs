@@ -29,6 +29,8 @@ try {
     assert.equal(await study.inputValue(), String(i))
     assert.ok((await page.locator('main').innerText()).includes(card.map))
     assert.match(await page.locator('.source').innerText(), /invented data/i)
+    assert.ok(Number.isSafeInteger(card.rosterNumber))
+    assert.ok((await page.locator('.title p').innerText()).includes('Roster '+card.rosterNumber))
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1))
   }
   const artFolder = out+'/extracted-art'
@@ -47,6 +49,11 @@ try {
   assert.equal(await page.locator('button:visible, select:visible').count(),0)
   await page.pdf({path:out+'/extracted.pdf',format:'A4', printBackground:false})
   await page.emulateMedia({media:'screen'})
+  await page.locator('#clear').click()
+  for (const k of ['D3','H4','G8','I10']) await page.locator('#c'+k).uncheck()
+  assert.equal(await page.locator('#plan h2').innerText(),'Observation card')
+  await page.locator('#cD5').check()
+  assert.equal(await page.locator('#plan h2').innerText(),'Repeat D5 only')
   await page.route('**/cases', route => route.fulfill({status:503}))
   await page.reload()
   await page.locator('#retry').waitFor({timeout:5000})

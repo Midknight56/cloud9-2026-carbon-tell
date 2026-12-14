@@ -111,7 +111,9 @@ def run():
             if (
                 prepared.get("kind") != "historical"
                 or not prepared.get("cards")
-                or not set(sample_cases()[0]) <= set(prepared["cards"][0])
+                # Older studies predate preparation-local lineup numbers.
+                # The viewer labels those entries by study number instead.
+                or not (set(sample_cases()[0]) - {"rosterNumber"}) <= set(prepared["cards"][0])
             ):
                 raise ValueError
         except (ValueError, AttributeError, KeyError, TypeError, IndexError, OSError):

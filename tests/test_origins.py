@@ -195,6 +195,12 @@ class Locations(unittest.TestCase):
             self.assertEqual(cases[0]["n"], home)
             self.assertEqual(cases[0]["recorded"], home + home_missing)
             self.assertEqual(cases[1]["n"], 1)
+            self.assertEqual([c["rosterNumber"] for c in cases], [1, 2])
+            self.assertTrue(all("roster" not in c for c in cases))
+            self.assertEqual(
+                {c["n"]: c["rosterNumber"] for c in collect_cases(reversed(rows))},
+                {home: 1, 1: 2},
+            )
             return cases[0]
         self.assertTrue(card()["robust"])
         for change in (dict(home=19), dict(peers=39), dict(series=2), dict(teams=2),
