@@ -81,6 +81,15 @@ function onStudy(type, handle) {
 }
 const label = (value) => typeof value === 'string' && value.trim().length > 0;
 const count = (n) => Number.isSafeInteger(n) && n >= 0;
+function calendarDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-'))
+        return false;
+    const t = Date.parse(value);
+    return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === value;
+}
+function dateRange(dates) {
+    return Array.isArray(dates) && dates.length === 2 && dates.every(calendarDate) && dates[0] <= dates[1];
+}
 const counts = (values) => !!values && typeof values === 'object' && !Array.isArray(values) && Object.values(values).every(count);
 function position(cell, min = 0) {
     return Array.isArray(cell) && cell.length === 2 &&
@@ -109,6 +118,18 @@ function withinFootprint(group, cells, field) {
             return false;
     }
     return true;
+}
+// Each half-shifted strip sits inside its two diagonal cells. Across all
+// four, subtract the horizontal and vertical strips and restore their shared
+// center once. Only portions of the four corner neighbors remain.
+function consistentStrips(c, field, cells) {
+    const [base, right, left, up, down, ne, se, nw, sw] = c.checks.map(row => row[field]);
+    if (right > ne + se || left > nw + sw || up > ne + nw || down > se + sw)
+        return false;
+    const corners = ne + se + nw + sw - right - left - up - down + base;
+    const [x, y] = c.leader;
+    const capacity = cells.reduce((n, [u, v, size]) => n + (Math.abs(u - x) === 1 && Math.abs(v - y) === 1 ? size : 0), 0);
+    return corners >= 0 && corners <= capacity;
 }
 // Reconcile the summary with its grids and the nine ordered boundary checks.
 function corroborated(c) {
@@ -155,6 +176,8 @@ function corroborated(c) {
             group.some(row => row.first !== (hasLeader && row.own === highest)))
             return false;
     }
+    if (!consistentStrips(c, 'own', c.data) || !consistentStrips(c, 'other', c.peers))
+        return false;
     const lost = c.checks.some(row => !row.first);
     const sensitive = c.peerN ? lost || c.checks.some(row => row.sign !== original.sign) : null;
     const robust = !sensitive && original.sign === 1 && c.n >= 20 && c.series >= 3 &&
@@ -169,7 +192,7 @@ function usableStudy(c) {
     const peers = c.peerN > 0;
     return ((c.rosterNumber === undefined || (Number.isSafeInteger(c.rosterNumber) && c.rosterNumber > 0)) &&
         [c.team, c.map, c.side, c.circuit, c.patch, c.event, c.agent, c.ability].every(label) &&
-        Array.isArray(c.dates) && c.dates.length === 2 && c.dates.every(label) &&
+        dateRange(c.dates) &&
         [c.eligible, c.recorded, c.n, c.series, c.peerN, c.peerRecorded, c.peerTeams, c.peerSeries, other.n].every(count) &&
         c.n > 0 && c.n <= c.recorded && c.recorded <= c.eligible &&
         c.peerN <= c.peerRecorded && other.n <= c.peerN &&
@@ -178,7 +201,7 @@ function usableStudy(c) {
         grid(c.data, c.n) && grid(c.peers, c.peerN) && grid(other.data, other.n) &&
         position(c.leader) && c.data.some((row) => key(row) === key(c.leader)) &&
         (peers ? label(other.team) && other.n > 0 : other.team === '') &&
-        Array.isArray(other.dates) && other.dates.length === (peers ? 2 : 0) && other.dates.every(label) &&
+        (peers ? dateRange(other.dates) : Array.isArray(other.dates) && !other.dates.length) &&
         typeof c.lost === 'boolean' && typeof c.robust === 'boolean' &&
         (peers ? typeof c.sensitive === 'boolean' : c.sensitive === null) &&
         Array.isArray(c.checks) && c.checks.length === 9 &&

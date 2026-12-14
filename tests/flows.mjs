@@ -243,6 +243,30 @@ try {
       const incomplete = structuredClone(cases)
       incomplete.cards[1].checks[8].cell = null
       const corrupt = [
+        c => { c.dates.reverse() },
+        c => { c.dates[1] = '2026-09-31' },
+        c => { c.opponent.dates.reverse() },
+        c => { c.opponent.dates[0] = '2026-02-29' },
+        // Totals still fit their source cells. Each strip must also fit
+        // inside its two diagonals, for both the home and field ledgers.
+        c => { c.checks[1].own++; c.checks[2].own-- },
+        c => { c.checks[3].own++; c.checks[4].own-- },
+        c => { c.checks[1].other--; c.checks[2].other++ },
+        c => { c.checks[3].other--; c.checks[4].other++ },
+        // A spare E5 start raises diagonal capacity but adds no corner.
+        c => { c.data[3][2]--; c.data.push([4,4,1]); c.checks[6].own++ },
+        c => { c.peers[0][2]--; c.peers.push([4,4,1]); c.checks[6].other++ },
+        // Both side neighbors would need the same added diagonal start.
+        c => {
+          c.data[3][2] -= 2
+          c.data.push([4,4,1], [3,3,1])
+          for (const i of [1,4,6]) c.checks[i].own++
+        },
+        c => {
+          c.peers[0][2] -= 2
+          c.peers.push([4,4,1], [3,3,1])
+          for (const i of [1,4,6]) c.checks[i].other++
+        },
         // Horizontal, vertical and diagonal groups draw from overlapping source cells.
         c => { c.checks[1].own = 9 },
         c => { c.checks[1].other = 9 },
