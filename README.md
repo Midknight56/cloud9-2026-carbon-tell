@@ -14,9 +14,9 @@
 
 Choose where to rehearse the next few opening uses of a recurring ability. A map grid shows whether the team keeps starting from one area. Field and opponent comparisons show how common that area is. A printable card assigns practice repetitions to locations the team has used.
 
-For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [0.3.0 checks](docs/RELEASE-0.3.0.md) and [print example](docs/evidence/0.3.0/coach-four.pdf).
+For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [0.3.1 checks](docs/RELEASE-0.3.1.md) and [print example](docs/evidence/0.3.1/coach-four.pdf).
 
-![Carbon Tell practice study](docs/evidence/0.3.0/desktop.png)
+![Carbon Tell practice study](docs/evidence/0.3.1/desktop.png)
 
 ## One minute with the coach
 
@@ -31,6 +31,8 @@ python serve.py
 3. Click **Inspect opponent** and compare that team’s leading cell with ours. Then **Plan 4 reps**. The automatic plan uses D3 twice, H4 once and I10 once.
 4. Fix a repetition, uncheck its cell and try canceling the change. Clear edits and set the four repetitions to D3, G8, H4 and I10. The projected maximum is 15/31 versus 19/31 if you keep repeating D5. Print the card. Even when the screen shows an opponent, the printed grid and the practice plan are both for the home team.
 
+5. Clear edits, then uncheck D3, H4, G8 and I10. The card now offers observations. Approve only D5 to see four repeats with no improvement. Check D3 to restore an alternative.
+
 ## How it works
 
 ### Select the first use before testing quality
@@ -41,13 +43,17 @@ Take the first matching live use in the first 20 seconds after freeze time. A po
 
 Use equal twelfths of the map. Coordinates increase rightward and upward. A point on a boundary goes into the higher cell, with the top edge kept inside the grid. The largest count wins and ties use row then column order. Compare the same cell with the field excluding the subject. Team, roster, circuit, map, side, patch, character, ability and movement sampling rate define the home context. The comparison team is the peer with the most usable first casts in that context.
 
+The selector, study heading and printed card show a roster number. This distinguishes five-player lineups for the same team in one preparation without exposing player identifiers. Numbers may change when the source or date range changes. The viewer checks calendar dates and the order of each team’s range. Older prepared reports show the study number and say the roster is unnumbered. Prepare the study again to get lineup numbers.
+
 Move the grid half a cell horizontally, vertically and together. Include all neighbors touching the original cell center. The original, two horizontal, two vertical and four diagonal assignments give nine checks. If the tracked cell stops leading or the difference from the field changes sign, label it sensitive. A robust excess also needs 20 usable team casts across three series, 40 from three or more other teams and at least 80% usable positions on each side. These are descriptive safeguards.
+
+The viewer checks that each set of shifted cells fits the total in the original cells it overlaps. Shared source cells count once per set. Every shifted strip must fit inside the two diagonal cells covering it. After allowing for the original cell and both strips, any remaining diagonal starts must fit in the four neighboring corners. The largest opponent must have at least the peer average and leave at least one cast per remaining team. These checks catch inconsistent reports. The summary lacks individual coordinates, which prevents it from establishing the exact location of every cast.
 
 ### Print the plan
 
 The shortlist puts studies with peer evidence and at least two alternatives first. Narrow the historical context to find smaller examples. Without peers, the display reports only the team's own observations and grid shifts. Without a second area observed twice, print an observation card and collect more examples before designing a rotation.
 
-Only cells observed at least twice can be approved. Apply fixed choices first. Place each other repetition in a least-used approved cell. Increase a separate candidate cap until the space below it in all approved cells can hold the remaining repetitions. Compare that lower bound with the largest final count across every cell, even ones that were excluded. Repeating the original leader is a reference at the same practice volume. A projection describes a hypothetical count. It does not predict a change in performance.
+Only cells observed at least twice can be approved. Apply fixed choices first. Place each other repetition in a least-used approved cell. Increase a separate candidate cap until the space below it in all approved cells can hold the remaining repetitions. Compare that lower bound with the largest final count across every cell, even ones that were excluded. Repeating the original leader is a reference at the same practice volume. If every assigned start is the original leader, the card labels this as a repeat. Clearing all approvals leaves an observation card, with the controls still available. A projection describes a hypothetical count. It does not predict a change in performance.
 
 ## Reproduce the build
 
@@ -65,7 +71,7 @@ npm.cmd run demo
 npm.cmd run test:package
 ```
 
-The package check rebuilds `dist/carbon-tell-0.3.0-practice.zip`, checks its contents and opens every invented case from an extracted copy on loopback. Stop any other server on port 9282 before the check.
+The package check rebuilds `dist/carbon-tell-0.3.1-practice.zip`, checks its contents and opens every invented case from an extracted copy on loopback. Stop any other server on port 9282 before the check.
 
 The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9282 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9282/). It has no private mode. Do not serve the project or data directory with a general web server.
 
