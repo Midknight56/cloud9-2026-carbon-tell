@@ -748,23 +748,44 @@ h2 {
 .boundary-preview .row { justify-content: space-between; }
 .boundary-preview button { min-width: 44px; }
 .boundary-preview p { margin-top: 5px; }
-@media screen and (min-width: 960px) {
+.copy-art { display: none; }
+@media screen {
+  .title {
+    --pad: clamp(92px, 10.7vw, 156px);
+    display: grid;
+    grid-template-columns: var(--pad) minmax(0, 1fr) var(--pad);
+    align-content: center;
+    column-gap: 12px;
+    padding: 10px 0 20px;
+  }
+  .title > :where(.eyebrow, h1, p) { grid-column: 2; min-width: 0; align-self: center; }
+  .copy-art {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 1;
+    background: url('/copy-leaf.svg') center / contain no-repeat;
+    pointer-events: none;
+  }
+  .sheet {
+    box-shadow: 3px 4px 0 #f9e8be, 5px 7px 0 #214a34, 6px 9px 0 #c8b07d, 0 12px 35px #46301116;
+  }
+}
+@media screen and (max-width: 860px) {
+  .title { grid-template-columns: minmax(0, 1fr) clamp(68px, 21vw, 116px); }
+  .title > :is(.eyebrow, p) { grid-column: 1 / -1; }
+  .title > h1 { grid-column: 1; grid-row: 2; text-align: left; margin-inline: 0; }
+  .copy-art { grid-column: 2; grid-row: 2; }
+}
+@media screen and (min-width: 861px) {
   .manual::before {
     content: '';
     float: right;
-    width: 205px;
+    width: min(25%, 250px);
     aspect-ratio: 1;
-    margin: 0 20px 20px;
-    background: url('/copy-leaf.svg') center / contain no-repeat;
-  }
-  .sheet::before {
-    content: '';
-    position: absolute;
-    top: -14px;
-    right: -12px;
-    width: 120px;
-    height: 120px;
-    clip-path: polygon(0 0,100% 0,100% 100%,90% 100%,90% 11%,0 11%);
+    margin: 0 12px 16px 24px;
     background: url('/copy-leaf.svg') center / contain no-repeat;
     pointer-events: none;
   }

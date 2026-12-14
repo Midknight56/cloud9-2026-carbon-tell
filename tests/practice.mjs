@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkIllustration } from './illustration.mjs'
 import fs from 'node:fs/promises'
 
 // Use the invented response throughout. Never record a restricted screen.
@@ -138,6 +139,7 @@ export async function checkPractice(args) {
   const values = () => field('.note b').allTextContents()
   await page.setViewportSize({width:1440, height:950})
   await page.emulateMedia({reducedMotion:'no-preference'})
+  await checkIllustration(page, url, folder)
   await verifyArt(page, url, 'copy-leaf.svg')
   assert.equal(cases.cards[0].map, 'Granary')
   assert.deepEqual(await values(),['D3','D3','H4','I10'])

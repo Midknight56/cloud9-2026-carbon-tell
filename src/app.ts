@@ -408,7 +408,7 @@ function render() {
  <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
  <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' ' + plural(reps, 'rep') : 'Review observations'} ↓</button></div>
  <div class="setup-detail screen-only">${esc([c.team, c.map, c.side, c.agent, c.ability, c.patch].join(' / '))}</div>
- <div class="title"><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
+ <div class="title"><div class="copy-art screen-only" aria-hidden="true"></div><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
  <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
  <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
  <div class="layout"><div class="panel sheet">

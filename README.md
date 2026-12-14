@@ -14,9 +14,9 @@
 
 Choose where to rehearse the next few opening uses of a recurring ability. A map grid shows whether the team keeps starting from one area. Field and opponent comparisons show how common that area is. A printable card assigns practice repetitions to locations the team has used.
 
-For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [0.2.0 checks](docs/RELEASE-0.2.0.md) and [print example](docs/evidence/0.2.0/coach-four.pdf).
+For a Cloud9 coach in the VALORANT and Game Changers category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [0.3.0 checks](docs/RELEASE-0.3.0.md) and [print example](docs/evidence/0.3.0/coach-four.pdf).
 
-![Carbon Tell practice study](docs/evidence/0.2.0/desktop.png)
+![Carbon Tell practice study](docs/evidence/0.3.0/desktop.png)
 
 ## One minute with the coach
 
@@ -65,7 +65,7 @@ npm.cmd run demo
 npm.cmd run test:package
 ```
 
-The package check rebuilds `dist/carbon-tell-0.2.0-practice.zip`, checks its contents and opens every invented case from an extracted copy on loopback. Stop any other server on port 9282 before the check.
+The package check rebuilds `dist/carbon-tell-0.3.0-practice.zip`, checks its contents and opens every invented case from an extracted copy on loopback. Stop any other server on port 9282 before the check.
 
 The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9282 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9282/). It has no private mode. Do not serve the project or data directory with a general web server.
 
