@@ -1,4 +1,9 @@
 const root = document.querySelector<HTMLElement>('#app')!
+// This node stays mounted while the study rerenders.
+const updates = document.querySelector<HTMLElement>('#updates')!
+function announce(text: string) {
+  updates.textContent = text
+}
 const esc = (v: unknown) =>
   String(v).replace(
     /[&<>"']/g,
@@ -46,7 +51,7 @@ function notice() {
 }
 function method(text: string) {
   return (
-    '<details class="method"><summary>How to read this study</summary><p>' +
+    '<details class="method"><summary>How to read this study</summary><div class="manual"><p>' +
     text +
     '</p>' +
     (historyMode
@@ -56,10 +61,11 @@ function method(text: string) {
           .join('') +
         '</ul>'
       : '<p>Names and events in practice mode are invented. This exercise demonstrates the calculation. It does not describe a real match.</p>') +
-    '</details>'
+    '</div></details>'
   )
 }
 function showRecovery() {
+  announce('')
   cards = []
   historyMode = false
   report = {}
@@ -67,6 +73,7 @@ function showRecovery() {
   manual = {}
   root.innerHTML =
     '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
+  el('#retry')?.focus()
   el('#retry')?.addEventListener('click', (event) => {
     event.stopPropagation()
     location.reload()
@@ -104,6 +111,53 @@ function grid(rows: Cell[], total: number) {
   )
 }
 
+// Reconcile the summary with its grids and the nine ordered boundary checks.
+// The report contains cell counts, so it can bound shifted totals but cannot
+// reconstruct sub-cell coordinates.
+function corroborated(c: Card) {
+  const total = (rows: Record<string, number>) => Object.values(rows).reduce((a, b) => a + b, 0)
+  const inCell = (grid: Cell[], [x, y]: number[]) =>
+    grid.find(([u, v]) => u === x && v === y)?.[2] ?? 0
+  const lead = [...c.data].sort((a, b) => b[2] - a[2] || a[1] - b[1] || a[0] - b[0])[0]
+  const original = c.checks[0]
+  if (c.recorded !== c.n + total(c.excluded) ||
+      c.peerRecorded !== c.peerN + total(c.peerExcluded) ||
+      c.series < 1 || c.series > c.n || c.peerTeams > c.peerN || c.peerSeries > c.peerN ||
+      !!c.peerTeams !== !!c.peerN || !!c.peerSeries !== !!c.peerN ||
+      !c.opponent.data.every(cell => inCell(c.peers, cell) >= cell[2]) ||
+      !Object.entries(c.opponent.excluded).every(([reason, amount]) =>
+        Object.hasOwn(c.peerExcluded, reason) && c.peerExcluded[reason] >= amount) ||
+      key(lead) !== key(c.leader) || original.own !== lead[2] || !original.first ||
+      original.other !== inCell(c.peers, c.leader)) return false
+  let i = 0
+  for (const [dx, dy] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
+    const group = []
+    for (const ix of dx ? [0, 1] : [0]) {
+      for (const iy of dy ? [0, 1] : [0]) {
+        const row = c.checks[i++]
+        const sign = c.peerN ? Math.sign(row.own * c.peerN - row.other * c.n) : null
+        if (row.cell[0] !== lead[0] - ix || row.cell[1] !== lead[1] - iy ||
+            row.shift[0] !== dx || row.shift[1] !== dy || row.sign !== sign ||
+            (row.first && row.own === 0)) return false
+        group.push(row)
+      }
+    }
+    const own = group.reduce((n, row) => n + row.own, 0)
+    const other = group.reduce((n, row) => n + row.other, 0)
+    const highest = Math.max(...group.map(row => row.own))
+    const hasLeader = group.some(row => row.first)
+    if (own < original.own || own > c.n || other < original.other || other > c.peerN ||
+        (!hasLeader && c.n - own <= highest) ||
+        group.some(row => row.first !== (hasLeader && row.own === highest))) return false
+  }
+  const lost = c.checks.some(row => !row.first)
+  const sensitive = c.peerN ? lost || c.checks.some(row => row.sign !== original.sign) : null
+  const robust = !sensitive && original.sign === 1 && c.n >= 20 && c.series >= 3 &&
+    c.peerN >= 40 && c.peerTeams >= 3 &&
+    c.n * 5 >= 4 * c.recorded && c.peerN * 5 >= 4 * c.peerRecorded
+  return c.lost === lost && c.sensitive === sensitive && c.robust === robust
+}
+
 function usableStudy(c: Card) {
   if (!c || !c.opponent) return false
   const other = c.opponent
@@ -130,13 +184,13 @@ function usableStudy(c: Card) {
       position(row.cell, -1) && count(row.own) && count(row.other) &&
       typeof row.first === 'boolean' &&
       (peers ? row.sign === -1 || row.sign === 0 || row.sign === 1 : row.sign === null),
-    )
+    ) && corroborated(c)
   )
 }
 
 async function boot() {
   try {
-    const r = await fetch('/cases', { cache: 'no-store' })
+    const r = await fetch('/cases', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
     if (!r.ok) return showRecovery()
     const d = await r.json()
     if (d?.kind !== 'practice' && d?.kind !== 'historical') return showRecovery()
@@ -169,11 +223,13 @@ async function refreshPermission() {
     if (!r.ok || (await r.json()).kind !== 'historical') {
       cards = []
       historyMode = false
+      announce('')
       root.replaceChildren()
       location.reload()
     }
   } catch {
-    root.innerHTML = '<p>Offline. Reload to check study access.</p>'
+    announce('')
+    root.innerHTML = '<p role="alert">Offline. <a href="">Reload to check study access.</a></p>'
     cards = []
     historyMode = false
   } finally {
@@ -237,6 +293,7 @@ type Card = {
 }
 let mode = 'own',
   shifted = false,
+  selectedCheck = 0,
   reps = 4,
   allowed = new Set<string>(),
   manual: Record<number, string> = {},
@@ -250,6 +307,7 @@ function prepare() {
   const c = cards[ix]
   mode = 'own'
   shifted = false
+  selectedCheck = 0
   reps = 4
   manual = {}
   edited = false
@@ -264,7 +322,21 @@ function distribution(c: Card) {
     .filter((k) => allowed.has(k))
   return allocate(map, choices, reps, manual)
 }
-function chart(c: Card, view = mode) {
+const directions = ['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both']
+function boundaryOutline(row: Check) {
+  // A shifted cell can cross the map edge. Clip it without changing the original grid.
+  const [x, y] = row.cell.map((index, axis) => index + row.shift[axis])
+  const span = (a: number) => Math.min(12, a + 1) - Math.max(0, a)
+  const pct = (value: number) => 100 * value / 12 + '%'
+  return `<span aria-hidden="true" class="boundary" style="left:${pct(Math.max(0,x))};bottom:${pct(Math.max(0,y))};width:${pct(span(x))};height:${pct(span(y))}"></span>`
+}
+function checkSummary(row: Check) {
+  const result = row.first ? 'Leads or ties' : 'Loses lead'
+  if (row.sign === null) return `${row.own} home · ${result}`
+  const comparison = row.sign > 0 ? 'above' : row.sign < 0 ? 'below' : 'level with'
+  return `${row.own} home, ${row.other} field · ${result} · Share ${comparison} field`
+}
+function chart(c: Card, view = mode, onPaper = false) {
   const own = Object.fromEntries(c.data.map((d) => [key(d), d[2]]))
   const selected = view === 'field' ? c.peers : view === 'opponent' ? c.opponent.data : c.data
   const other = Object.fromEntries(selected.map((d) => [key(d), d[2]]))
@@ -275,10 +347,10 @@ function chart(c: Card, view = mode) {
       y = 11 - Math.floor(i / 12),
       k = key([x, y]),
       v = other[k] || 0
-    return `<span class="sq ${k === key(c.leader) ? 'lead' : ''} ${allowed.has(k) ? 'approved' : ''}" style="--heat:${v / peak}" title="${k}, ${v} of ${n}, ${own[k] || 0} home"><b>${v || ''}</b>${view === 'field' && own[k] ? `<i style="--d:${Math.max(12, Math.sqrt(own[k] / c.n) * 70)}%"></i>` : ''}</span>`
+    return `<span class="sq ${k === key(c.leader) ? 'lead' : ''} ${allowed.has(k) ? 'approved' : ''}" style="--heat:${v / peak}" title="${k}, ${v} of ${n}, ${own[k] || 0} home"><b>${v || ''}</b>${view === 'field' && own[k] ? `<i style="--d:${Math.max(12, Math.sqrt(own[k] / c.n) * 29)}%"></i>` : ''}</span>`
   }).join('')
   return `<div class="chart"><div class="axis y">${Array.from({ length: 12 }, (_, i) => '<span>' + (12 - i) + '</span>').join('')}</div>
- <div class="grid ${view}">${squares}</div><div class="axis x">${Array.from('ABCDEFGHIJKL')
+ <div class="grid ${view}">${squares}${shifted && !onPaper && view !== 'opponent' ? boundaryOutline(c.checks[selectedCheck]) : ''}</div><div class="axis x">${Array.from('ABCDEFGHIJKL')
    .map((v) => '<span>' + v + '</span>')
    .join('')}</div></div>`
 }
@@ -298,6 +370,9 @@ function render() {
   const peerLead = [...c.opponent.data].sort((a, b) => b[2] - a[2])[0]
   const allCells = Array.from(new Set([...c.data, ...compare].map(key)))
   const actual = Object.fromEntries(c.data.map((d) => [key(d), d[2]]))
+  const row = c.checks[selectedCheck]
+  const losses = c.checks.filter((test) => !test.first).length
+  const flips = c.checks.filter((test) => test.sign !== top.sign).length
   const shiftLabel =
     c.sensitive === null
       ? 'No peer comparison'
@@ -332,6 +407,7 @@ function render() {
   root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Carbon Tell</div>${notice()}<button id="reset">Reset study</button></header>
  <div class="toolbar"><label><small>Team / map / side / ability / patch</small><select id="study">${cards.map((t, i) => option(i, [t.team, t.map, t.side, t.agent, t.ability, t.patch].join(' / '), ix)).join('')}</select></label>
  <button id="showPlan" class="primary">${alternativeCount ? 'Plan ' + reps + ' ' + plural(reps, 'rep') : 'Review observations'} ↓</button></div>
+ <div class="setup-detail screen-only">${esc([c.team, c.map, c.side, c.agent, c.ability, c.patch].join(' / '))}</div>
  <div class="title"><div class="eyebrow">${esc(c.circuit)} · ${esc(c.event)} · ${esc(c.team)} · ${esc(c.dates.join(' to '))}</div>
  <h1>Where do we start ${esc(c.ability.replaceAll('-', ' '))}?</h1>
  <p>${esc(c.agent)} · ${esc(c.map)} · ${esc(c.side)} · Patch ${esc(c.patch)} · One five-player roster</p></div>
@@ -345,9 +421,16 @@ function render() {
    .map(([m, l]) => `<button id="${m}" data-mode="${m}" aria-pressed="${m === mode}">${l}</button>`)
    .join('')}</div>
  <div class="screen-only"><div class="caption"><b>${esc(selectedLabel)}</b><span>${mode === 'own' ? c.n : count} usable ${plural(mode === 'own' ? c.n : count, 'origin')}</span></div>
- ${chart(c)}</div>
- <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable ${plural(c.n, 'origin')}</span></div>${chart(c, 'own')}</div>
- <p class="legend">${mode === 'field' ? 'Rust rings show our share. Numbers count peer uses.' : 'Numbers count usable first casts.'} Box = our leading cell. Underline = approved for practice.</p>
+ ${chart(c)}
+ ${shifted && mode !== 'opponent' ? `<div class="boundary-preview" id="preview" tabindex="-1" role="group" aria-label="Selected boundary check">
+   <div class="row"><button data-step="-1" id="previousCheck" aria-label="Previous boundary check">←</button>
+   <strong>${directions[selectedCheck]} · ${selectedCheck + 1}/9</strong>
+   <button data-step="1" id="nextCheck" aria-label="Next boundary check">→</button></div>
+   <p>${checkSummary(row)}</p><small>The dashed edge tests one assignment. Counts on the grid stay original.</small>
+ </div>` : ''}</div>
+ <div class="print-only home-print"><div class="caption"><b>${esc(c.team)}</b><span>${c.n} usable ${plural(c.n, 'origin')}</span></div>${chart(c, 'own', true)}
+ <p class="print-key">Box = home leader · Underline = approved start · Numbers = first casts. Rows rise from the bottom.</p></div>
+ <p class="legend">${mode === 'field' ? 'Rings on the left show our share. Numbers count peer uses.' : 'Numbers count usable first casts.'} Box = our leading cell. Underline = approved for practice.</p>
  <p class="muted">Map coordinates rise upward. Each square is 1/12 of the map on each axis. Color scales to this view’s peak.</p>
  </div>
  <div class="panel notes"><div class="eyebrow">Leading origin / ${lead}</div>
@@ -365,8 +448,11 @@ function render() {
  <button id="shift" aria-expanded="${shifted}">${shifted ? 'Hide boundary checks' : 'Shift grid · 9 checks'}</button>
  ${
    shifted
-     ? `<div class="shifts" tabindex="0" role="region" aria-label="Grid boundary checks"><p>${noPeers ? 'These checks track the home team’s leading area only.' : 'Peer check at the original cell center. Each row tests a possible boundary assignment. Numbers are home / field counts.'}</p>
- <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td>${['Original', 'Horizontal', 'Horizontal', 'Vertical', 'Vertical', 'Both', 'Both', 'Both', 'Both'][i]}</td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${noPeers ? '—' : r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
+     ? `<div class="shifts" tabindex="0" role="region" aria-label="Grid boundary checks">
+ <p><b>${lead} is column ${c.leader[0] + 1}, row ${c.leader[1] + 1}.</b> Move the edges by half a cell. Test every assignment touching the original center. Ties count as leading.</p>
+ <p>${losses} of 9 assignments lose the home lead. ${noPeers ? 'No peer comparison.' : `${flips} change the direction of the difference in shares. Counts compare home with the pooled field.`}</p>
+ ${mode === 'opponent' ? '<p>Select a check to return to the field view.</p>' : ''}
+ <table><thead><tr><th>Shift</th><th>Cell</th><th>Counts</th><th>Lead</th></tr></thead><tbody>${c.checks.map((r, i) => `<tr><td><button id="check${i}" data-check="${i}" aria-pressed="${i === selectedCheck && mode !== 'opponent'}">${i + 1} · ${directions[i]}</button></td><td>${r.cell.map((n) => n + 1).join(', ')}</td><td>${r.own} / ${noPeers ? '—' : r.other}</td><td>${r.first ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
      : ''
  }
  <p class="muted">${c.rate} position ${plural(c.rate, 'sample')} per second. ${c.rate === 1 ? 'Locations are less precise at this rate. ' : ''}These are origins, never landing points.</p>
@@ -399,7 +485,8 @@ function render() {
      : '<p>No alternative has two recorded starts. Review the observations before planning a rotation.</p>'
  }
  <p>History remains ${top.own}/${c.n} in ${lead}. This calculation makes no performance prediction.</p>
- <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first ${plural(c.recorded, 'cast')} in ${c.eligible} eligible ${plural(c.eligible, 'round')}. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p></section>
+ <p class="print-only">${shiftLabel} · ${c.n} usable from ${c.recorded} first ${plural(c.recorded, 'cast')} in ${c.eligible} eligible ${plural(c.eligible, 'round')}. ${noPeers ? rankNote : `Compare ${top.other}/${c.peerN} among peers.`} Use the original grid.</p>
+ <div class="print-only write-in"><strong>Practice notes</strong></div></section>
  ${method('We take the first use in the first 20 seconds before checking location. Shifting by half a cell tests whether another cell leads or the difference changes sign. Ties count as leading. A robust excess requires all nine tests, 20 team observations across three series, 40 peer observations from three other teams and 80% usable on both sides. Practice minimizes the largest final cell count while respecting manual choices.')}`
 }
 onStudy('click', (e) => {
@@ -415,11 +502,24 @@ onStudy('click', (e) => {
     target?.focus({ preventScroll: true })
     return
   }
-  if (t.id === 'shift') shifted = !shifted
+  const prior = mode
+  const selected = t.dataset.check
+  if (t.id === 'shift') {
+    shifted = !shifted
+    selectedCheck = 0
+  }
+  if (selected !== undefined || t.dataset.step) {
+    selectedCheck = selected === undefined
+      ? (selectedCheck + Number(t.dataset.step) + 9) % 9
+      : Number(selected)
+    if (mode === 'opponent') mode = 'field'
+  }
   if (t.id === 'clear') {
     const old = mode
     const oldShift = shifted
+    const oldCheck = selectedCheck
     prepare()
+    selectedCheck = oldCheck
     mode = old
     shifted = oldShift
   }
@@ -430,8 +530,35 @@ onStudy('click', (e) => {
     saveRoute()
   }
   if (t.dataset.mode) mode = t.dataset.mode
+  if (t.id === 'clear' || t.id === 'reset') {
+    renderEdit(t)
+    return
+  }
   redraw(t)
+  if (prior !== mode) el('.sheet')?.classList.add('layer-change')
+  if (selected !== undefined) {
+    el('#preview')?.focus({ preventScroll: true })
+    el('#preview')?.scrollIntoView({ block: 'center' })
+  }
+  if (selected !== undefined || t.dataset.step) {
+    announce(`Check ${selectedCheck + 1} of 9. ${checkSummary(cards[ix].checks[selectedCheck])}`)
+  } else if (t.id === 'shift') {
+    announce(shifted ? 'Nine boundary checks open. Select a row to inspect its outline.' : 'Boundary checks closed.')
+  } else if (prior !== mode) {
+    announce(el('.screen-only .caption')?.innerText || '')
+  }
 })
+function renderEdit(t: HTMLElement) {
+  const assignment = (note: Element) =>
+    (note.querySelector('small')?.textContent ?? '') + (note.querySelector('b')?.textContent ?? '')
+  const before = Array.from(root.querySelectorAll('.note'), assignment)
+  redraw(t)
+  const plan = Array.from(root.querySelectorAll('.note'), (note, i) => {
+    if (before[i] !== assignment(note) && t.id !== 'study' && t.id !== 'reset') note.classList.add('changed')
+    return note.querySelector('b')?.textContent
+  })
+  announce(`${el('h1')?.textContent} ${plan.length ? 'Rehearse in order. ' + plan.join(', ') : 'Observation card.'}`)
+}
 onStudy('change', (e) => {
   const t = e.target as HTMLInputElement
   if (t.id === 'study') {
@@ -475,7 +602,7 @@ onStudy('change', (e) => {
     else delete manual[i]
     edited = true
   }
-  redraw(t)
+  renderEdit(t)
 })
 
 void boot()

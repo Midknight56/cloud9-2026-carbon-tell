@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
+import { checkPractice, checkAccess } from './practice.mjs'
 const require = createRequire(import.meta.url)
 
 const historical = Boolean(process.env.STUDY_SOURCE)
@@ -20,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results'
+const folder = 'test-results/0.2.0'
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })
@@ -234,7 +235,27 @@ try {
       delete missing.cards[1].checks
       const incomplete = structuredClone(cases)
       incomplete.cards[1].checks[8].cell = null
-      for (const data of [missing, incomplete, { ...cases, kind: 'unknown' }]) {
+      const corrupt = [
+        c => { c.checks[0].own-- },
+        c => { c.checks[0].other++ },
+        c => { c.leader = c.data.find(row => row[2] < c.checks[0].own).slice(0,2) },
+        c => { c.checks[8].cell = c.checks[5].cell },
+        c => { c.checks[4].shift[0] = 0.5 },
+        c => { c.checks[7].sign = c.checks[7].sign === 0 ? -1 : 0 },
+        c => { c.lost = !c.lost },
+        c => { c.sensitive = !c.sensitive },
+        c => { c.robust = !c.robust },
+        c => { c.opponent.data[0][2]++ },
+        c => { c.excluded.fake = 8 },
+        (_, stable) => { stable.series = 2 },
+        (_, stable) => { stable.peerTeams = 2 },
+        (_, stable) => { stable.peerRecorded += 20; stable.peerExcluded.extra = 20 },
+      ].map(change => {
+        const broken = structuredClone(cases)
+        change(broken.cards[0], broken.cards.find(c => c.map === 'Orchard'))
+        return broken
+      })
+      for (const data of [missing, incomplete, ...corrupt, { ...cases, kind: 'unknown' }]) {
         await page.route('**/cases', (r) => r.fulfill({ json: data }))
         await page.goto(url) // Start at the intact first card.
         await page.locator('#retry').waitFor({ timeout: 5000 })
@@ -248,6 +269,7 @@ try {
     Object.assign(single, {
       peers: [],
       peerN: 0,
+      peerExcluded: {},
       peerRecorded: 0,
       peerSeries: 0,
       peerTeams: 0,
@@ -261,8 +283,8 @@ try {
       ...row,
       sign: null,
       other: 0,
-      own: i === 0 ? single.n : 0,
-      first: i === 0,
+      own: [0, 1, 3, 5].includes(i) ? single.n : 0,
+      first: [0, 1, 3, 5].includes(i),
     }))
     await page.route('**/cases', (r) => r.fulfill({ json: { ...cases, cards: [single] } }))
     await page.goto(url)
@@ -279,15 +301,33 @@ try {
     assert.match(await label('#plan'), /Observation card/i)
     assert.doesNotMatch(await label('#plan'), /0\/0|NaN|undefined/)
     await page.emulateMedia({ media: 'screen' })
-    single.data = [[...single.leader, 1]]
-    single.checks = single.checks.map((c) => ({ ...c, own: 1, first: true }))
-    Object.assign(single, { n: 1, eligible: 1, series: 1, recorded: 1, excluded: {}, lost: false })
+    // Move the single observation to A1. The last diagonal crosses both edges.
+    single.checks = single.checks.map((c) => ({
+      ...c, own: Number(c.first), cell: c.cell.map((value, axis) => value - single.leader[axis]),
+    }))
+    single.leader = [0, 0]
+    single.data = [[0, 0, 1]]
+    Object.assign(single, { n: 1, eligible: 1, series: 1, recorded: 1, excluded: {}, lost: true })
     await page.reload()
     await page.locator('#study').waitFor()
     assert.match(await label('.notes'), /single start cannot establish a pattern/)
     assert.match(await label('.notes'), /1 usable origin\b/i)
     assert.doesNotMatch(await label('.notes'), /1 usable origins|1 rounds\b/i)
     assert.equal(await page.locator('#count, #clear, [data-cell],.note').count(), 0)
+    await click('#shift')
+    await click('#check8')
+    const clipped = await page.locator('.boundary').evaluate(edge => {
+      const grid = edge.offsetParent.getBoundingClientRect()
+      const rect = edge.getBoundingClientRect()
+      return Math.max(Math.abs(rect.left-grid.left), Math.abs(rect.bottom-grid.bottom),
+        Math.abs(rect.width-grid.width/24), Math.abs(rect.height-grid.height/24))
+    })
+    assert.ok(clipped < 1.1)
+    await page.unroute('**/cases')
+  }
+  if (!historical) {
+    await checkPractice({ page, cases, url, folder, browser })
+    await checkAccess({ page, cases, url })
   }
   assert.deepEqual(errors, [])
   console.log(

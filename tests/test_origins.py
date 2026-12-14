@@ -161,3 +161,43 @@ class Locations(unittest.TestCase):
         self.assertEqual(concentrated["alternatives"], 0)
         self.assertEqual(concentrated["n"], 3)
         self.assertGreater(concentrated["peerN"], 0)
+
+    def test_sign_change_without_a_lost_lead(self):
+        home = [(x / 12, y / 12) for x in (4.25, 4.75) for y in (8.25, 8.75)]
+        peers = [home[-1]] * 4 + [(0, 0)]
+        checks, lost, unstable = sensitive(home, peers, (4, 8))
+        self.assertFalse(lost)
+        self.assertTrue(unstable)
+        self.assertEqual(checks[0]["sign"], 1)
+        self.assertIn(-1, {r["sign"] for r in checks})
+
+    def test_coverage_thresholds_and_roster_separation(self):
+        def card(home=20, peers=40, series=3, teams=3, home_missing=5, away_missing=10):
+            rows = []
+            for own, good, missing in ((True, home, home_missing), (False, peers, away_missing)):
+                for i in range(good + missing):
+                    name = "Cloud9 practice" if own else str(i % teams)
+                    x = (3.25, 3.75)[i % 2] if own else 8.5
+                    y = (4.25, 4.75)[(i // 2) % 2] if own else 8.5
+                    rows.append(dict(
+                        date="2026-05-01", sid=str(i % series), circuit="GC", map="Demo",
+                        patch="Practice", rate=5,
+                        teams=[dict(id=name, name=name, agents=["A"], roster=list("ABCDE"), side="defender")],
+                        uses=[dict(team=name, agent="A", ability="ping", ms=19999,
+                                   quality="ok" if i < good else "poor position", origin=[x/12, y/12])],
+                    ))
+            # Neither another roster nor a cast exactly at 20s may raise the count.
+            alt = {**rows[0]["teams"][0], "roster": list("FGHIJ")}
+            rows.append({**rows[0], "teams": [alt]})
+            rows.append({**rows[0], "uses": [{**rows[0]["uses"][0], "ms": 20000}]})
+            cases = collect_cases(rows)
+            self.assertEqual(len(cases), 2)
+            self.assertEqual(cases[0]["n"], home)
+            self.assertEqual(cases[0]["recorded"], home + home_missing)
+            self.assertEqual(cases[1]["n"], 1)
+            return cases[0]
+        self.assertTrue(card()["robust"])
+        for change in (dict(home=19), dict(peers=39), dict(series=2), dict(teams=2),
+                       dict(home_missing=6), dict(away_missing=11)):
+            with self.subTest(change=change):
+                self.assertFalse(card(**change)["robust"])

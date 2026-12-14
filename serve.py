@@ -122,6 +122,8 @@ def run():
         raise SystemExit("Compile the app first with npm run build.")
 
     class Handler(SimpleHTTPRequestHandler):
+        extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".svg": "image/svg+xml"}
+
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(WEB), **kw)
 
@@ -169,7 +171,7 @@ def run():
                 "/app.js",
                 "/allocation.js",
                 "/style.css",
-                "/mark.svg",
+                "/copy-leaf.svg", "/mark.svg",
             ):
                 super().do_GET()
             else:

@@ -410,10 +410,6 @@ h2,
   border-radius: 50%;
   background: #fed9b386;
 }
-.field,
-.opponent {
-  animation: slide 0.25s ease-out;
-}
 .legend,
 .sheet .muted {
   font-size: 0.85rem;
@@ -524,16 +520,6 @@ h2 {
 }
 .note select {
   background: #fff9e9;
-}
-@keyframes slide {
-  from {
-    opacity: 0.55;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 @media (max-width: 860px) {
   .layout {
@@ -691,4 +677,124 @@ h2 {
   .sq {
     font-size: min(0.69rem, 5cqi);
   }
+}
+
+/* Keep updates mounted for assistive technology while the main view changes. */
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#app, footer { overflow-wrap: anywhere; }
+.row > *, .toolbar > *, .brand, .lead > *, .manual > * { min-width: 0; }
+.manual { display: flow-root; }
+.setup-detail { display: none; }
+@media (max-width: 925px) {
+  .setup-detail { display: block; color: var(--quiet); font-size: .85rem; margin: -5px 0 14px; }
+}
+@media print {
+  .announcer { display: none; }
+  *, *::before, *::after { animation: none !important; }
+}
+@media (forced-colors: active) {
+  button[aria-pressed='true'] { border: 2px solid Highlight; text-decoration: underline; }
+  :focus-visible { outline-color: Highlight; }
+  button:disabled { opacity: 1; color: GrayText; }
+}
+
+/* Keep the data grid registered to its axes. Only the page edge moves. */
+.sheet { position: relative; }
+.sheet::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -1px 0 auto;
+  height: 4px;
+  background: #31583c;
+  transform-origin: left;
+}
+.sheet.layer-change::after { animation: reveal-edge 200ms ease-out; }
+.note.changed { animation: changed 180ms ease-out; }
+@keyframes reveal-edge {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes changed {
+  from { outline: 2px solid var(--accent); outline-offset: 2px; }
+  to { outline: 2px solid transparent; outline-offset: 5px; }
+}
+.field .sq b { margin-left: 29%; }
+.field .sq i { left: 4%; min-width: 3px; }
+.grid .boundary {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  outline: 2px dashed #153c63;
+  outline-offset: -1px;
+  z-index: 2;
+}
+.shifts p { margin-bottom: 10px; }
+.shifts button { text-align: left; font-size: .9rem; padding: 7px; }
+.shifts td { padding-block: 4px; }
+.shifts td:first-child { width: 40%; }
+.boundary-preview {
+  margin: 10px 0;
+  padding: 8px 12px;
+  background: #f0e4c7;
+  font-size: .93rem;
+}
+.boundary-preview .row { justify-content: space-between; }
+.boundary-preview button { min-width: 44px; }
+.boundary-preview p { margin-top: 5px; }
+@media screen and (min-width: 960px) {
+  .manual::before {
+    content: '';
+    float: right;
+    width: 205px;
+    aspect-ratio: 1;
+    margin: 0 20px 20px;
+    background: url('/copy-leaf.svg') center / contain no-repeat;
+  }
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    right: -12px;
+    width: 120px;
+    height: 120px;
+    clip-path: polygon(0 0,100% 0,100% 100%,90% 100%,90% 11%,0 11%);
+    background: url('/copy-leaf.svg') center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+@media (max-width: 500px) {
+  .shifts td, .shifts th { padding-inline: 3px; }
+  .shifts td button { padding-inline: 5px; }
+  .field .sq b { margin-left: 30%; }
+  .boundary-preview .row { gap: 5px; }
+}
+@media (forced-colors: active) {
+  .grid .sq { border-color: CanvasText; }
+  .grid .boundary { outline-color: Highlight; }
+  .sq.lead { outline-color: CanvasText; }
+  .sq.approved::after { background: CanvasText; forced-color-adjust: none; }
+  .comparison i { border: 2px solid CanvasText; }
+}
+@media print {
+  .print-key { margin: 5px 0; font-size: 9pt; }
+  .sheet { width: 345px; }
+  .sheet::after { content: none; }
+  .sq.approved::after { background: none; border-bottom: 2px solid black; }
+  .sq.lead { outline-color: black; }
+  .sq { color: black; }
+  .note:nth-child(even) { transform: none; }
+  .note { border: 1px solid #222; gap: 3px; }
+  .tabs { gap: 6px; }
+  .tabs .note { min-width: 0; }
+  .note small { font-size: 8pt; }
+  #plan { gap: 6px; font-size: 10pt; }
+  #plan h2 { font-size: 15pt; margin-top: 2px; }
+  .write-in { height: 48pt; border-bottom: 1px solid #666; break-inside: avoid; }
 }
