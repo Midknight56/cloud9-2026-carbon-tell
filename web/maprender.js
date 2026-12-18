@@ -1,0 +1,180 @@
+const PAPER = '#f6eedc';
+const INK = '#263d2a';
+const RUST = '#b24925';
+const SOFT_GREEN = '#5d7f64';
+export function toScreen(nx, ny, size = 600) {
+    return { x: ny * size, y: (1 - nx) * size };
+}
+export function cellRect(ix, iy, size = 600) {
+    return {
+        x: (iy / 12) * size,
+        y: (1 - (ix + 1) / 12) * size,
+        w: size / 12,
+        h: size / 12,
+    };
+}
+export function cellKeyAt(x, y, size = 600) {
+    const ix = Math.max(0, Math.min(11, Math.floor(((size - y) / size) * 12)));
+    const iy = Math.max(0, Math.min(11, Math.floor((x / size) * 12)));
+    return `${ix},${iy}`;
+}
+export function esc(text) {
+    return text.replace(/[&<>"']/g, (character) => {
+        switch (character) {
+            case '&': return '&amp;';
+            case '<': return '&lt;';
+            case '>': return '&gt;';
+            case '"': return '&quot;';
+            default: return '&#39;';
+        }
+    });
+}
+function cellCenter([ix, iy], size) {
+    const rect = cellRect(ix, iy, size);
+    return { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
+}
+function densitySvg(entry, size) {
+    const { cells, size: densitySize } = entry.density;
+    const maxCount = Math.max(0, ...cells);
+    if (maxCount <= 0 || densitySize !== 64)
+        return '';
+    const scale = size / 64;
+    const densityClasses = new Map();
+    const densityRules = [];
+    const rows = [];
+    for (let ix = 0; ix < 64; ix += 1) {
+        const rects = [];
+        let iy = 0;
+        while (iy < 64) {
+            const count = cells[ix * 64 + iy] ?? 0;
+            if (count <= 0) {
+                iy += 1;
+                continue;
+            }
+            const opacity = String(Math.min(0.55, 0.12 + 0.5 * Math.sqrt(count / maxCount)));
+            const start = iy;
+            iy += 1;
+            while (iy < 64) {
+                const nextCount = cells[ix * 64 + iy] ?? 0;
+                const nextOpacity = nextCount > 0
+                    ? String(Math.min(0.55, 0.12 + 0.5 * Math.sqrt(nextCount / maxCount)))
+                    : '';
+                if (nextOpacity !== opacity)
+                    break;
+                iy += 1;
+            }
+            const width = iy - start;
+            const classKey = `${opacity}:${width}`;
+            let className = densityClasses.get(classKey);
+            if (!className) {
+                className = `d${densityClasses.size.toString(36)}`;
+                densityClasses.set(classKey, className);
+                densityRules.push(`.d .${className}{opacity:${opacity};width:${width}px}`);
+            }
+            rects.push(`<rect class="${className}" x="${start}"/>`);
+        }
+        if (rects.length)
+            rows.push(`<g transform="translate(0 ${63 - ix})">${rects.join('')}</g>`);
+    }
+    return `<style>.d rect{height:1px}${densityRules.join('')}</style><g class="d" transform="scale(${scale})" fill="#7d8a64">${rows.join('')}</g>`;
+}
+function gridSvg(size) {
+    const cells = [];
+    for (let i = 0; i <= 12; i += 1) {
+        const position = (i / 12) * size;
+        cells.push(`<rect x="${position}" y="0" width="1" height="${size}"/>`);
+        cells.push(`<rect x="0" y="${position}" width="${size}" height="1"/>`);
+    }
+    return `<g fill="${INK}" fill-opacity="0.12">${cells.join('')}</g>`;
+}
+function peerSvg(peers, size) {
+    if (!peers)
+        return '';
+    const values = Object.values(peers).filter((count) => count > 0);
+    const maxPeer = Math.max(0, ...values);
+    if (maxPeer <= 0)
+        return '<g class="acetate"></g>';
+    const circles = Object.entries(peers).flatMap(([key, count]) => {
+        if (count <= 0)
+            return [];
+        const [ix, iy] = key.split(',').map(Number);
+        const { x, y } = cellCenter([ix, iy], size);
+        const radius = 4 + 14 * Math.sqrt(count / maxPeer);
+        return [`<circle cx="${x}" cy="${y}" r="${radius}" fill="none" stroke="${SOFT_GREEN}" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.7"/>`];
+    });
+    return `<g class="acetate">${circles.join('')}</g>`;
+}
+function cellSvg(counts, size) {
+    if (!counts)
+        return '';
+    const values = Object.values(counts).filter((count) => count > 0);
+    const maxCount = Math.max(0, ...values);
+    if (maxCount <= 0)
+        return '';
+    const marks = Object.entries(counts).flatMap(([key, count]) => {
+        if (count <= 0)
+            return [];
+        const [ix, iy] = key.split(',').map(Number);
+        const { x, y } = cellCenter([ix, iy], size);
+        const radius = 6 + 14 * Math.sqrt(count / maxCount);
+        const circle = `<circle cx="${x}" cy="${y}" r="${radius}" fill="${RUST}" opacity="0.75"/>`;
+        const text = count >= 2
+            ? `<text class="cell-count" x="${x}" y="${y}" fill="${PAPER}" font-size="10" font-weight="700" font-variant-numeric="tabular-nums" text-anchor="middle" dominant-baseline="central">${count}</text>`
+            : '';
+        return [circle + text];
+    });
+    return `<g>${marks.join('')}</g>`;
+}
+function linesSvg(lines, size) {
+    const defs = '<defs><marker id="arrow-own" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + RUST + '"/></marker><marker id="arrow-against" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + SOFT_GREEN + '"/></marker></defs>';
+    if (!lines?.length)
+        return defs;
+    const rendered = lines.slice(0, 400).map(({ from, to, kind }) => {
+        const start = toScreen(from[0], from[1], size);
+        const end = toScreen(to[0], to[1], size);
+        const color = kind === 'own' ? RUST : SOFT_GREEN;
+        return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${color}" stroke-width="1.6" opacity="0.55" marker-end="url(#arrow-${kind})"/>`;
+    });
+    return `${defs}<g>${rendered.join('')}</g>`;
+}
+function plantsSvg(entry, enabled, size) {
+    if (!enabled)
+        return '';
+    const dots = entry.plants.map(([nx, ny]) => {
+        const { x, y } = toScreen(nx, ny, size);
+        return `<circle cx="${x}" cy="${y}" r="2.2" fill="${INK}" opacity="0.35"/>`;
+    });
+    return `<g>${dots.join('')}</g>`;
+}
+function boxSvg(cell, size, className, stroke, width) {
+    if (!cell)
+        return '';
+    const { x, y, w, h } = cellRect(cell[0], cell[1], size);
+    return `<rect class="${className}" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
+}
+function zoneSvg(zone, size) {
+    if (!zone)
+        return '';
+    const [gx, gy] = zone;
+    const third = size / 3;
+    return `<rect class="zone" x="${gx * third}" y="${gy * third}" width="${third}" height="${third}" fill="${SOFT_GREEN}" fill-opacity="0.18"/>`;
+}
+function labelsSvg(entry, labels, size) {
+    const mode = labels ?? 'sites';
+    if (mode === 'none')
+        return '';
+    const callouts = entry.callouts.filter((callout) => mode === 'all' || callout.region === 'Site' || callout.region === 'Spawn');
+    const text = callouts.map((callout) => {
+        const { x, y } = toScreen(callout.nx, callout.ny, size);
+        const font = mode === 'all' ? ' font-size="9"' : ' font-weight="700"';
+        const anchor = x > size * 0.78 ? ' text-anchor="end"' : x < size * 0.12 ? '' : ' text-anchor="middle"';
+        return `<text x="${x}" y="${y}"${font}${anchor} fill="${INK}" style="paint-order: stroke; stroke: ${PAPER}; stroke-width: 3px;">${esc(callout.name)}</text>`;
+    });
+    return `<g>${text.join('')}</g>`;
+}
+export function mapSvg(entry, layers = {}, options = {}) {
+    const size = options.size ?? 600;
+    const label = options.label ?? 'Map drawn from match positions';
+    const title = options.title === undefined ? '' : `<title>${esc(options.title)}</title>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${title}<rect x="0" y="0" width="${size}" height="${size}" fill="${PAPER}"/>${densitySvg(entry, size)}${gridSvg(size)}${peerSvg(layers.peers, size)}${cellSvg(layers.cells, size)}${linesSvg(layers.lines, size)}${plantsSvg(entry, layers.plants ?? false, size)}${zoneSvg(layers.zone, size)}${boxSvg(layers.leader, size, 'leader', INK, 3)}${boxSvg(layers.selected, size, 'selected', RUST, 4)}${labelsSvg(entry, layers.labels, size)}</svg>`;
+}

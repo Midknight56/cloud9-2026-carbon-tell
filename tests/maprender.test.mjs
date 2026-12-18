@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { cellKeyAt, cellRect, esc, mapSvg, toScreen } from '../web/maprender.js'
+
+const emptyEntry = {
+  bounds: {},
+  callouts: [],
+  cellNames: Array(144).fill(''),
+  density: { size: 64, cells: Array(64 * 64).fill(0) },
+  plants: [],
+}
+
+test('toScreen uses the minimap orientation', () => {
+  assert.deepEqual(toScreen(0.25, 0.75), { x: 450, y: 450 })
+})
+
+test('cellRect and cellKeyAt round trip every cell', () => {
+  const size = 600
+  for (let ix = 0; ix < 12; ix += 1) {
+    for (let iy = 0; iy < 12; iy += 1) {
+      const rect = cellRect(ix, iy, size)
+      assert.deepEqual(cellKeyAt(rect.x + rect.w / 2, rect.y + rect.h / 2, size), `${ix},${iy}`)
+    }
+  }
+})
+
+test('cellKeyAt clamps points to the map', () => {
+  assert.equal(cellKeyAt(-5, -5), '11,0')
+  assert.equal(cellKeyAt(700, 700), '0,11')
+})
+
+test('esc encodes HTML-sensitive characters', () => {
+  assert.equal(esc(`&<>'"`), '&amp;&lt;&gt;&#39;&quot;')
+})
+
+test('mapSvg renders accessible, deterministic map layers', () => {
+  const entry = {
+    ...emptyEntry,
+    callouts: [
+      { name: 'A <Main> & "B"', region: 'Site', super: 'A', nx: 0.25, ny: 0.75 },
+      { name: 'A <Main> & "B"', region: 'Hall', super: 'A', nx: 0.5, ny: 0.5 },
+    ],
+  }
+  entry.density.cells[0] = 4
+  const layers = {
+    peers: { '2,3': 4 },
+    cells: { '2,3': 1, '3,4': 2 },
+    lines: [
+      { from: [0.25, 0.75], to: [0.5, 0.5], kind: 'own' },
+      { from: [0.5, 0.5], to: [0.75, 0.25], kind: 'against' },
+    ],
+    plants: true,
+    zone: [1, 2],
+    leader: [2, 3],
+    selected: [3, 4],
+    labels: 'sites',
+  }
+
+  const svg = mapSvg(entry, layers, { label: 'Notebook map', title: 'Haven <map>' })
+  assert.ok(svg.startsWith('<svg'))
+  assert.match(svg, /role="img"/)
+  assert.match(svg, /aria-label="Notebook map"/)
+  assert.match(svg, /<title>Haven &lt;map&gt;<\/title>/)
+  assert.equal((svg.match(/class="leader"/g) ?? []).length, 1)
+  assert.equal((svg.match(/class="selected"/g) ?? []).length, 1)
+  assert.equal((svg.match(/<line\b/g) ?? []).length, 2)
+  assert.match(svg, /class="acetate"/)
+  assert.match(svg, /class="cell-count"[^>]*>2<\/text>/)
+  assert.doesNotMatch(svg, /class="cell-count"[^>]*>1<\/text>/)
+  assert.match(svg, /A &lt;Main&gt; &amp; &quot;B&quot;/)
+  assert.doesNotMatch(svg, /region="Hall"/)
+  assert.equal(svg, mapSvg(entry, layers, { label: 'Notebook map', title: 'Haven <map>' }))
+})
+
+test('mapSvg caps rendered lines at 400', () => {
+  const line = { from: [0.25, 0.75], to: [0.5, 0.5], kind: 'own' }
+  const svg = mapSvg(emptyEntry, { lines: Array(405).fill(line) })
+  assert.equal((svg.match(/<line\b/g) ?? []).length, 400)
+})
+
+test('mapSvg renders the real Haven map compactly with site labels', async () => {
+  const maps = JSON.parse(await readFile(new URL('../public-data/maps.json', import.meta.url), 'utf8'))
+  const svg = mapSvg(maps.haven, { labels: 'sites' })
+  assert.ok(svg.length < 60_000, `expected SVG under 60,000 chars, got ${svg.length}`)
+  assert.match(svg, /A Site|[^<]+ Site/)
+})
