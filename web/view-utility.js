@@ -1,0 +1,104 @@
+import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, } from './model.js';
+import { cellKeyAt, esc, mapSvg } from './maprender.js';
+import { applyCardFilters } from './state.js';
+const html = (value) => esc(String(value));
+const cellName = (key, names) => {
+    const [x, y] = key.split(',').map(Number);
+    return names[y * 12 + x] || `Cell ${x + 1}, ${y + 1}`;
+};
+const cellTuple = (key) => {
+    if (!key)
+        return undefined;
+    const [x, y] = key.split(',').map(Number);
+    return Number.isInteger(x) && Number.isInteger(y) ? [x, y] : undefined;
+};
+const peerCounts = (card) => Object.fromEntries(card.peers.map(([x, y, count]) => [`${x},${y}`, count]));
+function renderEvidence(card, filters, key, callout) {
+    const rows = evidenceRows(card, key).filter((row) => (!filters.patch || row.patch === filters.patch) &&
+        (!filters.opp || row.opp === filters.opp) &&
+        (filters.fromMs === undefined || row.ms >= filters.fromMs) &&
+        (filters.toMs === undefined || row.ms < filters.toMs));
+    return `<section id="evidence" class="evidence">
+    <h2>Rounds behind ${html(callout)}</h2>
+    <div class="table-wrap"><table><caption>${rows.length} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
+      <thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th><th>Start time in s</th></tr></thead>
+      <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </section>`;
+}
+function renderCardList(state, cards, maps) {
+    if (!cards.length)
+        return '<p class="empty-cards">Not enough rounds for this team with these filters.</p>';
+    const visible = state.more ? cards : cards.slice(0, 12);
+    return `<ol class="cards">${visible.map((card, index) => {
+        const map = maps[card.map];
+        const tally = tallyCasts(card, {}, map?.cellNames ?? []);
+        return `<li><button class="card-pick" id="card-${index}" data-card="${index}" aria-pressed="${index === state.card}">
+      <span class="card-headline">${html(headline(card, tally))}</span>
+      <span class="card-meta">${html(card.n)} ${card.n === 1 ? 'round' : 'rounds'} · ${html(card.series)} ${card.series === 1 ? 'series' : 'series'} · ${html(card.badge)}</span>
+    </button></li>`;
+    }).join('')}</ol>${cards.length > 12 ? `<button id="more" aria-expanded="${state.more}">${state.more ? 'Show fewer cards' : `Show all ${cards.length} cards`}</button>` : ''}`;
+}
+export function renderUtility(state, ctx) {
+    const cards = ctx.pickedCards;
+    const card = state.card === null ? undefined : cards[state.card];
+    if (!card) {
+        return `<section class="utility-layout"><p class="empty-cards">Not enough rounds for this team with these filters.</p>${renderCardList(state, cards, ctx.maps)}</section>`;
+    }
+    const map = ctx.maps[card.map];
+    const filters = applyCardFilters(state);
+    const tally = tallyCasts(card, filters, map?.cellNames ?? []);
+    const leaderKey = tally.leader ? `${tally.leader[0]},${tally.leader[1]}` : null;
+    const selectedKey = state.cell ?? leaderKey;
+    const selectedCallout = selectedKey ? cellName(selectedKey, map?.cellNames ?? []) : 'No leading spot';
+    const alternatives = tally.alternatives.length
+        ? tally.alternatives.map(({ callout, n }) => `${callout} ${n}`).join(', ')
+        : 'None with two or more rounds';
+    const cells = Object.entries(tally.cells)
+        .sort(([keyA, countA], [keyB, countB]) => countB - countA || keyA.localeCompare(keyB));
+    const svg = map
+        ? mapSvg(map, {
+            cells: tally.cells,
+            peers: state.peers ? peerCounts(card) : undefined,
+            leader: cellTuple(leaderKey),
+            selected: cellTuple(selectedKey),
+            labels: 'sites',
+        }, {
+            size: 600,
+            label: `${card.map} ${card.side} utility starts for ${card.team}`,
+            title: `${card.map} ${card.side}`,
+        }).replace('<svg ', '<svg tabindex="0" data-map-interactive ')
+        : '<p class="map-missing">Map positions are unavailable.</p>';
+    const counter = ctx.isCloud9 ? '' : `<p class="counter">${html(counterLine(card, tally, filterCasts(card, filters)))}</p>`;
+    return `<section class="utility-layout">
+    <div class="map-column">
+      <figure id="map" class="map-sheet" tabindex="0">
+        ${svg}
+        <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Rust circles: ${html(card.team)}. Dashed rings: other teams. Box: leading spot.</figcaption>
+      </figure>
+      <label class="peer-toggle"><input id="peers" type="checkbox" ${state.peers ? 'checked' : ''}> Compare with other teams</label>
+      <section class="cell-section" aria-labelledby="cell-heading">
+        <h2 id="cell-heading">Map cells</h2>
+        <ol class="cell-list">${cells.map(([key, count]) => `<li><button class="cell-pick" id="cell-${key.replace(',', '-')}" data-cell="${html(key)}" aria-pressed="${key === selectedKey}">${html(cellName(key, map?.cellNames ?? []))} · ${html(count)} ${count === 1 ? 'round' : 'rounds'}</button></li>`).join('')}</ol>
+      </section>
+    </div>
+    <div class="detail-column">
+      <article class="card-detail">
+        <h2>${html(headline(card, tally))}</h2>
+        <p class="badge">${html(badgeText(card))}</p>
+        <p class="peer-line">${html(peerLine(card))}</p>
+        ${counter}
+        <p class="alternatives">Next spots: ${html(alternatives)}.</p>
+        <p>We recorded this ability in ${html(card.recorded)} of ${html(card.eligible)} rounds with ${html(card.agent[0].toUpperCase() + card.agent.slice(1))}.</p>
+      </article>
+      ${renderCardList(state, cards, ctx.maps)}
+      ${selectedKey ? renderEvidence(card, filters, selectedKey, selectedCallout) : '<section id="evidence" class="evidence"><h2>Rounds behind No leading spot</h2><p>No rounds match these filters.</p></section>'}
+    </div>
+  </section>`;
+}
+export function mapCellFromEvent(event, svg) {
+    const bounds = svg.getBoundingClientRect();
+    const x = ((event.clientX - bounds.left) / bounds.width) * 600;
+    const y = ((event.clientY - bounds.top) / bounds.height) * 600;
+    return cellKeyAt(x, y, 600);
+}

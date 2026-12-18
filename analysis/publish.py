@@ -37,15 +37,26 @@ def _date_range(dates):
     return [ordered[0], ordered[-1]] if ordered else [None, None]
 
 
+def _leader_median_ms(card):
+    """Median start time (ms) of the casts in the leading cell."""
+    times = sorted(
+        cast[3]
+        for cast in card["casts"]
+        if min(11, int(12 * cast[1] / 1000)) == card["leader"][0]
+        and min(11, int(12 * cast[2] / 1000)) == card["leader"][1]
+    )
+    return times[len(times) // 2] if times else 0
+
+
+def _worth_featuring(card):
+    """A habit at the spawn door in the first second says nothing to a coach."""
+    return "Spawn" not in card["callout"] and _leader_median_ms(card) >= 1000
+
+
 def _featured(cards):
-    candidates = [
-        card
-        for card in cards
-        if _cloud9(card["team"]) and card["n"] >= 20 and card["badge"] == "solid"
-    ]
+    cards = [card for card in cards if _worth_featuring(card)]
     order = lambda card: (
-        -card["share"],
-        -card["n"],
+        -card["share"] * min(card["n"], 40),
         card["team"].casefold(),
         card["circuit"].casefold(),
         card["map"].casefold(),
@@ -53,6 +64,14 @@ def _featured(cards):
         card["agent"],
         card["ability"],
     )
+    candidates = [
+        card
+        for card in cards
+        if _cloud9(card["team"])
+        and card["n"] >= 12
+        and card["share"] >= 0.5
+        and card["badge"] == "solid"
+    ]
     candidates.sort(key=order)
 
     selected = []
@@ -78,18 +97,6 @@ def _featured(cards):
         add(card)
         if len(selected) >= 6:
             break
-
-    if len(selected) < 3:
-        fallback = [
-            card
-            for card in cards
-            if _cloud9(card["team"]) and card["n"] >= 12
-        ]
-        fallback.sort(key=order)
-        for card in fallback:
-            add(card)
-            if len(selected) >= 3:
-                break
 
     selected.sort(key=order)
     return [
