@@ -71,11 +71,11 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
             and record["use"]["origin"] is not None
         ]
         own.sort(
-            key=lambda record: (
-                record["round"]["date"],
-                record["round"]["sid"],
-                record["round"]["number"],
-                record["round"]["round"],
+            key=lambda item: (
+                item["round"]["date"],
+                item["round"]["sid"],
+                item["round"]["number"],
+                item["round"]["round"],
             )
         )
         series_ids = {record["round"]["sid"] for record in own}
@@ -126,11 +126,11 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
             refs_by_round.setdefault(ref_key, record)
         ref_records = sorted(
             refs_by_round.values(),
-            key=lambda record: (
-                record["round"]["date"],
-                record["round"]["sid"],
-                record["round"]["number"],
-                record["round"]["round"],
+            key=lambda item: (
+                item["round"]["date"],
+                item["round"]["sid"],
+                item["round"]["number"],
+                item["round"]["round"],
             ),
         )
         ref_indexes = {
