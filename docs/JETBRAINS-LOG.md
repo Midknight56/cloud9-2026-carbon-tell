@@ -9,3 +9,5 @@
 | 2026-12-18 11:52 | Junie task (Junie Lite) | ct-03-scout | task/scout | finished | 2.3 |
 | 2026-12-18 11:57 | Junie task (Junie Lite) | ct-04-operator | task/operator | finished | 2.1 |
 | 2026-12-18 12:03 | Junie task (Junie Lite) | ct-05-collect | task/collect | finished | 2.5 |
+| 2026-12-18 12:09 | Junie task (Junie Lite) | ct-06-publish | task/publish | finished | 5.6 |
+| 2026-12-18 12:16 | Junie review (Junie Lite) | ct-06-publish-review | task/publish | finished | 2.2 |
