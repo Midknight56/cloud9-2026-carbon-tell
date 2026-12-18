@@ -8,7 +8,7 @@ Add `analysis/mapdata.py`. For each map it builds what the screen needs to draw 
 ## Files
 - New: `analysis/mapdata.py`
 - New: `tests/test_mapdata.py`
-- New: `public-data/valorant-callouts.json` (copy, unchanged, from `valorant-callouts.json`)
+- New: `public-data/valorant-callouts.json` (copy, unchanged, from the lead's callout table (names and positions from valorant-api.com))
 - New: `public-data/DATA-NOTICE.md` with exactly this text (the lead extends it later):
 ```
 # Data notice
