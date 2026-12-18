@@ -15,13 +15,13 @@ Real screen recording of the packaged build (0.4.2), 1920 by 1080, 30 frames a s
 | 01:05 to 01:11 | Now scout an opponent. Pick any team. Here, KRÜ Esports. | Team picker: KRÜ Esports |
 | 01:11 to 01:19 | The counter line is built from numbers only: where to expect the ability, and when. | Counter line from numbers |
 | 01:19 to 01:28 | Filter by map, agent and ability, or by the first ten seconds of the round. | Filters, round window |
-| 01:28 to 01:38 | The Operator lens. Wadada held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber. | Operator lens: Wadada |
-| 01:38 to 01:46 | The map draws every Operator kill. A line runs from the shooter to the target. | Operator kill lines on the map |
-| 01:46 to 01:54 | For our own team, Vary it spreads the next four starts over spots already used. | Vary it card for Cloud9 GC |
-| 01:54 to 02:00 | One page prints as a scouting sheet. | Print view of the scouting sheet |
-| 02:00 to 02:09 | We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. | docs/OUTSIDE-CHECK.md |
-| 02:09 to 02:15 | Junie, JetBrains' coding agent, wrote each piece from a task file, test first. | A Junie task file |
-| 02:15 to 02:19 | Every run is in the log: 11 tasks and 5 reviews. | docs/JETBRAINS-LOG.md |
-| 02:19 to 02:24 | The repo's own rules for the agent sit in the repo. | The repo's rules for the agent |
-| 02:24 to 02:30 | PyCharm found no problems in the analysis code. WebStorm checked the screen code. | The code check report |
-| 02:30 to 02:38 | Carbon Tell lets a coach read an opponent the way the opponent can read you. | Back to the lead finding |
+| 01:28 to 01:39 | The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber. | Operator lens: Wadada |
+| 01:39 to 01:47 | The map draws every Operator kill. A line runs from the shooter to the target. | Operator kill lines on the map |
+| 01:47 to 01:55 | For our own team, Vary it spreads the next four starts over spots already used. | Vary it card for Cloud9 GC |
+| 01:55 to 02:02 | One page prints as a scouting sheet. | Print view of the scouting sheet |
+| 02:02 to 02:15 | We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed. | docs/OUTSIDE-CHECK.md |
+| 02:15 to 02:22 | Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand. | A Junie task file |
+| 02:22 to 02:27 | Every run is in the log: 11 tasks and 5 reviews. | docs/JETBRAINS-LOG.md |
+| 02:27 to 02:32 | The repo's own rules for the agent sit in the repo. | The repo's rules for the agent |
+| 02:32 to 02:38 | PyCharm found no problems in the analysis code. WebStorm listed 33 notes: template text and style. | The code check report |
+| 02:38 to 02:47 | Carbon Tell lets a coach read an opponent the way the opponent can read you. | Back to the lead finding |

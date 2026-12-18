@@ -46,7 +46,7 @@ await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. This is a real ha
 await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1200) })
 await beat('Carbon Tell shows <b>where a team starts each ability</b>, so you can read an opponent, then read yourself.', async () => { await moveTo(film, 'figure#map svg', 1200, -150, 100) })
 await beat('Cloud9 GC starts Fade\'s Haunt at C Lobby on Lotus attack: <b>31 rounds out of 53</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1300) })
-await beat('The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team.', async () => { await moveTo(film, 'figure#map svg', 1300, -120, 90) })
+await beat('The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team.', async () => { await moveTo(film, 'figure#map svg circle >> nth=4', 1200); await sleep(2.2); await moveTo(film, 'figure#map svg circle >> nth=1', 1200) })
 await beat('Other teams start this ability there in only <b>12 percent</b> of casts. That is the habit.', async () => { await moveTo(film, 'p:has-text("Other teams use this spot")', 1200) })
 await beat('Solid means the lead holds when the grid edge moves half a cell.', async () => { await moveTo(film, 'p:has-text("the lead holds when the grid edge")', 1200) })
 await beat('Pick any cell to see its rounds: date, opponent, game and round.', async () => {
@@ -58,7 +58,7 @@ await beat('Filter by map, agent and ability, or by the first ten seconds of the
   await top(film, 900); await click(film, '#more-filters summary', { ms: 1000 }); await show(film, '#more-filters', 900, 260)
   await click(film, 'label[for="window-early"]', { ms: 900 }); await sleep(1.4); await click(film, 'label[for="window-all"]', { ms: 700 })
 }, 9.4)
-await beat('The Operator lens. <b>Wadada</b> held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.', async () => {
+await beat('The Operator lens. <b>Wadada</b>, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.', async () => {
   await top(film, 800); await choose('#team', 'wadada'); await click(film, '#lens-operator', { ms: 900 })
 })
 await beat('The map draws every Operator kill. A line runs from the shooter to the target.', async () => { await show(film, '#op-map-fig', 1100, 80); await moveTo(film, '#op-map-fig svg', 1200, 40, 40) })
@@ -69,21 +69,21 @@ await beat('One page prints as a scouting sheet.', async () => {
   await sleep(0.8); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => scrollTo(0, 0)); await sleep(3.4)
   await page.emulateMedia({ media: 'screen' }); await top(film, 700)
 }, 6.4)
-await beat('We checked <b>417 rounds</b> against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals.', async () => {
+await beat('We checked <b>417 rounds</b> against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed.', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=24&what=' + encodeURIComponent('public match pages, written by others')))
-}, 9.4)
-await beat('<b>Junie</b>, JetBrains\' coding agent, wrote each piece from a task file, test first.', async () => {
+}, 13)
+await beat('<b>Junie</b>, JetBrains\' coding agent, wrote the pieces from task files. The log marks fixes done by hand.', async () => {
   await page.goto(viewer('docs/tasks/03-scout.md', '&from=1&to=22&what=' + encodeURIComponent('one task file')))
-}, 5.2)
+}, 7.4)
 await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} reviews.`, async () => {
   await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=26&what=' + encodeURIComponent('the tool log')))
 }, 4.8)
 await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=22&what=' + encodeURIComponent('rules for the agent')))
 }, 4.6)
-await beat('PyCharm found no problems in the analysis code. WebStorm checked the screen code.', async () => {
+await beat('PyCharm found no problems in the analysis code. WebStorm listed 33 notes: template text and style.', async () => {
   await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
-}, 5.6)
+}, 6.8)
 await beat('Carbon Tell lets a coach read an opponent the way the opponent can read you.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#lead h1.finding'); await sleep(0.4)
 }, 7)

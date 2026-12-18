@@ -8,6 +8,7 @@ WebStorm 2026.3.1  inspect   src/
   CssInvalidPropertyValue       2
   CssInvalidPseudoSelector      1
   DuplicatedCode                2
+  DuplicatedCode_aggregate      1
   ExceptionCaughtLocallyJS      1
   GrazieInspection              2
   HtmlUnknownAttribute         14
