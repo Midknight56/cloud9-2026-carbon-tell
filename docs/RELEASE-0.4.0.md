@@ -26,6 +26,8 @@ The archive contains the compiled site, public data, notices and security header
 - `node tests/allocations.mjs`: 21,504 allocations and history checks verified.
 - `npm run test:package`: 2 tests passed.
 - TypeScript builds passed as part of each JavaScript test command.
+- Browser flow on the real public data (`node tests/flows.mjs`): passed. It covers the default finding, scouting an opponent, our own habits and Vary it, a map click, filters, the Operator lens, print sheet, a broken link hash, a data failure, three phone widths and accessibility (no serious or critical findings).
+- JetBrains checks on the final code: PyCharm on `analysis` 1 finding (a comma in a comment, fixed). WebStorm on `src` 99 findings, none a defect (see `docs/JETBRAINS-LOG.md`).
 
 ## Known limits
 

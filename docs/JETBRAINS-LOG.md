@@ -17,3 +17,11 @@
 | 2026-12-18 13:02 | Junie task (Junie Lite) | ct-10-lenses | task/lenses | finished | 14.5 |
 | 2026-12-18 13:09 | Junie review (Junie Lite) | ct-10-lenses-review | task/lenses | finished | 2.8 |
 | 2026-12-18 13:19 | Junie task (Junie Lite) | ct-11-release | task/release | finished | 8.6 |
+| 2026-12-18 13:22 | Junie review (Junie Lite) | ct-11-release-review | task/release | finished | 0.4 |
+| 2026-12-18 13:30 | lane lead, by hand | facts.py: round that starts without a game start event is kept (matches the research probe: 0 mismatches on 2 series); map data guard for missing bounds | task/facts, task/mapdata | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | scout.py: boundary badge replaced (half cell shift keeps three quarters of the lead); publish.py featured rule skips spawn callouts | task/scout, task/publish | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | serve.py rewrite; removed the old study (sample, scope, prepare, old tests); tests/test_grid.py and tests/test_access.py | task/publish | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | map label anchoring; team label fix; Operator toggle state fix; default Operator profile; printed map marks the chosen cell | task/lenses | done | - |
+| 2026-12-18 13:30 | lane lead, by hand | tests/flows.mjs: browser flow on the real public data, three phone widths, print, accessibility; tools/outside_check.py and docs/OUTSIDE-CHECK.md | task/lenses, task/release | pass | - |
+| 2026-12-18 13:30 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, final code | task/release | 1 finding (a comma in a comment, fixed) | - |
+| 2026-12-18 13:30 | WebStorm 2026.3.1 inspect (src) | Contest profile, final code | task/release | 99 findings: template string parse noise and exports used by tests; no defect left | - |
