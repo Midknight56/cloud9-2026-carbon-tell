@@ -1,0 +1,94 @@
+import { badgeText, counterLine, evidenceRows, filterCasts, headline, operatorLine, operatorTimingBars, tallyCasts, title, varyChoices, } from './model.js';
+import { allocate } from './allocation.js';
+import { esc, mapSvg } from './maprender.js';
+import { opLines, operatorCounter, planText, sheetEvidence } from './parts.js';
+import { applyCardFilters } from './state.js';
+const html = (value) => esc(String(value));
+const number = (value) => value.toLocaleString('en-US');
+function utilityPlan(card, names, state) {
+    const { counts, choices, labels } = varyChoices(card, names);
+    if (!choices.length)
+        return 'No second spot seen in at least two rounds yet. Nothing to vary.';
+    try {
+        return planText(allocate(counts, choices, 4, state.manual).plan, labels);
+    }
+    catch (error) {
+        if (error instanceof RangeError)
+            return 'Could not plan these starts.';
+        throw error;
+    }
+}
+function operatorProfile(state, team) {
+    return team.operator.find((profile) => profile.map === state.map && profile.side === state.side) ??
+        [...team.operator].sort((a, b) => b.rounds - a.rounds || a.map.localeCompare(b.map) || a.side.localeCompare(b.side))[0];
+}
+function sheetHeader() {
+    const date = new Date();
+    return `<h1>Carbon Tell scouting sheet</h1><p class="sheet-date">${html(date.toLocaleDateString('en-US'))}</p>`;
+}
+function utilitySheet(state, ctx) {
+    const card = state.card === null ? undefined : ctx.pickedCards[state.card];
+    if (!card)
+        return '<p>No utility card is selected.</p>';
+    const map = ctx.maps[card.map];
+    const filters = applyCardFilters(state);
+    const tally = tallyCasts(card, filters, map?.cellNames ?? []);
+    const key = state.cell ?? (tally.leader ? `${tally.leader[0]},${tally.leader[1]}` : null);
+    const rows = key
+        ? evidenceRows(card, key).filter((row) => (!filters.patch || row.patch === filters.patch) &&
+            (!filters.opp || row.opp === filters.opp) &&
+            (filters.fromMs === undefined || row.ms >= filters.fromMs) &&
+            (filters.toMs === undefined || row.ms < filters.toMs))
+        : [];
+    const evidence = sheetEvidence(rows, 12);
+    const svg = map
+        ? mapSvg(map, {
+            cells: tally.cells,
+            leader: tally.leader ?? undefined,
+            selected: key ? key.split(',').map(Number) : undefined,
+            labels: 'sites',
+        }, {
+            size: 520,
+            label: `${title(card.map)} ${card.side} utility starts for ${card.team}`,
+            title: `${title(card.map)} ${title(card.side)}`,
+        })
+        : '<p>Map positions are unavailable.</p>';
+    const countsLine = ctx.isCloud9
+        ? utilityPlan(card, map?.cellNames ?? [], state)
+        : counterLine(card, tally, filterCasts(card, filters));
+    return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}</figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${number(evidence.length)} of ${number(rows.length)} matching rounds</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`;
+}
+function operatorSheet(state, ctx) {
+    const profile = operatorProfile(state, ctx.team);
+    if (!profile)
+        return '<p>No Operator data for this team yet. At least 10 rounds on a map and side are needed.</p>';
+    const map = ctx.maps[profile.map];
+    const lines = opLines(profile).filter(({ kind }) => kind === 'own' ? state.opOwn : state.opAgainst);
+    const svg = map
+        ? mapSvg(map, { lines, labels: 'sites' }, {
+            size: 520,
+            label: `${title(profile.map)} ${profile.side} Operator kills for ${ctx.team.team}`,
+            title: `${title(profile.map)} ${title(profile.side)}`,
+        })
+        : '<p>Map positions are unavailable.</p>';
+    const holders = profile.holders.map(([agent, count]) => `<li>${html(title(agent))} · ${number(count)} rounds</li>`).join('') || '<li>No holders recorded.</li>';
+    const timing = operatorTimingBars(profile).map(({ label, n }) => `<li>${html(label)} · ${number(n)}</li>`).join('');
+    return `<h2>${html(operatorLine(profile))}</h2><p>${number(profile.withOperator)} of ${number(profile.rounds)} rounds · ${Math.round(profile.share * 100)}%</p><figure class="sheet-map">${svg}</figure><h3>Who holds it</h3><ul>${holders}</ul><h3>When the kills come</h3><ul>${timing}</ul>${ctx.isCloud9 ? '' : `<p>${html(operatorCounter(profile))}</p>`}`;
+}
+export function renderSheet(state, ctx) {
+    const body = state.lens === 'utility' ? utilitySheet(state, ctx) : operatorSheet(state, ctx);
+    return `<section id="sheet" class="print-sheet">${sheetHeader()}${body}</section>`;
+}
+export function renderMethod(ctx) {
+    const report = Object.entries(ctx.index.report).map(([name, count]) => `<li>${html(name)} · ${number(count)}</li>`).join('');
+    return `<details id="method" class="method"><summary>How to read this</summary><dl>
+    <dt>First casts</dt><dd>We take the first time a player uses an ability in the first 20 seconds of a round and where they stood.</dd>
+    <dt>The grid</dt><dd>The map is cut into 12 by 12 cells; a cell is named by its nearest callout.</dd>
+    <dt>Other teams</dt><dd>Dashed rings show where all other teams start the same ability.</dd>
+    <dt>Solid or fragile</dt><dd>We move the grid edge by half a cell four ways; solid means the lead keeps at least three quarters of its size.</dd>
+    <dt>Operator</dt><dd>A round counts when a player holds an Operator when freeze time ends; kills come from the feed with both positions.</dd>
+    <dt>What we left out</dt><dd>Overtime rounds and rounds without a clean feed. The report items from the index:</dd>
+    <dd><ul>${report}</ul></dd>
+    <dt>Limits</dt><dd>A habit is a lead, not a rule. Teams change between patches. Check the rounds on film. <a href="public-data/DATA-NOTICE.md">Data notice</a></dd>
+  </dl></details>`;
+}

@@ -219,7 +219,7 @@ export function title(s: string): string {
 export function teamOptions(index: Index): { slug: string; label: string; group: string }[] {
   return index.teams.map((team) => ({
     slug: team.slug,
-    label: team.name + (team.circuit === 'GC' ? ' (GC)' : ''),
+    label: team.name + (team.circuit === 'GC' && !/\bGC$/.test(team.name) ? ' (GC)' : ''),
     group: team.isCloud9
       ? 'Our teams'
       : team.facedCloud9

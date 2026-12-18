@@ -15,6 +15,9 @@ export type State = {
   cell: string | null
   card: number | null
   more: boolean
+  opOwn: boolean
+  opAgainst: boolean
+  manual: Record<number, string>
 }
 
 const nonEmpty = (value: string | undefined): string | null =>
@@ -34,6 +37,9 @@ const emptyState = (): State => ({
   cell: null,
   card: null,
   more: false,
+  opOwn: true,
+  opAgainst: true,
+  manual: {},
 })
 
 function validCell(value: string | null): value is string {
@@ -58,6 +64,9 @@ export function initialState(index: Pick<Index, 'featured'>, slug?: string): Sta
     cell: null,
     card: 0,
     more: false,
+    opOwn: true,
+    opAgainst: true,
+    manual: {},
   }
 }
 
@@ -102,6 +111,9 @@ export function stateFromHash(
     cell: cellValue === '' ? null : validCell(cellValue) ? cellValue : fallback.cell,
     card: cardValue === '' ? null : Number.isSafeInteger(cardNumber) && cardNumber >= 0 ? cardNumber : fallback.card,
     more: moreValue === '1' ? true : moreValue === '0' ? false : fallback.more,
+    opOwn: fallback.opOwn,
+    opAgainst: fallback.opAgainst,
+    manual: fallback.manual,
   }
 }
 
