@@ -71,11 +71,11 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
             and record["use"]["origin"] is not None
         ]
         own.sort(
-            key=lambda record: (
-                record["round"]["date"],
-                record["round"]["sid"],
-                record["round"]["number"],
-                record["round"]["round"],
+            key=lambda item: (
+                item["round"]["date"],
+                item["round"]["sid"],
+                item["round"]["number"],
+                item["round"]["round"],
             )
         )
         series_ids = {record["round"]["sid"] for record in own}
@@ -114,7 +114,7 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
 
         peer_counts = grid(peer_points)
         # Solid: moving the grid edge by half a cell keeps at least three
-        # quarters of the lead. Otherwise the spot sits on a cell border.
+        # quarters of the lead. Otherwise, the spot sits on a cell border.
         floor = shift_floor(team_points)
         badge = "solid" if floor >= 0.75 * share else "fragile"
         peer_share = peer_counts[leader] / len(peer_points) if peer_points else None
@@ -126,11 +126,11 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
             refs_by_round.setdefault(ref_key, record)
         ref_records = sorted(
             refs_by_round.values(),
-            key=lambda record: (
-                record["round"]["date"],
-                record["round"]["sid"],
-                record["round"]["number"],
-                record["round"]["round"],
+            key=lambda item: (
+                item["round"]["date"],
+                item["round"]["sid"],
+                item["round"]["number"],
+                item["round"]["round"],
             ),
         )
         ref_indexes = {

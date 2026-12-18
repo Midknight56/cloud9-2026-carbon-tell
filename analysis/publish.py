@@ -208,7 +208,7 @@ def build_public(rounds, facts, callouts, min_casts=8):
 
     used_slugs = set()
     for identity in sorted(
-        slugs, key=lambda item: (item[0].casefold(), item[1].casefold())
+        slugs, key=lambda pair: (pair[0].casefold(), pair[1].casefold())
     ):
         slug = slugs[identity]
         unique = slug
@@ -258,10 +258,10 @@ def build_public(rounds, facts, callouts, min_casts=8):
         }
 
     team_index.sort(
-        key=lambda team: (
-            0 if team["isCloud9"] else 1 if team["facedCloud9"] else 2,
-            team["name"].casefold(),
-            team["circuit"].casefold(),
+        key=lambda entry: (
+            0 if entry["isCloud9"] else 1 if entry["facedCloud9"] else 2,
+            entry["name"].casefold(),
+            entry["circuit"].casefold(),
         )
     )
     dates = [row.get("date") for row in rounds]

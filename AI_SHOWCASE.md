@@ -1,21 +1,37 @@
-# Carbon Tell | Keep the home grid on the card
+# Carbon Tell: how the 0.4.0 rebuild was made
 
 ## The obstacle
 
-A coach needs the home grid on the practice sheet, even while comparing another team. PyCharm found three callbacks that reused a name from an outer scope. Giving each input its own name made it easier to see which record supplied each count. A separate comparison between the screen and the printed page exposed a different issue. The sheet could show the other team's grid beside the home allocation.
+Version 0.3.1 showed a grid with no map under it and only Cloud9 as the subject. A coach could not tell what "cell D5" meant, and could not scout an opponent. The rebuild needed a map drawn from the data, callout names, any team as the subject and an Operator lens.
 
 ## How the work was divided
 
-The task was to implement the Carbon Tell design, test its assumptions independently and prepare the judge path. PyCharm 2026.3.1 analyzed the Python code. WebStorm 2026.3.1 examined the TypeScript source. Both used their command-line inspection tools on separate source snapshots. No licensed match archive or prepared study was included in the inspection projects.
+Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. Small faults were fixed by hand and are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
 
-The revised callbacks name each record they process. The print chart is now separate from the interactive comparison. It takes the home view explicitly. A browser check now opens the opponent, changes and clears the plan, switches to print, checks the team and leading count and confirms there is no visible opponent grid.
+| Piece | Tool |
+| --- | --- |
+| Round facts reader, map data, scouting cards, Operator profiles, series reader, public data writer | Junie tasks 1 to 6 |
+| Screen model, map drawing, screen parts 1 and 2, release package | Junie tasks 7 to 11 |
+| Review of each task | Junie review, 4 runs |
+| Code checks on the final code | PyCharm 2026.3.1 on `analysis`, WebStorm 2026.3.1 on `src` |
 
-## What changed and how to check it
+Junie ran 11 tasks for 66.9 minutes and 4 reviews for 7.4 minutes. The log has one row for every run.
 
-On December 13, PyCharm reported three shadowed names at 17:01:15. The 17:04:27 and 17:37:05 analysis reports listed none. Nine template-related HTML and CSS findings remained in the 17:34:46 WebStorm report. The [print check](tests/flows.mjs) leaves the other team on screen, then checks the home grid and leading count on paper. An independent test compared 21,504 small practice allocations with the production result and found no disagreement.
+## One real problem, and the fix
 
-Read the [implementation](analysis/origins.py), [regression test](tests/allocations.mjs), [inspection profile](.idea/inspectionProfiles/Contest.xml) and [verification notes](docs/VERIFICATION.md). See the [dated inspection index](docs/INSPECTIONS.json) and [Windows inspection launcher](scripts/inspect.ps1). The index records the tool, start time, area, diagnostic line numbers and hash of each private completion log. The line numbers refer to each original inspection snapshot. The command sequence in the [README](README.md) reproduces the practice exercise and tests. An editor user can inspect the analysis folder in PyCharm and the src folder in WebStorm with the same Contest profile. The recorded findings apply to the dated snapshots and can change with tool versions.
+The old grid shift check marked 4,772 of 4,820 scouting cards "fragile", so the badge told a coach nothing. The new rule moves the grid edge half a cell four ways and calls a card solid when its lead keeps three quarters of its size. Now 3,743 cards are solid and 1,077 are fragile. The rule has its own tests.
 
-## Limits of the evidence
+## Mistakes the checks caught
 
-The code review, first-use exercise and recorded tests were automated. They measure software behavior. They provide no evidence of time saved by a human coach, player endorsement or any change in match results. Historical checks used local code. The practice exercise uses invented examples.
+- The browser flow test timed out when it unticked the Operator kill toggle. Junie had stored the toggle under the wrong state name. The test now covers the toggle.
+- Junie's review found that a map without bounds raised an error. It now falls back to plain cell names, with a test.
+- Junie's review found that the printed evidence could refer to a cell the printed map did not mark. The sheet now marks the chosen cell.
+- At first, the lead finding was a habit at the spawn door in the first second. The featured finding now skips spawn callouts and starts under one second.
+
+## What to check
+
+[Scouting cards](analysis/scout.py), [Operator profiles](analysis/operator.py), [map drawing](src/maprender.ts), [browser flow on the real data](tests/flows.mjs), [outside check](docs/OUTSIDE-CHECK.md), [JetBrains inspection index](docs/INSPECTIONS.json).
+
+## Limits
+
+Junie Lite is a small model. It needed corrections in several places, listed in the log. The inspection counts apply to the dated runs.
