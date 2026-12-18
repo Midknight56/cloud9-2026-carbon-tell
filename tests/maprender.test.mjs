@@ -85,3 +85,20 @@ test('mapSvg renders the real Haven map compactly with site labels', async () =>
   assert.ok(svg.length < 60_000, `expected SVG under 60,000 chars, got ${svg.length}`)
   assert.match(svg, /A Site|[^<]+ Site/)
 })
+test('placeTextLabels keeps every label inside the map and apart from the others', async () => {
+  const { placeTextLabels } = await import('../web/maprender.js')
+  const items = [
+    { name: 'Attacker Spawn', x: 596, y: 300 },
+    { name: 'A Site', x: 2, y: 20 },
+    { name: 'B Site', x: 300, y: 300 },
+    { name: 'C Site', x: 304, y: 304 },
+  ]
+  const placed = placeTextLabels(items, 600, 13)
+  const boxes = placed.map((p) => ({ x: p.x, y: p.y - 13, w: p.name.length * 13 * 0.62 + 4, h: 17 }))
+  for (const b of boxes) assert.ok(b.x >= 6 && b.x + b.w <= 594 && b.y >= 0 && b.y + b.h <= 600)
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j]
+    assert.ok(!(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h), `${i} and ${j} overlap`)
+  }
+  assert.deepEqual(placeTextLabels(items, 600, 13), placed)
+})

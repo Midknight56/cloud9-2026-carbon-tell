@@ -25,3 +25,5 @@
 | 2026-12-18 13:30 | lane lead, by hand | tests/flows.mjs: browser flow on the real public data, three phone widths, print, accessibility; tools/outside_check.py and docs/OUTSIDE-CHECK.md | task/lenses, task/release | pass | - |
 | 2026-12-18 13:30 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, final code | task/release | 1 finding (a comma in a comment, fixed) | - |
 | 2026-12-18 13:30 | WebStorm 2026.3.1 inspect (src) | Contest profile, final code | task/release | 99 findings: template string parse noise and exports used by tests; no defect left | - |
+| 2026-12-18 14:10 | lane lead, by hand | map label placement (clamp inside the map, nudge apart) after the lead found a cut label; flow test on every Cloud9 map, both lenses, two widths | task/labels | pass | - |
+| 2026-12-18 14:10 | lane lead, by hand | .junie/guidelines.md and .gitignore exception | task/labels | done | - |

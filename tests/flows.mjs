@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19741)
 const url = `http://127.0.0.1:${port}`
-const folder = 'test-results/0.4.0'
+const folder = 'test-results/0.4.1'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 const errors = []
@@ -107,6 +107,45 @@ try {
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
     await phone.close()
+  }
+
+  // Map labels: inside the map, not cut, not on top of each other (every map of Cloud9, both lenses, two widths)
+  const cloud9 = await (await fetch(url + '/public-data/teams/cloud9.json')).json()
+  const labelMaps = [...new Set(cloud9.utility.map((c) => c.map))]
+  assert.ok(labelMaps.length >= 8, 'Cloud9 has cards on several maps')
+  const labelFaults = () => (root) => {
+    const svg = document.querySelector(root)
+    if (!svg) return ['no map: ' + root]
+    const size = svg.viewBox.baseVal.width
+    const texts = [...svg.querySelectorAll('text:not(.cell-count)')].map((e) => ({ t: e.textContent.trim(), b: e.getBBox() }))
+    const out = []
+    for (const l of texts) if (l.b.x < 0 || l.b.y < 0 || l.b.x + l.b.width > size || l.b.y + l.b.height > size) out.push('cut: ' + l.t)
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      const a = texts[i].b, b = texts[j].b
+      if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height) out.push('overlap: ' + texts[i].t + ' / ' + texts[j].t)
+    }
+    if (!texts.length) out.push('no labels')
+    return out
+  }
+  for (const width of [1440, 390]) {
+    const lp = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    for (const map of labelMaps) {
+      const card = cloud9.utility.filter((c) => c.map === map).sort((a, b) => b.n - a.n)[0]
+      await lp.goto('about:blank')
+      await lp.goto(`${url}/#team=cloud9&lens=utility&map=${map}&side=${card.side}&agent=${card.agent}&ability=${card.ability}`)
+      await lp.waitForSelector('figure#map svg')
+      const f1 = await lp.evaluate(labelFaults(), 'figure#map svg')
+      assert.deepEqual(f1, [], `utility map labels on ${map} at ${width}px: ${f1.join(' | ')}`)
+      const prof = cloud9.operator.find((p) => p.map === map)
+      if (prof) {
+        await lp.goto('about:blank')
+        await lp.goto(`${url}/#team=cloud9&lens=operator&map=${map}&side=${prof.side}`)
+        await lp.waitForSelector('#op-map-fig svg')
+        const f2 = await lp.evaluate(labelFaults(), '#op-map-fig svg')
+        assert.deepEqual(f2, [], `operator map labels on ${map} at ${width}px: ${f2.join(' | ')}`)
+      }
+    }
+    await lp.close()
   }
 
   // Accessibility

@@ -191,16 +191,47 @@ function zoneSvg(zone: [number, number] | undefined, size: number): string {
   return `<rect class="zone" x="${gx * third}" y="${gy * third}" width="${third}" height="${third}" fill="${SOFT_GREEN}" fill-opacity="0.18"/>`
 }
 
+type LabelBox = { x: number; y: number; w: number; h: number }
+
+/** Place text boxes inside the map and keep them apart: clamp to the edges, then nudge up or down. */
+export function placeTextLabels(
+  items: { name: string; x: number; y: number }[],
+  size: number,
+  fontSize: number,
+): { name: string; x: number; y: number }[] {
+  const margin = 6
+  const placed: LabelBox[] = []
+  return items.map((item) => {
+    const w = item.name.length * fontSize * 0.62 + 4
+    const h = fontSize + 4
+    const x = Math.min(Math.max(item.x - w / 2, margin), size - margin - w)
+    let y = Math.min(Math.max(item.y, margin + fontSize), size - margin - 4)
+    const clash = (top: number) => placed.some((p) => x < p.x + p.w && p.x < x + w && top - fontSize < p.y + p.h && p.y < top - fontSize + h)
+    for (let step = 1; step <= 12 && clash(y); step++) {
+      const down = y + step * (h + 1)
+      const up = y - step * (h + 1)
+      if (down <= size - margin - 4 && !clash(down)) { y = down; break }
+      if (up >= margin + fontSize && !clash(up)) { y = up; break }
+    }
+    placed.push({ x, y: y - fontSize, w, h })
+    return { name: item.name, x, y }
+  })
+}
+
 function labelsSvg(entry: MapEntry, labels: MapLayers['labels'], size: number): string {
   const mode = labels ?? 'sites'
   if (mode === 'none') return ''
+  const fontSize = mode === 'all' ? 9 : 13
   const callouts = entry.callouts.filter((callout) => mode === 'all' || callout.region === 'Site' || callout.region === 'Spawn')
-  const text = callouts.map((callout) => {
-    const { x, y } = toScreen(callout.nx, callout.ny, size)
-    const font = mode === 'all' ? ' font-size="9"' : ' font-weight="700"'
-    const anchor = x > size * 0.78 ? ' text-anchor="end"' : x < size * 0.12 ? '' : ' text-anchor="middle"'
-    return `<text x="${x}" y="${y}"${font}${anchor} fill="${INK}" style="paint-order: stroke; stroke: ${PAPER}; stroke-width: 3px;">${esc(callout.name)}</text>`
-  })
+  const spots = placeTextLabels(
+    callouts.map((callout) => ({ name: callout.name, ...toScreen(callout.nx, callout.ny, size) })),
+    size,
+    fontSize,
+  )
+  const weight = mode === 'all' ? '' : ' font-weight="700"'
+  const text = spots.map((spot) =>
+    `<text x="${Math.round(spot.x * 10) / 10}" y="${Math.round(spot.y * 10) / 10}" font-size="${fontSize}"${weight} fill="${INK}" style="paint-order: stroke; stroke: ${PAPER}; stroke-width: 3px;">${esc(spot.name)}</text>`,
+  )
   return `<g>${text.join('')}</g>`
 }
 
