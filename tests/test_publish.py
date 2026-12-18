@@ -150,6 +150,17 @@ class BuildPublicTests(unittest.TestCase):
         self.assertTrue(all(item["n"] == 12 for item in featured))
 
 
+    def test_slugs_are_plain_ascii_so_the_screen_can_load_every_team(self):
+        from analysis.publish import _slug
+        self.assertEqual(_slug("KR\u00dc Esports"), "kru-esports")
+        self.assertEqual(_slug("Leviat\u00e1n Esports"), "leviatan-esports")
+        self.assertEqual(_slug("Cloud9 GC"), "cloud9-gc")
+        for name in ("KR\u00dc Esports", "Leviat\u00e1n Esports", ":3", "^-^", "Team \u00d1andu"):
+            slug = _slug(name)
+            if slug:
+                self.assertRegex(slug, r"^[a-z0-9-]+$")
+
+
 class WritePublicTests(unittest.TestCase):
     def test_writes_json_removes_stale_team_and_keeps_other_public_files(self):
         with tempfile.TemporaryDirectory(dir=PUBLIC_DATA) as temporary:

@@ -1,6 +1,7 @@
 """Build small, static JSON files for the public scouting screen."""
 
 import json
+import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,8 @@ MAX_TOTAL_BYTES = 40_000_000
 def _slug(value):
     parts = []
     separator = False
-    for character in str(value or "").lower():
+    folded = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii")
+    for character in folded.lower():
         if character.isalnum():
             if separator and parts:
                 parts.append("-")

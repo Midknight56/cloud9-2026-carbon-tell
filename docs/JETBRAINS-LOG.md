@@ -27,3 +27,7 @@
 | 2026-12-18 13:30 | WebStorm 2026.3.1 inspect (src) | Contest profile, final code | task/release | 99 findings: template string parse noise and exports used by tests; no defect left | - |
 | 2026-12-18 13:40 | lane lead, by hand | map label placement (clamp inside the map, nudge apart) after the lead found a cut label; flow test on every Cloud9 map, both lenses, two widths | task/labels | pass | - |
 | 2026-12-18 13:40 | lane lead, by hand | .junie/guidelines.md and .gitignore exception | task/labels | done | - |
+| 2026-12-18 14:40 | lane lead, by hand | team slugs folded to plain ASCII (the film showed two teams that would not load), test first; version 0.4.2 | task/film | done | - |
+| 2026-12-18 14:40 | lane lead, by hand | film capture, voice, music bed and mix scripts (docs/film) | task/film | done | - |
+| 2026-12-18 14:41 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final code | task/film | 0 problems | - |
+| 2026-12-18 14:41 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final code | task/film | 33 findings: template string parse noise and style notes | - |
