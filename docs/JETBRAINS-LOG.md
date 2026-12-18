@@ -7,3 +7,4 @@
 | 2026-12-18 11:46 | Junie task (Junie Lite) | ct-02-mapdata | task/mapdata | finished | 2.4 |
 | 2026-12-18 11:49 | Junie review (Junie Lite) | ct-02-mapdata-review | task/mapdata | finished | 2 |
 | 2026-12-18 11:52 | Junie task (Junie Lite) | ct-03-scout | task/scout | finished | 2.3 |
+| 2026-12-18 11:57 | Junie task (Junie Lite) | ct-04-operator | task/operator | finished | 2.1 |
