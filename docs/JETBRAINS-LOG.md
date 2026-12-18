@@ -11,3 +11,4 @@
 | 2026-12-18 12:03 | Junie task (Junie Lite) | ct-05-collect | task/collect | finished | 2.5 |
 | 2026-12-18 12:09 | Junie task (Junie Lite) | ct-06-publish | task/publish | finished | 5.6 |
 | 2026-12-18 12:16 | Junie review (Junie Lite) | ct-06-publish-review | task/publish | finished | 2.2 |
+| 2026-12-18 12:23 | Junie task (Junie Lite) | ct-07-model | task/model | finished | 6.3 |
