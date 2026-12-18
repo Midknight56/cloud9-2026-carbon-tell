@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT 18 Dec 2026. Public source story. The film does not exist yet, so the fields said, place, full_use and the film times are empty on purpose.",
+  "_status": "Film made 18 Dec 2026 (docs/film). The true story is a public source: the contest brief.",
   "who": "Cloud9 VALORANT coaches and analysts who prepare for the next opponent",
   "problem": "Finding what a team gives away means scrubbing through hours of footage by hand",
   "why": "A coach who sees where the next opponent starts its utility, and where the Operator shoots from, can set a counter before the round starts",
@@ -8,17 +8,79 @@
     "source": "public source: https://cloud9.devpost.com/details/submission-specifics (Sky's The Limit 2026, VALORANT category brief)"
   },
   "said": {
-    "who": "",
-    "problem": "",
-    "why": ""
+    "who": "Cloud9 VALORANT coaches",
+    "problem": "scrubbing through footage by hand",
+    "why": "where a team starts each ability"
   },
-  "setting": "A Cloud9 analyst's prep desk before a VCT Americas match: the team, the map, the opponent's rounds",
-  "place": [],
-  "full_use": [],
+  "setting": "A Cloud9 analyst's prep desk: our own habits, the next opponent, and the maps they play",
+  "place": [
+    {
+      "thing": "the strongest habit in the data",
+      "at": "0:03"
+    },
+    {
+      "thing": "the map drawn from match positions",
+      "at": "0:30"
+    },
+    {
+      "thing": "the rounds behind one cell",
+      "at": "1:03"
+    },
+    {
+      "thing": "the counter line for an opponent",
+      "at": "1:15"
+    },
+    {
+      "thing": "the filters",
+      "at": "1:24"
+    },
+    {
+      "thing": "the Operator lens",
+      "at": "1:32"
+    },
+    {
+      "thing": "the Vary it card",
+      "at": "1:50"
+    },
+    {
+      "thing": "the printed scouting sheet",
+      "at": "1:57"
+    }
+  ],
+  "full_use": [
+    {
+      "step": "read the strongest habit of our own team on the map",
+      "at": "0:25"
+    },
+    {
+      "step": "open one cell and read the rounds behind it",
+      "at": "1:03"
+    },
+    {
+      "step": "scout an opponent and read its counter line",
+      "at": "1:12"
+    },
+    {
+      "step": "narrow it with the filters",
+      "at": "1:24"
+    },
+    {
+      "step": "switch to the Operator lens",
+      "at": "1:32"
+    },
+    {
+      "step": "plan the next starts with Vary it",
+      "at": "1:50"
+    },
+    {
+      "step": "print the scouting sheet",
+      "at": "1:57"
+    }
+  ],
   "real_data": {
     "what": "13,659 rounds of VCT Americas and Game Changers North America play, 2025 and 2026 (GRID starter data), as small totals in public-data",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": ""
+    "at": "0:03"
   },
   "outside_check": {
     "answer_by": "vlr.gg match pages (public results written by others)",
@@ -27,7 +89,7 @@
     "matched": 417,
     "refused": 0,
     "wrong": 0,
-    "said": "",
+    "said": "We checked 417 rounds against public match pages",
     "proof": "docs/outside-check.json",
     "extra": "Also: 20 of 20 maps, 20 of 20 agent sets, 16 of 16 team kill totals (2,275 kills). 3 rounds ended differently on the page and are listed."
   }

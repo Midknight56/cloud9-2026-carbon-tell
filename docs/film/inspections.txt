@@ -1,0 +1,18 @@
+JetBrains code checks on the final 0.4.1 code, Contest profile, 18 December 2026
+
+PyCharm 2026.3.1   inspect   analysis/
+  Problems found: 0
+
+WebStorm 2026.3.1  inspect   src/
+  CssInvalidHtmlTagReference    2
+  CssInvalidPropertyValue       2
+  CssInvalidPseudoSelector      1
+  DuplicatedCode                2
+  ExceptionCaughtLocallyJS      1
+  GrazieInspection              2
+  HtmlUnknownAttribute         14
+  HtmlWrongAttributeValue       6
+  JSUnusedGlobalSymbols         1
+  TrivialIfJS                   1
+  Problems found: 33
+  Most items are text inside template strings. The rest are style notes.

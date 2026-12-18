@@ -148,6 +148,15 @@ try {
     await lp.close()
   }
 
+  // Every team in the index has a loadable file with a plain ASCII slug
+  const indexFile = await (await fetch(url + '/public-data/index.json')).json()
+  for (const team of indexFile.teams) {
+    assert.match(team.slug, /^[a-z0-9-]+$/, `slug of ${team.name}`)
+    const res = await fetch(`${url}/public-data/teams/${team.slug}.json`)
+    assert.equal(res.status, 200, `team file of ${team.name}`)
+    await res.arrayBuffer()
+  }
+
   // Accessibility
   await page.goto(url)
   await page.waitForSelector('figure#map svg')

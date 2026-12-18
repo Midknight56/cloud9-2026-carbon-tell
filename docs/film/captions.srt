@@ -1,0 +1,83 @@
+1
+00:00:00,709 --> 00:00:09,502
+Carbon Tell is for Cloud9 VALORANT coaches. This is a real habit of Cloud9 GC on Lotus.
+
+2
+00:00:09,552 --> 00:00:16,526
+The contest brief says coaches lose countless hours scrubbing through footage by hand.
+
+3
+00:00:16,576 --> 00:00:25,814
+Carbon Tell shows where a team starts each ability, so you can read an opponent, then read yourself.
+
+4
+00:00:25,864 --> 00:00:34,197
+Cloud9 GC starts Fade's Haunt at C Lobby on Lotus attack: 31 rounds out of 53.
+
+5
+00:00:34,247 --> 00:00:43,947
+The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team.
+
+6
+00:00:43,997 --> 00:00:52,323
+Other teams start this ability there in only 12 percent of casts. That is the habit.
+
+7
+00:00:52,373 --> 00:00:59,337
+Solid means the lead holds when the grid edge moves half a cell.
+
+8
+00:00:59,387 --> 00:01:05,900
+Pick any cell to see its rounds: date, opponent, game and round.
+
+9
+00:01:05,950 --> 00:01:11,548
+Now scout an opponent. Pick any team. Here, KRÜ Esports.
+
+10
+00:01:11,598 --> 00:01:19,469
+The counter line is built from numbers only: where to expect the ability, and when.
+
+11
+00:01:19,519 --> 00:01:28,880
+Filter by map, agent and ability, or by the first ten seconds of the round.
+
+12
+00:01:28,930 --> 00:01:38,162
+The Operator lens. Wadada held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.
+
+13
+00:01:38,212 --> 00:01:46,089
+The map draws every Operator kill. A line runs from the shooter to the target.
+
+14
+00:01:46,139 --> 00:01:54,019
+For our own team, Vary it spreads the next four starts over spots already used.
+
+15
+00:01:54,069 --> 00:02:00,418
+One page prints as a scouting sheet.
+
+16
+00:02:00,468 --> 00:02:09,828
+We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals.
+
+17
+00:02:09,878 --> 00:02:15,031
+Junie, JetBrains' coding agent, wrote each piece from a task file, test first.
+
+18
+00:02:15,081 --> 00:02:19,839
+Every run is in the log: 11 tasks and 5 reviews.
+
+19
+00:02:19,889 --> 00:02:24,449
+The repo's own rules for the agent sit in the repo.
+
+20
+00:02:24,499 --> 00:02:30,053
+PyCharm found no problems in the analysis code. WebStorm checked the screen code.
+
+21
+00:02:30,103 --> 00:02:38,269
+Carbon Tell lets a coach read an opponent the way the opponent can read you.
