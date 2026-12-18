@@ -1,4 +1,5 @@
-import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, } from './model.js';
+import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, varyChoices, } from './model.js';
+import { allocate } from './allocation.js';
 import { cellKeyAt, esc, mapSvg } from './maprender.js';
 import { applyCardFilters } from './state.js';
 const html = (value) => esc(String(value));
@@ -20,11 +21,31 @@ function renderEvidence(card, filters, key, callout) {
         (filters.toMs === undefined || row.ms < filters.toMs));
     return `<section id="evidence" class="evidence">
     <h2>Rounds behind ${html(callout)}</h2>
-    <div class="table-wrap"><table><caption>${rows.length} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
       <thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th><th>Start time in s</th></tr></thead>
       <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))}</td></tr>`).join('')}</tbody>
     </table></div>
   </section>`;
+}
+function renderVary(card, names, state) {
+    const { counts, choices, labels } = varyChoices(card, names);
+    if (!choices.length) {
+        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No second spot seen in at least two rounds yet. Nothing to vary.</p></section>`;
+    }
+    try {
+        const plan = allocate(counts, choices, 4, state.manual);
+        const notes = plan.plan.map((spot, index) => {
+            const fixed = state.manual[index] !== undefined;
+            return `<div class="note"><p><strong>REP ${index + 1}</strong> · ${fixed ? 'FIXED' : 'AUTO'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Practice spot</label><select id="rep${index}"><option value="">Auto</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>Set ${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`;
+        }).join('');
+        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div><p>After this plan the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`;
+    }
+    catch (error) {
+        if (error instanceof RangeError) {
+            return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>Could not plan these starts.</p></section>`;
+        }
+        throw error;
+    }
 }
 function renderCardList(state, cards, maps) {
     if (!cards.length)
@@ -34,8 +55,8 @@ function renderCardList(state, cards, maps) {
         const map = maps[card.map];
         const tally = tallyCasts(card, {}, map?.cellNames ?? []);
         return `<li><button class="card-pick" id="card-${index}" data-card="${index}" aria-pressed="${index === state.card}">
-      <span class="card-headline">${html(headline(card, tally))}</span>
-      <span class="card-meta">${html(card.n)} ${card.n === 1 ? 'round' : 'rounds'} · ${html(card.series)} ${card.series === 1 ? 'series' : 'series'} · ${html(card.badge)}</span>
+      <span class="card-headline">${html(index === state.card ? card.abilityName : headline(card, tally))}</span>
+      <span class="card-meta">${html(card.n.toLocaleString('en-US'))} ${card.n === 1 ? 'round' : 'rounds'} · ${html(card.series.toLocaleString('en-US'))} series · ${html(card.badge)}</span>
     </button></li>`;
     }).join('')}</ol>${cards.length > 12 ? `<button id="more" aria-expanded="${state.more}">${state.more ? 'Show fewer cards' : `Show all ${cards.length} cards`}</button>` : ''}`;
 }
@@ -90,6 +111,7 @@ export function renderUtility(state, ctx) {
         ${counter}
         <p class="alternatives">Next spots: ${html(alternatives)}.</p>
         <p>We recorded this ability in ${html(card.recorded)} of ${html(card.eligible)} rounds with ${html(card.agent[0].toUpperCase() + card.agent.slice(1))}.</p>
+        ${ctx.isCloud9 ? renderVary(card, map?.cellNames ?? [], state) : ''}
       </article>
       ${renderCardList(state, cards, ctx.maps)}
       ${selectedKey ? renderEvidence(card, filters, selectedKey, selectedCallout) : '<section id="evidence" class="evidence"><h2>Rounds behind No leading spot</h2><p>No rounds match these filters.</p></section>'}

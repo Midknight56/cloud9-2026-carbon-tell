@@ -9,6 +9,7 @@
     "test:model": "npm run build && node --test tests/model.test.mjs",
     "test:map": "npm run build && node --test tests/maprender.test.mjs",
     "test:state": "npm run build && node --test tests/state.test.mjs",
+    "test:parts": "npm run build && node --test tests/parts.test.mjs",
     "start": "python serve.py"
   },
   "devDependencies": {

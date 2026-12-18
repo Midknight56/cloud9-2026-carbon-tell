@@ -14,6 +14,9 @@ const emptyState = () => ({
     cell: null,
     card: null,
     more: false,
+    opOwn: true,
+    opAgainst: true,
+    manual: {},
 });
 function validCell(value) {
     if (!value || !/^\d{1,2},\d{1,2}$/.test(value))
@@ -37,6 +40,9 @@ export function initialState(index, slug) {
         cell: null,
         card: 0,
         more: false,
+        opOwn: true,
+        opAgainst: true,
+        manual: {},
     };
 }
 export function stateFromHash(text, fallback = emptyState(), validSlugs) {
@@ -75,6 +81,9 @@ export function stateFromHash(text, fallback = emptyState(), validSlugs) {
         cell: cellValue === '' ? null : validCell(cellValue) ? cellValue : fallback.cell,
         card: cardValue === '' ? null : Number.isSafeInteger(cardNumber) && cardNumber >= 0 ? cardNumber : fallback.card,
         more: moreValue === '1' ? true : moreValue === '0' ? false : fallback.more,
+        opOwn: fallback.opOwn,
+        opAgainst: fallback.opAgainst,
+        manual: fallback.manual,
     };
 }
 export function stateToHash(state) {

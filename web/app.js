@@ -1,6 +1,7 @@
 import { cardOptions, featured, loadIndex, loadMaps, loadTeam, pickCards, teamOptions, title, } from './model.js';
 import { mapCellFromEvent, renderUtility } from './view-utility.js';
 import { renderOperator } from './view-operator.js';
+import { renderMethod, renderSheet } from './view-sheet.js';
 import { initialState, stateFromHash, stateToHash } from './state.js';
 const root = document.querySelector('#app');
 const updates = document.querySelector('#updates');
@@ -59,7 +60,17 @@ function ensureSelection(team, requested) {
         ability: first?.ability ?? null,
         card: first ? 0 : null,
         cell: null,
+        manual: {},
     };
+}
+function normalizeOperatorSelection() {
+    if (state.lens !== 'operator' || !currentTeam.operator.length)
+        return false;
+    if (currentTeam.operator.some((profile) => profile.map === state.map && profile.side === state.side))
+        return false;
+    const profile = [...currentTeam.operator].sort((a, b) => b.withOperator - a.withOperator || b.rounds - a.rounds || a.map.localeCompare(b.map) || a.side.localeCompare(b.side))[0];
+    state = { ...state, map: profile.map, side: profile.side, agent: null, ability: null, card: 0, cell: null, manual: {} };
+    return true;
 }
 function currentTeamEntry() {
     return indexData.teams.find((team) => team.slug === state.slug);
@@ -95,6 +106,10 @@ function moreFilterSelect(id, label, current, items) {
     return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}"><option value="">${any}</option>${items.map(({ value, n }) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} · ${n}</option>`).join('')}</select></label>`;
 }
 function render(source) {
+    const operatorSelectionChanged = normalizeOperatorSelection();
+    if (operatorSelectionChanged) {
+        history.replaceState(null, '', `${location.pathname}${location.search}${stateToHash(state)}`);
+    }
     const focusId = source?.id || document.activeElement?.id;
     const focusTag = source?.tagName;
     const scrollX = window.scrollX;
@@ -110,13 +125,19 @@ function render(source) {
     };
     const options = cardOptions(currentTeam.utility, selection);
     const cloud9Teams = indexData.teams.filter((entry) => entry.isCloud9);
+    const viewContext = {
+        team: currentTeam,
+        maps: mapData,
+        pickedCards: available,
+        isCloud9: Boolean(team?.isCloud9),
+    };
     const view = state.lens === 'utility'
-        ? renderUtility(state, { team: currentTeam, maps: mapData, pickedCards: available, isCloud9: Boolean(team?.isCloud9) })
-        : renderOperator(state, {});
+        ? renderUtility(state, viewContext)
+        : renderOperator(state, viewContext);
     root.innerHTML = `<header class="top">
       <div class="brand"><img src="mark.svg" alt=""> <span>Carbon Tell</span></div>
       <p class="tagline">See what your next opponent will read about you. Then read them the same way.</p>
-      <p class="data-line">${esc(indexData.counts.rounds)} rounds · ${esc(indexData.counts.series)} series · ${esc(indexData.counts.teams)} teams</p>
+      <p class="data-line">${esc(indexData.counts.rounds.toLocaleString('en-US'))} rounds · ${esc(indexData.counts.series.toLocaleString('en-US'))} series · ${esc(indexData.counts.teams.toLocaleString('en-US'))} teams</p>
     </header>
     <section id="lead" class="lead" aria-labelledby="finding-heading">
       <p class="lead-label">A finding from the data</p>
@@ -132,7 +153,7 @@ function render(source) {
         <button id="lens-utility" role="tab" data-lens="utility" aria-selected="${state.lens === 'utility'}">Utility</button>
         <button id="lens-operator" role="tab" data-lens="operator" aria-selected="${state.lens === 'operator'}">Operator</button>
       </div>
-      <div class="card-filters">
+      ${state.lens === 'utility' ? `<div class="card-filters">
         ${selectField('map', 'Map', 'Any map', options.map, state.map)}
         ${selectField('side', 'Side', 'Any side', options.side.map((item) => ({ ...item, label: title(item.label) })), state.side)}
         ${selectField('agent', 'Agent', 'Any agent', options.agent, state.agent)}
@@ -149,9 +170,11 @@ function render(source) {
             <label for="window-late"><input id="window-late" type="radio" name="window" value="late" ${state.window === 'late' ? 'checked' : ''}> 10 to 20 s</label>
           </fieldset>
         </div>
-      </details>
+      </details>` : ''}
     </section>
-    <div id="lens-view">${view}</div>`;
+    <div id="lens-view"><button id="print" class="print-button">Print this page as a sheet</button>${view}</div>
+    ${renderSheet(state, { ...viewContext, index: indexData })}
+    ${renderMethod({ index: indexData })}`;
     for (const detail of root.querySelectorAll('details')) {
         detail.open = detailsState.get(detail.id) ?? false;
     }
@@ -183,10 +206,11 @@ function firstCardState(team, slug, current) {
         cell: null,
         card: card ? 0 : null,
         more: false,
+        manual: {},
     };
 }
 async function chooseTeam(slug, source, message) {
-    state = { ...state, slug, map: null, side: null, agent: null, ability: null, patch: null, opp: null, cell: null, card: null, window: 'all', more: false };
+    state = { ...state, slug, map: null, side: null, agent: null, ability: null, patch: null, opp: null, cell: null, card: null, window: 'all', more: false, manual: {} };
     history.replaceState(null, '', `${location.pathname}${location.search}${stateToHash(state)}`);
     announce('Loading team scouting data…');
     try {
@@ -216,6 +240,7 @@ async function openFeatured(index, source) {
         cell: null,
         card: 0,
         more: false,
+        manual: {},
     };
     try {
         currentTeam = await fetchTeam(item.slug);
@@ -227,7 +252,7 @@ async function openFeatured(index, source) {
     }
 }
 function changeCardFilter(field, value, source) {
-    const next = { ...state, [field]: value || null, card: 0, cell: null };
+    const next = { ...state, [field]: value || null, card: 0, cell: null, manual: {} };
     if (field === 'map') {
         next.side = null;
         next.agent = null;
@@ -257,6 +282,10 @@ root.addEventListener('click', (event) => {
             location.reload();
             return;
         }
+        if (button.id === 'print') {
+            window.print();
+            return;
+        }
         if (button.dataset.i !== undefined) {
             void openFeatured(Number(button.dataset.i), button);
             return;
@@ -271,7 +300,7 @@ root.addEventListener('click', (event) => {
             return;
         }
         if (button.dataset.card !== undefined) {
-            state = { ...state, card: Number(button.dataset.card), cell: null };
+            state = { ...state, card: Number(button.dataset.card), cell: null, manual: {} };
             saveChange('Selected a utility card.', button);
             return;
         }
@@ -314,6 +343,37 @@ root.addEventListener('change', (event) => {
         const checkbox = target;
         state = { ...state, peers: checkbox.checked };
         saveChange(checkbox.checked ? 'Other teams are shown on the map.' : 'Other teams are hidden from the map.', target);
+    }
+    else if (target.id === 'op-map') {
+        const candidates = currentTeam.operator.filter((profile) => profile.map === target.value);
+        const profile = candidates.find((candidate) => candidate.side === state.side) ??
+            [...candidates].sort((a, b) => b.rounds - a.rounds)[0];
+        if (profile) {
+            state = { ...state, map: profile.map, side: profile.side, agent: null, ability: null, card: 0, cell: null, manual: {} };
+            saveChange(`Showing ${title(profile.map)} ${title(profile.side)} Operator profiles.`, target);
+        }
+    }
+    else if (target.id === 'op-side') {
+        const profile = currentTeam.operator.find((candidate) => candidate.map === state.map && candidate.side === target.value);
+        if (profile) {
+            state = { ...state, map: profile.map, side: profile.side, agent: null, ability: null, card: 0, cell: null, manual: {} };
+            saveChange(`Showing ${title(profile.map)} ${title(profile.side)} Operator profiles.`, target);
+        }
+    }
+    else if (target.id === 'op-own' || target.id === 'op-against') {
+        const checkbox = target;
+        state = { ...state, [target.id === 'op-own' ? 'opOwn' : 'opAgainst']: checkbox.checked };
+        saveChange(checkbox.checked ? 'Operator kill lines are shown.' : 'Operator kill lines are hidden.', target);
+    }
+    else if (/^rep[0-3]$/.test(target.id)) {
+        const index = Number(target.id.slice(3));
+        const manual = { ...state.manual };
+        if (target.value)
+            manual[index] = target.value;
+        else
+            delete manual[index];
+        state = { ...state, manual };
+        saveChange(`Repetition ${index + 1} set to ${target.value ? 'a fixed spot' : 'automatic planning'}.`, target);
     }
 });
 async function boot() {
