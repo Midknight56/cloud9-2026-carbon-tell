@@ -72,9 +72,9 @@ await beat('One page prints as a scouting sheet.', async () => {
 await beat('We checked <b>417 rounds</b> against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed.', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=24&what=' + encodeURIComponent('public match pages, written by others')))
 }, 13)
-await beat('<b>Junie</b>, JetBrains\' coding agent, wrote each piece from a task file, test first.', async () => {
+await beat('<b>Junie</b>, JetBrains\' coding agent, wrote the pieces from task files. The log marks fixes done by hand.', async () => {
   await page.goto(viewer('docs/tasks/03-scout.md', '&from=1&to=22&what=' + encodeURIComponent('one task file')))
-}, 5.2)
+}, 7.4)
 await beat(`Every run is in the log: <b>${tasks} tasks</b> and ${reviews} reviews.`, async () => {
   await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=26&what=' + encodeURIComponent('the tool log')))
 }, 4.8)

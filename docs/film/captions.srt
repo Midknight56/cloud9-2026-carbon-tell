@@ -1,83 +1,83 @@
 1
-00:00:00,728 --> 00:00:09,518
+00:00:00,666 --> 00:00:09,455
 Carbon Tell is for Cloud9 VALORANT coaches. This is a real habit of Cloud9 GC on Lotus.
 
 2
-00:00:09,568 --> 00:00:16,532
+00:00:09,505 --> 00:00:16,467
 The contest brief says coaches lose countless hours scrubbing through footage by hand.
 
 3
-00:00:16,582 --> 00:00:25,823
+00:00:16,517 --> 00:00:25,752
 Carbon Tell shows where a team starts each ability, so you can read an opponent, then read yourself.
 
 4
-00:00:25,873 --> 00:00:34,197
+00:00:25,802 --> 00:00:34,138
 Cloud9 GC starts Fade's Haunt at C Lobby on Lotus attack: 31 rounds out of 53.
 
 5
-00:00:34,247 --> 00:00:43,946
+00:00:34,188 --> 00:00:43,884
 The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team.
 
 6
-00:00:43,996 --> 00:00:52,324
+00:00:43,934 --> 00:00:52,270
 Other teams start this ability there in only 12 percent of casts. That is the habit.
 
 7
-00:00:52,374 --> 00:00:59,344
+00:00:52,320 --> 00:00:59,290
 Solid means the lead holds when the grid edge moves half a cell.
 
 8
-00:00:59,394 --> 00:01:05,901
+00:00:59,340 --> 00:01:05,855
 Pick any cell to see its rounds: date, opponent, game and round.
 
 9
-00:01:05,951 --> 00:01:11,561
+00:01:05,905 --> 00:01:11,502
 Now scout an opponent. Pick any team. Here, KRÜ Esports.
 
 10
-00:01:11,611 --> 00:01:19,481
+00:01:11,552 --> 00:01:19,427
 The counter line is built from numbers only: where to expect the ability, and when.
 
 11
-00:01:19,531 --> 00:01:28,891
+00:01:19,477 --> 00:01:28,828
 Filter by map, agent and ability, or by the first ten seconds of the round.
 
 12
-00:01:28,941 --> 00:01:39,998
+00:01:28,878 --> 00:01:39,942
 The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.
 
 13
-00:01:40,048 --> 00:01:47,921
+00:01:39,992 --> 00:01:47,864
 The map draws every Operator kill. A line runs from the shooter to the target.
 
 14
-00:01:47,971 --> 00:01:55,853
+00:01:47,914 --> 00:01:55,786
 For our own team, Vary it spreads the next four starts over spots already used.
 
 15
-00:01:55,903 --> 00:02:02,262
+00:01:55,836 --> 00:02:02,186
 One page prints as a scouting sheet.
 
 16
-00:02:02,312 --> 00:02:15,275
+00:02:02,236 --> 00:02:15,188
 We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed.
 
 17
-00:02:15,325 --> 00:02:20,487
-Junie, JetBrains' coding agent, wrote each piece from a task file, test first.
+00:02:15,238 --> 00:02:22,595
+Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand.
 
 18
-00:02:20,537 --> 00:02:25,295
+00:02:22,645 --> 00:02:27,399
 Every run is in the log: 11 tasks and 5 reviews.
 
 19
-00:02:25,345 --> 00:02:29,905
+00:02:27,449 --> 00:02:32,004
 The repo's own rules for the agent sit in the repo.
 
 20
-00:02:29,955 --> 00:02:36,716
+00:02:32,054 --> 00:02:38,812
 PyCharm found no problems in the analysis code. WebStorm listed 33 notes: template text and style.
 
 21
-00:02:36,766 --> 00:02:44,925
+00:02:38,862 --> 00:02:47,034
 Carbon Tell lets a coach read an opponent the way the opponent can read you.
