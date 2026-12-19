@@ -102,3 +102,19 @@ test('placeTextLabels keeps every label inside the map and apart from the others
   }
   assert.deepEqual(placeTextLabels(items, 600, 13), placed)
 })
+
+test('mapSvg draws the Operator look: a dark floor of tiles, orange marks, blue kills against', () => {
+  const entry = { ...emptyEntry, density: { size: 64, cells: Array(64 * 64).fill(0) } }
+  entry.density.cells[0] = 4
+  entry.density.cells[1] = 9
+  const svg = mapSvg(entry, {
+    cells: { '2,3': 2 },
+    lines: [{ from: [0.25, 0.75], to: [0.5, 0.5], kind: 'own' }, { from: [0.5, 0.5], to: [0.75, 0.25], kind: 'against' }],
+  })
+  assert.doesNotMatch(svg, /#f6eedc|#263d2a|#b24925|#5d7f64/i, 'no colour of the old paper look')
+  assert.match(svg, /fill="#120d0a"/, 'dark floor')
+  assert.match(svg, /#ff6a2a/i, 'orange marks')
+  assert.match(svg, /#8fb4ff/i, 'blue for kills against')
+  assert.equal((svg.match(/class="t\d+"/g) ?? []).length, 2, 'one path per brightness step, two steps here')
+  assert.match(svg, /stroke-linejoin="round"/, 'tile corners are rounded')
+})

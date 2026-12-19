@@ -134,24 +134,30 @@ function render(source) {
     const view = state.lens === 'utility'
         ? renderUtility(state, viewContext)
         : renderOperator(state, viewContext);
+    const leadHeadline = featured(indexData)[0]?.headline ?? '';
+    const leadPercent = /\((\d+)%\)/.exec(leadHeadline)?.[1] ?? '';
     root.innerHTML = `<header class="top">
-      <div class="brand"><img src="mark.svg" alt=""> <span>Carbon Tell</span></div>
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M12 24L20 12L28 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg> <span>Carbon Tell</span></div>
       <p class="tagline">See what your next opponent will read about you. Then read them the same way.</p>
+      <div class="lens-tabs" id="lens" role="tablist" aria-label="Scouting lens">
+        <button id="lens-utility" role="tab" data-lens="utility" aria-selected="${state.lens === 'utility'}">Utility</button>
+        <button id="lens-operator" role="tab" data-lens="operator" aria-selected="${state.lens === 'operator'}">Operator</button>
+      </div>
+      <button id="print" class="print-button">Print this page as a sheet</button>
       <p class="data-line">${esc(indexData.counts.rounds.toLocaleString('en-US'))} rounds · ${esc(indexData.counts.series.toLocaleString('en-US'))} series · ${esc(indexData.counts.teams.toLocaleString('en-US'))} teams</p>
     </header>
     <section id="lead" class="lead" aria-labelledby="finding-heading">
+      ${leadPercent ? `<div class="poster-num" aria-hidden="true"><b>${esc(leadPercent)}</b><i>%</i></div>` : ''}
+      <div class="lead-body">
       <p class="lead-label">A finding from the data</p>
-      <h1 id="finding-heading" class="finding">${esc(featured(indexData)[0]?.headline ?? '')}</h1>
+      <h1 id="finding-heading" class="finding">${esc(leadHeadline)}</h1>
       <div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) => `<button class="finding-pick" id="finding-${index + 1}" data-i="${index + 1}">${esc(item.headline)}</button>`).join('')}</div>
+      </div>
     </section>
     <section class="controls" aria-label="Scouting controls">
       <div class="team-controls">
         <label class="picker" for="team"><span>Team</span><select id="team">${groupedTeams()}</select></label>
         <div class="self-picks" aria-label="Our team habits">${cloud9Teams.map((entry, index) => `<button id="self-${index}" data-self="${esc(entry.slug)}" aria-pressed="${entry.slug === state.slug}">Our habits: ${esc(entry.name)}</button>`).join('')}</div>
-      </div>
-      <div class="lens-tabs" id="lens" role="tablist" aria-label="Scouting lens">
-        <button id="lens-utility" role="tab" data-lens="utility" aria-selected="${state.lens === 'utility'}">Utility</button>
-        <button id="lens-operator" role="tab" data-lens="operator" aria-selected="${state.lens === 'operator'}">Operator</button>
       </div>
       ${state.lens === 'utility' ? `<div class="card-filters">
         ${selectField('map', 'Map', 'Any map', options.map, state.map)}
@@ -172,7 +178,7 @@ function render(source) {
         </div>
       </details>` : ''}
     </section>
-    <div id="lens-view"><button id="print" class="print-button">Print this page as a sheet</button>${view}</div>
+    <div id="lens-view">${view}</div>
     ${renderSheet(state, { ...viewContext, index: indexData })}
     ${renderMethod({ index: indexData })}`;
     for (const detail of root.querySelectorAll('details')) {

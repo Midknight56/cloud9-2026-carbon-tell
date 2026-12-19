@@ -31,3 +31,6 @@
 | 2026-12-18 14:40 | lane lead, by hand | film capture, voice, music bed and mix scripts (docs/film) | task/film | done | - |
 | 2026-12-18 14:41 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final code | task/film | 0 problems | - |
 | 2026-12-18 14:41 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final code | task/film | 33 findings: template string parse noise and style notes | - |
+| 2026-12-19 11:02 | Junie task (Junie Lite) | ct-09-fonts-test | task/look-050 | finished | 1.4 |
+| 2026-12-19 11:17 | Junie review (Junie Lite) | ct-look-review | task/look-050 | finished | 1.7 |
+| 2026-12-19 11:50 | lane lead, by hand | Operator look 0.5.0: poster lead, carbon panels, tile map (written test first), stat tiles, top bar, bundled fonts, print sheet kept black on white | task/look-050 | done | - |

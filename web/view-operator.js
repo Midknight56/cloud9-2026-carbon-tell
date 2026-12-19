@@ -49,13 +49,19 @@ export function renderOperator(state, ctx) {
       </div>
       <figure id="op-map-fig" class="map-sheet">
         ${svg}
-        <figcaption>Lines run from the shooter to the target. Rust: their Operator. Green: against them.</figcaption>
+        <figcaption>Lines run from the shooter to the target. Orange: their Operator. Blue: against them.</figcaption>
       </figure>
       <div class="operator-toggles"><label><input id="op-own" type="checkbox" ${ownEnabled}> Their Operator kills</label><label><input id="op-against" type="checkbox" ${againstEnabled}> Kills against them</label></div>
     </div>
     <div class="operator-detail-column">
       <article class="card-detail operator-detail">
-        <h2>${html(operatorLine(profile))}</h2>
+        <div class="operator-head"><div class="poster-num" aria-hidden="true"><b>${html(share)}</b><i>%</i></div>
+        <h2>${html(operatorLine(profile))}</h2></div>
+        <div class="stat-tiles" aria-label="Operator counts">
+          <div class="stat"><b>${html(rounds(profile.withOperator))}</b><span>Rounds with an Operator</span></div>
+          <div class="stat"><b>${html(rounds(profile.openingPicks))}</b><span>Opening picks</span></div>
+          <div class="stat"><b>${html(rounds(profile.killsAgainst))}</b><span>Kills against them</span></div>
+        </div>
         <section><h3>Operator share</h3>${bar('Rounds with an Operator', profile.withOperator, profile.rounds, `${rounds(profile.withOperator)} of ${rounds(profile.rounds)} rounds · ${share}%`)}</section>
         <section><h3>Who holds it</h3><div class="operator-bars">${profile.holders.map(([agent, count]) => {
         const label = `${title(agent)} · ${rounds(count)} ${count === 1 ? 'round' : 'rounds'}`;

@@ -48,11 +48,14 @@ def _members(root):
         "style.css": web / "style.css",
         "LICENSE": root / "LICENSE",
         "THIRD-PARTY-NOTICES.md": root / "THIRD-PARTY-NOTICES.md",
+        "FONT-LICENSE.txt": root / "FONT-LICENSE.txt",
         "public-data/DATA-NOTICE.md": public_data / "DATA-NOTICE.md",
     }
     for path in web.glob("*.js"):
         sources[path.name] = path
     for path in web.glob("*.svg"):
+        sources[path.name] = path
+    for path in web.glob("*.woff2"):
         sources[path.name] = path
     for path in public_data.rglob("*.json"):
         sources[path.relative_to(root).as_posix()] = path
