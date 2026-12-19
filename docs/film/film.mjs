@@ -46,7 +46,7 @@ await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. This is a real ha
 await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1200) })
 await beat('Carbon Tell shows <b>where a team starts each ability</b>, so you can read an opponent, then read yourself.', async () => { await moveTo(film, 'figure#map svg', 1200, -150, 100) })
 await beat('Cloud9 GC starts Fade\'s Haunt at C Lobby on Lotus attack: <b>31 rounds out of 53</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1300) })
-await beat('The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team.', async () => { await moveTo(film, 'figure#map svg circle >> nth=4', 1200); await sleep(2.2); await moveTo(film, 'figure#map svg circle >> nth=1', 1200) })
+await beat('The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team.', async () => { await moveTo(film, 'figure#map svg circle >> nth=4', 1200); await sleep(2.2); await moveTo(film, 'figure#map svg circle >> nth=1', 1200) })
 await beat('Other teams start this ability there in only <b>12 percent</b> of casts. That is the habit.', async () => { await moveTo(film, 'p:has-text("Other teams use this spot")', 1200) })
 await beat('Solid means the lead holds when the grid edge moves half a cell.', async () => { await moveTo(film, 'p:has-text("the lead holds when the grid edge")', 1200) })
 await beat('Pick any cell to see its rounds: date, opponent, game and round.', async () => {

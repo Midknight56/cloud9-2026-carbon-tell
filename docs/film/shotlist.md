@@ -1,6 +1,6 @@
 # Shot list: Carbon Tell film
 
-Real screen recording of the packaged build (0.4.2), 1920 by 1080, 30 frames a second, real public data. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0, no credit line). The music bed is made by `music.py` (no samples, no licence). Rebuild: `node docs/film/film.mjs`, then the voice, then `sh docs/film/mix.sh`.
+Real screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, real public data. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0, no credit line). The music bed is made by `music.py` (no samples, no licence). Rebuild: `node docs/film/film.mjs`, then the voice, then `sh docs/film/mix.sh`.
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Real screen recording of the packaged build (0.4.2), 1920 by 1080, 30 frames a s
 | 00:09 to 00:16 | The contest brief says coaches lose countless hours scrubbing through footage by hand. | Pointer on the leading cell |
 | 00:16 to 00:25 | Carbon Tell shows where a team starts each ability, so you can read an opponent, then read yourself. | Map with callouts |
 | 00:25 to 00:34 | Cloud9 GC starts Fade's Haunt at C Lobby on Lotus attack: 31 rounds out of 53. | The leading cell, 31 of 53 |
-| 00:34 to 00:43 | The map is drawn from real match positions. Rust circles are Cloud9 GC. Dashed rings are every other team. | Rust circles and dashed rings |
+| 00:34 to 00:43 | The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team. | Orange circles and dashed blue rings |
 | 00:43 to 00:52 | Other teams start this ability there in only 12 percent of casts. That is the habit. | Other teams' share (12 percent) |
 | 00:52 to 00:59 | Solid means the lead holds when the grid edge moves half a cell. | Solid badge text |
 | 00:59 to 01:05 | Pick any cell to see its rounds: date, opponent, game and round. | Cell list, evidence table of rounds |
