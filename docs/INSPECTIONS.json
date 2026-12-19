@@ -136,5 +136,112 @@
         "count": 2
       }
     ]
+  },
+  {
+    "local_start": "2026-12-19T12:09:12-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "9f632f1a1710cd09057acf1875965b91e28f0644bf3859d34990c0c1a0226908",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-19T12:11:01-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "4b485f3eb445cb4572830c827a41e810a5633f9e713fd16a283dcbec9979a292",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          215
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "DuplicatedCode",
+        "lines": [
+          37,
+          56
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "ExceptionCaughtLocallyJS",
+        "lines": [
+          433
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          70
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          62,
+          63,
+          64,
+          70,
+          106,
+          119,
+          125,
+          134,
+          145,
+          215,
+          220,
+          221,
+          222
+        ],
+        "count": 14
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          79,
+          83,
+          128,
+          185,
+          186,
+          205
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "JSUnusedGlobalSymbols",
+        "lines": [
+          434
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "TrivialIfJS",
+        "lines": [
+          303
+        ],
+        "count": 1
+      }
+    ]
   }
 ]

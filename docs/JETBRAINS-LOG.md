@@ -34,3 +34,5 @@
 | 2026-12-19 11:02 | Junie task (Junie Lite) | ct-09-fonts-test | task/look-050 | finished | 1.4 |
 | 2026-12-19 11:17 | Junie review (Junie Lite) | ct-look-review | task/look-050 | finished | 1.7 |
 | 2026-12-19 11:50 | lane lead, by hand | Operator look 0.5.0: poster lead, carbon panels, tile map (written test first), stat tiles, top bar, bundled fonts, print sheet kept black on white | task/look-050 | done | - |
+| 2026-12-19 12:09 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final 0.5.0 code | main | 0 problems | 1 |
+| 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 32 findings: template string noise, plus 4 style notes that are not defects (exported helper covered by a test, a throw caught by the load error handler, one simplifiable if, a repeated-word false alarm) | 1 |
