@@ -1,0 +1,26 @@
+# Carbon Tell 0.5.0
+
+## Changes from 0.4.2
+
+A new look for the whole app: the Operator look. Carbon black panels on a rust poster, one orange for what the team does, blue for what happens against it. The finding is a poster: a huge number with its sentence. The same look runs through both lenses, the filters, the evidence tables, the Vary it plan, the method notes and the print sheet (the sheet stays black on white paper).
+
+The map is drawn as a floor of tiles from the cast, kill and plant positions, with orange marks and blue kills against. The lens tabs and the print button sit in the top bar. Each card shows three count tiles: rounds at the spot, rounds with the ability, series. The Operator lens shows its share as a poster number with three tiles.
+
+Anton and Inter are bundled in the app (Latin subset, SIL Open Font License 1.1, `FONT-LICENSE.txt`), so the look is the same on every machine and nothing is loaded from the web.
+
+No number changed. Every count comes from the same `public-data` as 0.4.2.
+
+## Release package
+
+File: `dist/carbon-tell-0.5.0.zip` (the hash prints at the end of `npm run package`).
+
+## Tests
+
+- Python discovery, including package and font tests: run with `npm test`.
+- Map look test (dark floor, orange, blue, tiles) written first and shown failing on the old map code.
+- Browser flow on the real public data (`node tests/flows.mjs`): new checks for the poster number, bundled fonts, carbon cards in both lenses, a dark map floor and no sideways scroll at 1920x1080, 1366x768 and 1280x720. Phones at 320, 390 and 768 and accessibility (no serious or critical findings) still pass.
+- Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
+
+## Known limits
+
+The public data contains counts and round references, not raw match files. A habit is a pattern in past rounds, not a plan for the next one. See `docs/OUTSIDE-CHECK.md` for the outside comparison.

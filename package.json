@@ -1,6 +1,6 @@
 {
   "name": "carbon-tell",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "test:state": "npm run build && node --test tests/state.test.mjs",
     "test:parts": "npm run build && node --test tests/parts.test.mjs",
     "test:package": "python -m unittest tests.test_package",
-    "start": "python serve.py"
+    "start": "python serve.py",
+    "evidence": "npm run build && node tests/evidence.mjs"
   },
   "devDependencies": {
     "axe-core": "4.11.0",

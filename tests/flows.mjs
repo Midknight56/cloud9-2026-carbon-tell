@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19741)
 const url = `http://127.0.0.1:${port}`
-const folder = 'test-results/0.4.1'
+const folder = 'test-results/0.5.0'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 const errors = []
@@ -42,6 +42,33 @@ try {
   assert.ok(await page.locator('#evidence tbody tr').count() >= 1)
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
+
+  // The Operator look (0.5.0): carbon panels on a rust poster, bundled fonts, a poster number, a dark tile map, in both lenses
+  const bodyText = await page.evaluate(() => getComputedStyle(document.querySelector('.card-detail')).backgroundColor)
+  assert.equal(bodyText, 'rgb(18, 13, 10)', 'the utility card is carbon black')
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(201, 70, 26)', 'the page is the rust poster')
+  assert.match(await page.textContent('.poster-num'), /^\d+%$/)
+  const fontsLoaded = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family) })
+  assert.ok(fontsLoaded.includes('Anton') && fontsLoaded.includes('Inter'), `bundled fonts load: ${fontsLoaded}`)
+  assert.equal(await page.locator('header.top #lens-utility').count(), 1, 'the lens tabs sit in the top bar')
+  assert.equal(await page.locator('header.top #print').count(), 1)
+  assert.equal(await page.locator('.stat-tiles .stat').count(), 3)
+  assert.match(await page.getAttribute('figure#map svg > rect', 'fill'), /#120d0a/i, 'the map floor is dark')
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await desk.goto(url)
+    await desk.waitForSelector('figure#map svg')
+    const over = await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    assert.ok(over <= 0, `width ${width} overflows by ${over}px`)
+    await desk.screenshot({ path: `${folder}/desktop-${width}.png` })
+    await desk.click('#lens-operator')
+    await desk.waitForSelector('#op-map-fig svg')
+    assert.ok((await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `operator lens overflows at ${width}`)
+    assert.equal(await desk.evaluate(() => getComputedStyle(document.querySelector('.operator-detail')).backgroundColor), 'rgb(18, 13, 10)', 'the Operator lens uses the same look')
+    assert.match(await desk.textContent('.operator-head .poster-num'), /^\d+%$/)
+    await desk.screenshot({ path: `${folder}/operator-${width}.png` })
+    await desk.close()
+  }
 
   // Happy path 2: scout an opponent. The counter line is built from numbers.
   const options = await page.$$eval('#team option', (o) => o.map((x) => ({ value: x.value, label: x.textContent })))
