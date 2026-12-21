@@ -21,7 +21,7 @@ Real screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a s
 | 01:55 to 02:02 | One page prints as a scouting sheet. | Print view of the scouting sheet |
 | 02:02 to 02:15 | We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed. | docs/OUTSIDE-CHECK.md |
 | 02:15 to 02:22 | Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand. | A Junie task file |
-| 02:22 to 02:27 | Every run is in the log: 11 tasks and 5 reviews. | docs/JETBRAINS-LOG.md |
+| 02:22 to 02:27 | Every run is in the log: 12 tasks and 6 reviews. | docs/JETBRAINS-LOG.md |
 | 02:27 to 02:32 | The repo's own rules for the agent sit in the repo. | The repo's rules for the agent |
 | 02:32 to 02:38 | PyCharm found no problems in the analysis code. WebStorm listed 33 notes: template text and style. | The code check report |
 | 02:38 to 02:47 | Carbon Tell lets a coach read an opponent the way the opponent can read you. | Back to the lead finding |

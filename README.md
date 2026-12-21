@@ -2,6 +2,8 @@
 
 See what your next opponent will read about you. Then read them the same way.
 
+![A real habit of Cloud9 GC on the Lotus map](docs/evidence/0.5.0/main-screen-1920.png)
+
 Cloud9 GC most often (58%) starts Fade's Haunt at C Lobby on Lotus attack: 31 of 53 rounds, 6 series.
 Other teams use this spot in 12% of 1,135 casts.
 

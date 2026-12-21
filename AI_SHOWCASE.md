@@ -1,4 +1,4 @@
-# Carbon Tell: how the 0.4.0 rebuild was made
+# Carbon Tell: how it was made
 
 ## The obstacle
 
@@ -12,10 +12,11 @@ Each piece was a small task file in [docs/tasks](docs/tasks) with its failing te
 | --- | --- |
 | Round facts reader, map data, scouting cards, Operator profiles, series reader, public data writer | Junie tasks 1 to 6 |
 | Screen model, map drawing, screen parts 1 and 2, release package | Junie tasks 7 to 11 |
-| Review of each task | Junie review, 4 runs |
+| Bundled font test | 1 more Junie task |
+| Reviews of the changes | Junie review, 6 runs |
 | Code checks on the final code | PyCharm 2026.3.1 on `analysis`, WebStorm 2026.3.1 on `src` |
 
-Junie ran 11 tasks for 66.9 minutes and 4 reviews for 7.4 minutes. The log has one row for every run.
+Junie ran 12 tasks for 68.3 minutes and 6 reviews for 9.5 minutes. The log has one row for every run.
 
 ## One real problem, and the fix
 
