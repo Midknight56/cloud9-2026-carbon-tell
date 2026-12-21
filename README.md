@@ -1,6 +1,8 @@
 # Carbon Tell
 
-See what your next opponent will read about you. Then read them the same way.
+In 2024, at VCT Americas, the VALORANT team NRG lost to Leviatán on both maps and won only eight rounds. NRG had practiced a push through its own smoke. Leviatán read it and punished it. A reporter asked NRG's head coach, Chet Singh, what went wrong. "It just kind of felt like they knew everything," he said. For the next days, he wanted his team to look at itself first. ([Strafe interview with Chet Singh](https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited))
+
+Carbon Tell is for VALORANT coaches and analysts. It draws each map from 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm and the Junie coding agent.
 
 ![A real habit of Cloud9 GC on the Lotus map](docs/evidence/0.5.0/main-screen-1920.png)
 
@@ -19,10 +21,6 @@ Other teams use this spot in 12% of 1,135 casts.
 
 **Presentation**. The headline leads with a finding, and the [one page sheet](web/view-sheet.js) makes the study easy to carry. The [package test](tests/test_package.py) checks every page asset link and JavaScript import in the release archive.
 
-## What it does
-
-Pick a team to see where each ability starts on a map drawn from match positions. Compare those starts with all other teams. Switch to the Operator lens to inspect holder rounds, kills and positions. For our teams, make a Vary it card from observed starts. Print a one page sheet.
-
 ## Try it
 
 Run `npm run build` once after changing the source. The compiled `web/*.js` files are checked in, so a ready copy only needs Python.
@@ -32,6 +30,10 @@ python serve.py
 ```
 
 Then open [http://127.0.0.1:9182/](http://127.0.0.1:9182/). The page loads the checked in `public-data/` files and makes no remote network request.
+
+## What it does
+
+Pick a team to see where each ability starts on a map drawn from match positions. Compare those starts with all other teams. Switch to the Operator lens to inspect holder rounds, kills and positions. For our teams, make a Vary it card from observed starts. Print a one page sheet.
 
 ## Rebuild the data
 
