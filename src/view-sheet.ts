@@ -52,14 +52,7 @@ function utilitySheet(state: State, ctx: SheetContext): string {
   const filters = applyCardFilters(state)
   const tally = tallyCasts(card, filters, map?.cellNames ?? [])
   const key = state.cell ?? (tally.leader ? `${tally.leader[0]},${tally.leader[1]}` : null)
-  const rows = key
-    ? evidenceRows(card, key).filter((row) =>
-      (!filters.patch || row.patch === filters.patch) &&
-      (!filters.opp || row.opp === filters.opp) &&
-      (filters.fromMs === undefined || row.ms >= filters.fromMs) &&
-      (filters.toMs === undefined || row.ms < filters.toMs),
-    )
-    : []
+  const rows = key ? evidenceRows(card, key, filters) : []
   const evidence = sheetEvidence(rows, 12)
   const svg = map
     ? mapSvg(map, {

@@ -174,8 +174,8 @@ export function badgeText(card) {
         ? 'Solid: the lead holds when the grid edge moves half a cell.'
         : 'Fragile: the spot sits on a cell border. Check the neighbour cells.';
 }
-export function evidenceRows(card, key) {
-    return card.casts
+export function evidenceRows(card, key, filters = {}) {
+    return filterCasts(card, filters)
         .filter(([, nx1000, ny1000]) => cellKey(cellOf(nx1000, ny1000)) === key)
         .flatMap(([refIndex, , , ms]) => {
         const ref = card.refs[refIndex];

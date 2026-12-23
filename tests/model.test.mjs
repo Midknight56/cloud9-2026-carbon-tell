@@ -350,6 +350,15 @@ test('every public card lists as many leader rounds as its headline counts', asy
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${cards.length} cards differ [card, headline, table]`)
 })
 
+test('under each time filter, every public card lists as many rounds as it counts', async () => {
+  const { cards } = await publicCards()
+  const wrong = [{ toMs: 10000 }, { fromMs: 10000 }].flatMap((filters) => cards.flatMap((card) =>
+    Object.entries(tallyCasts(card, filters).cells)
+      .map(([key, counted]) => [cardName(card), key, counted, evidenceRows(card, key, filters).length])
+      .filter(([, , counted, listed]) => counted !== listed)))
+  assert.deepEqual(wrong.slice(0, 3), [], `${wrong.length} spots differ [card, spot, count, list]`)
+})
+
 test('the listed positions of every public card give its cell counts', async () => {
   const { cards } = await publicCards()
   const wrong = cards.filter((card) => {

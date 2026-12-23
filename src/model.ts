@@ -391,8 +391,8 @@ export interface EvidenceRow {
   ms: number
 }
 
-export function evidenceRows(card: Card, key: string): EvidenceRow[] {
-  return card.casts
+export function evidenceRows(card: Card, key: string, filters: Filters = {}): EvidenceRow[] {
+  return filterCasts(card, filters)
     .filter(([, nx1000, ny1000]) => cellKey(cellOf(nx1000, ny1000)) === key)
     .flatMap(([refIndex, , , ms]) => {
       const ref = card.refs[refIndex]

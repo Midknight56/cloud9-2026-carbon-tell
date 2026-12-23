@@ -15,10 +15,7 @@ const cellTuple = (key) => {
 };
 const peerCounts = (card) => Object.fromEntries(card.peers.map(([x, y, count]) => [`${x},${y}`, count]));
 function renderEvidence(card, filters, key, callout) {
-    const rows = evidenceRows(card, key).filter((row) => (!filters.patch || row.patch === filters.patch) &&
-        (!filters.opp || row.opp === filters.opp) &&
-        (filters.fromMs === undefined || row.ms >= filters.fromMs) &&
-        (filters.toMs === undefined || row.ms < filters.toMs));
+    const rows = evidenceRows(card, key, filters);
     return `<section id="evidence" class="evidence">
     <h2>Rounds behind ${html(callout)}</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
