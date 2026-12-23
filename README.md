@@ -2,7 +2,7 @@
 
 In 2024, at VCT Americas, the VALORANT team NRG lost to Leviatán on both maps and won only eight rounds. NRG had practiced a push through its own smoke. Leviatán read it and punished it. A reporter asked NRG's head coach, Chet Singh, what went wrong. "It just kind of felt like they knew everything," he said. For the next days, he wanted his team to look at itself first. ([Strafe interview with Chet Singh](https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited))
 
-Carbon Tell is for VALORANT coaches and analysts. It draws each map from 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm and the Junie coding agent.
+Carbon Tell is for VALORANT coaches and analysts. It draws each map from 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
 ![A real habit of Cloud9 GC on the Lotus map](docs/evidence/0.5.0/main-screen-1920.png)
 
@@ -11,7 +11,7 @@ Other teams use this spot in 12% of 1,135 casts.
 
 ## Judging criteria at a glance
 
-**Technological Implementation**. The [public index](public-data/index.json) records 13,659 rounds across 277 series and 59 teams, with 4,820 scouting cards and 737 Operator profiles. The [publisher](analysis/publish.py) creates these files, and [publisher tests](tests/test_publish.py) check their contents.
+**Technological Implementation**. The [public index](public-data/index.json) records 13,659 rounds across 277 series and 59 teams, with 4,820 scouting cards and 737 Operator profiles. The [publisher](analysis/publish.py) creates these files, and [publisher tests](tests/test_publish.py) check their contents. Junie wrote the code task by task, PyCharm and WebStorm inspected it, and [a fault hunt in JetBrains Air](docs/AIR-FAULT-HUNT.md) found a fault that the tests had missed ([tool log](docs/JETBRAINS-LOG.md)).
 
 **Design**. The [utility view](web/view-utility.js) and [map renderer](web/maprender.js) show ability starts on maps drawn from match positions, with other teams available for comparison. The [print view](web/view-sheet.js) keeps the selected team's map and notes on one sheet.
 
@@ -79,4 +79,4 @@ See the [data notice](public-data/DATA-NOTICE.md) for the source and what the pu
 
 ## Tools
 
-Built in PyCharm and WebStorm, with the Junie coding agent. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md).
+Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).
