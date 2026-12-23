@@ -40,4 +40,4 @@
 | 2026-12-23 10:39 | Junie task (Junie Lite) | ct-13-sheet-and-links | air-hunt | finished | 6.2 |
 | 2026-12-23 10:52 | lane lead, by hand | after task 13: a late team file does not replace a newer choice (with a test); both browser scripts read the server log, because a full log pipe stopped the server after about 1,200 calls; serve.py holds 128 calls in line | air-hunt | done | - |
 | 2026-12-23 10:57 | Junie review (Junie Lite) | ct-13-review | air-hunt | finished; one real finding: a click made while a pasted link loads was lost | 4.5 |
-| 2026-12-23 11:06 | lane lead, by hand | after the review: a click made while a pasted link loads stays, with a test that failed first | air-hunt | done | - |
+| 2026-12-23 11:01 | lane lead, by hand | after the review: a click made while a pasted link loads stays, with a test that failed first | air-hunt | done | - |
