@@ -1,4 +1,8 @@
 import { title } from './model.js';
+/** For text that is already escaped: a line break must not part a count such as "25 of 48". */
+export function keepWhole(html) {
+    return html.replace(/\d[\d,]*%? of \d[\d,]*/g, '<span class="keep">$&</span>');
+}
 export function operatorCounter(profile) {
     if (!profile.withOperator) {
         const rounds = profile.rounds.toLocaleString('en-US');

@@ -1,6 +1,7 @@
 import { cardOptions, featured, loadIndex, loadMaps, loadTeam, pickCards, teamOptions, title, } from './model.js';
 import { mapCellFromEvent, renderUtility } from './view-utility.js';
 import { renderOperator } from './view-operator.js';
+import { keepWhole } from './parts.js';
 import { renderMethod, renderSheet } from './view-sheet.js';
 import { initialState, stateFromHash, stateToHash } from './state.js';
 const root = document.querySelector('#app');
@@ -152,8 +153,8 @@ function render(source) {
       ${leadPercent ? `<div class="poster-num" aria-hidden="true"><b>${esc(leadPercent)}</b><i>%</i></div>` : ''}
       <div class="lead-body">
       <p class="lead-label">A finding from the data</p>
-      <h1 id="finding-heading" class="finding">${esc(leadHeadline)}</h1>
-      <div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) => `<button class="finding-pick" id="finding-${index + 1}" data-i="${index + 1}">${esc(item.headline)}</button>`).join('')}</div>
+      <h1 id="finding-heading" class="finding">${keepWhole(esc(leadHeadline))}</h1>
+      <div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) => `<button class="finding-pick" id="finding-${index + 1}" data-i="${index + 1}">${keepWhole(esc(item.headline))}</button>`).join('')}</div>
       </div>
     </section>
     <section class="controls" aria-label="Scouting controls">

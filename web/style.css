@@ -344,3 +344,6 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
   .controls:not(:has(.card-filters)) .team-controls { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr); }
 }
 .method a, footer a { color: #ffc9ad; }
+
+/* A line break never parts a count such as "8 of 13". */
+.keep { white-space: nowrap; }

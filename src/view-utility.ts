@@ -11,7 +11,7 @@ import {
 } from './model.js'
 import { allocate } from './allocation.js'
 import { cellKeyAt, esc, mapSvg } from './maprender.js'
-import { planNote } from './parts.js'
+import { keepWhole, planNote } from './parts.js'
 import { applyCardFilters, type State } from './state.js'
 
 export interface UtilityContext {
@@ -74,7 +74,7 @@ function renderCardList(state: State, cards: Card[], maps: MapsFile): string {
     const map = maps[card.map]
     const tally = tallyCasts(card, {}, map?.cellNames ?? [])
     return `<li><button class="card-pick" id="card-${index}" data-card="${index}" aria-pressed="${index === state.card}">
-      <span class="card-headline">${html(index === state.card ? card.abilityName : headline(card, tally))}</span>
+      <span class="card-headline">${keepWhole(html(index === state.card ? card.abilityName : headline(card, tally)))}</span>
       <span class="card-meta">${html(card.n.toLocaleString('en-US'))} ${card.n === 1 ? 'round' : 'rounds'} · ${html(card.series.toLocaleString('en-US'))} series · ${html(card.badge)}</span>
     </button></li>`
   }).join('')}</ol>${cards.length > 12 ? `<button id="more" aria-expanded="${state.more}">${state.more ? 'Show fewer cards' : `Show all ${cards.length} cards`}</button>` : ''}`
@@ -127,14 +127,14 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
     </div>
     <div class="detail-column">
       <article class="card-detail">
-        <h2>${html(headline(card, tally))}</h2>
+        <h2>${keepWhole(html(headline(card, tally)))}</h2>
         <div class="stat-tiles" aria-label="Counts behind this habit">
           <div class="stat"><b>${html(tally.leaderN)}</b><span>Rounds at this spot</span></div>
           <div class="stat"><b>${html(tally.n)}</b><span>Rounds with the ability</span></div>
           <div class="stat"><b>${html(tally.series)}</b><span>Series</span></div>
         </div>
         <p class="badge">${html(badgeText(card))}</p>
-        <p class="peer-line">${html(peerLine(card))}</p>
+        <p class="peer-line">${keepWhole(html(peerLine(card)))}</p>
         ${counter}
         <p class="alternatives">Next spots: ${html(alternatives)}.</p>
         <p>We recorded this ability in ${html(card.recorded)} of ${html(card.eligible)} rounds with ${html(card.agent[0].toUpperCase() + card.agent.slice(1))}.</p>

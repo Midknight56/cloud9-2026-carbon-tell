@@ -1,6 +1,6 @@
 import { operatorLine, operatorTimingBars, title } from './model.js';
 import { esc, mapSvg } from './maprender.js';
-import { opLines, operatorCounter } from './parts.js';
+import { keepWhole, opLines, operatorCounter } from './parts.js';
 const html = (value) => esc(String(value));
 const rounds = (value) => value.toLocaleString('en-US');
 function bestProfile(profiles) {
@@ -56,7 +56,7 @@ export function renderOperator(state, ctx) {
     <div class="operator-detail-column">
       <article class="card-detail operator-detail">
         <div class="operator-head"><div class="poster-num" aria-hidden="true"><b>${html(share)}</b><i>%</i></div>
-        <h2>${html(operatorLine(profile))}</h2></div>
+        <h2>${keepWhole(html(operatorLine(profile)))}</h2></div>
         <div class="stat-tiles" aria-label="Operator counts">
           <div class="stat"><b>${html(rounds(profile.withOperator))}</b><span>Rounds with an Operator</span></div>
           <div class="stat"><b>${html(rounds(profile.openingPicks))}</b><span>Opening picks</span></div>

@@ -5,6 +5,28 @@ import fs from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 
+/** Runs in the page. Lists the main numbers ("25 of 48") that a line break parts in two. */
+function tornNumbers(selector) {
+  const torn = []
+  for (const box of document.querySelectorAll(selector)) {
+    if (!box.checkVisibility()) continue
+    const letters = []
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) for (let i = 0; i < text.data.length; i += 1) letters.push([text, i])
+    const line = letters.map(([text, i]) => text.data[i]).join('')
+    const top = ([text, i]) => {
+      const range = document.createRange()
+      range.setStart(text, i)
+      range.setEnd(text, i + 1)
+      return range.getBoundingClientRect().top
+    }
+    for (const found of line.matchAll(/\d[\d,]*%? of \d[\d,]*/gu)) {
+      if (Math.abs(top(letters[found.index]) - top(letters[found.index + found[0].length - 1])) > 9) torn.push(found[0].trim())
+    }
+  }
+  return torn
+}
+
 /** Runs in the page. Opens every fold, then lists the words and dates that a narrow column cuts in two. */
 function cutWords() {
   for (const fold of document.querySelectorAll('details')) fold.open = true
@@ -249,10 +271,11 @@ try {
 
   // Phones: nothing leaves the screen. On every screen each word and date stays whole.
   const cut = []
-  for (const width of [320, 360, 390, 412, 768, 1024, 1366, 1920]) {
+  for (const width of [320, 360, 390, 412, 600, 768, 1024, 1280, 1366, 1440, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
     await phone.waitForSelector('figure#map svg')
+    await phone.evaluate(() => document.fonts.ready)
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(overflow <= 0, `width ${width} overflows by ${overflow}px`)
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
@@ -262,10 +285,12 @@ try {
       if (lens === 'operator') await phone.click('#lens-operator')
       const words = await phone.evaluate(cutWords)
       if (words.length) cut.push(`${lens} ${width}: ${words.join(' ')}`)
+      const torn = await phone.evaluate(tornNumbers, 'h1, h2, .finding-pick, .card-headline, .peer-line')
+      if (torn.length) cut.push(`${lens} ${width}: number parted: ${torn.join(', ')}`)
     }
     await phone.close()
   }
-  assert.deepEqual(cut, [], 'no word is cut in two')
+  assert.deepEqual(cut, [], 'no word is cut in two and no count is parted')
 
   // Map labels: inside the map, not cut, not on top of each other (every map of Cloud9, both lenses, two widths)
   const cloud9 = await (await fetch(url + '/public-data/teams/cloud9.json')).json()
