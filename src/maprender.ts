@@ -23,6 +23,8 @@ export interface MapOptions {
   size?: number
   label?: string
   title?: string
+  /** One page can hold two maps. This word keeps the arrow names of the second map apart from the first. */
+  name?: string
 }
 
 // The Operator look: a dark floor, orange marks, blue for what happens against the team.
@@ -138,15 +140,15 @@ function cellSvg(counts: Record<string, number> | undefined, size: number): stri
   return `<g>${marks.join('')}</g>`
 }
 
-function linesSvg(lines: MapLine[] | undefined, size: number): string {
-  const defs = '<defs><marker id="arrow-own" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + ORANGE + '"/></marker><marker id="arrow-against" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + BLUE + '"/></marker></defs>'
+function linesSvg(lines: MapLine[] | undefined, size: number, name: string): string {
+  const defs = '<defs><marker id="' + name + 'arrow-own" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + ORANGE + '"/></marker><marker id="' + name + 'arrow-against" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><polygon points="0,0 6,3 0,6" fill="' + BLUE + '"/></marker></defs>'
   if (!lines?.length) return defs
 
   const rendered = lines.slice(0, 400).map(({ from, to, kind }) => {
     const start = toScreen(from[0], from[1], size)
     const end = toScreen(to[0], to[1], size)
     const color = kind === 'own' ? ORANGE : BLUE
-    return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${color}" stroke-width="2" opacity="0.8" marker-end="url(#arrow-${kind})"/>`
+    return `<line class="line-${kind}" x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${color}" stroke-width="2" opacity="0.8" marker-end="url(#${name}arrow-${kind})"/>`
   })
   return `${defs}<g>${rendered.join('')}</g>`
 }
@@ -221,5 +223,5 @@ export function mapSvg(entry: MapEntry, layers: MapLayers = {}, options: MapOpti
   const size = options.size ?? 600
   const label = options.label ?? 'Map drawn from match positions'
   const title = options.title === undefined ? '' : `<title>${esc(options.title)}</title>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${title}<rect x="0" y="0" width="${size}" height="${size}" fill="${FLOOR}"/>${densitySvg(entry, size)}${gridSvg(size)}${peerSvg(layers.peers, size)}${cellSvg(layers.cells, size)}${linesSvg(layers.lines, size)}${plantsSvg(entry, layers.plants ?? false, size)}${zoneSvg(layers.zone, size)}${boxSvg(layers.leader, size, 'leader', INK, 3)}${boxSvg(layers.selected, size, 'selected', '#ffd2b5', 4)}${labelsSvg(entry, layers.labels, size)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${title}<rect x="0" y="0" width="${size}" height="${size}" fill="${FLOOR}"/>${densitySvg(entry, size)}${gridSvg(size)}${peerSvg(layers.peers, size)}${cellSvg(layers.cells, size)}${linesSvg(layers.lines, size, options.name ?? '')}${plantsSvg(entry, layers.plants ?? false, size)}${zoneSvg(layers.zone, size)}${boxSvg(layers.leader, size, 'leader', INK, 3)}${boxSvg(layers.selected, size, 'selected', '#ffd2b5', 4)}${labelsSvg(entry, layers.labels, size)}</svg>`
 }

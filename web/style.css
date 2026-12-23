@@ -187,7 +187,9 @@ input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-
 .table-wrap thead th { position: sticky; top: 0; z-index: 1; background: var(--panel-2); color: var(--orange); }
 .evidence table, .operator-rounds table { width: 100%; table-layout: fixed; font-size: .85rem; border-collapse: collapse; }
 .evidence caption { padding: 8px; color: var(--quiet); text-align: left; }
-.evidence th, .evidence td, .operator-rounds th, .operator-rounds td { padding: 8px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; text-align: left; }
+/* A word, a number or a date in a table stays whole. */
+.evidence th, .evidence td, .operator-rounds th, .operator-rounds td { padding: 8px 6px; border-bottom: 1px solid var(--line); overflow-wrap: normal; text-align: left; }
+.evidence td:first-child, .operator-rounds td:first-child { white-space: nowrap; }
 .evidence th { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
 .evidence th:nth-child(1) { width: 21%; }
 .evidence th:nth-child(2) { width: 24%; }
@@ -251,13 +253,26 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
   .controls { padding: 12px; }
   .team-controls, .card-filters, .more-filter-grid { grid-template-columns: minmax(0, 1fr); }
   .self-picks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); }
-  .evidence table { font-size: .75rem; }
+  .evidence table, .operator-rounds table { table-layout: auto; font-size: .75rem; }
+  .evidence th, .evidence td, .operator-rounds th, .operator-rounds td { padding: 8px 4px; }
+  .evidence th:nth-child(n), .operator-rounds th { width: auto; font-size: .64rem; letter-spacing: .03em; }
   .notes { grid-template-columns: minmax(0, 1fr); }
   .stat-tiles { gap: 6px; }
   .stat { padding: 10px; }
   .operator-head { flex-direction: column; align-items: flex-start; }
   .method dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .method dd { margin-bottom: 10px; }
+}
+@media (min-width: 360px) and (max-width: 679px) {
+  .evidence td:nth-child(3) { white-space: nowrap; }
+}
+@media (max-width: 379px) {
+  .stat { align-content: start; padding: 10px 6px; }
+  .stat span { font-size: .68rem; letter-spacing: .02em; }
+  .evidence, .operator-rounds { padding-inline: 10px; }
+  .evidence table, .operator-rounds table { font-size: .7rem; }
+  .evidence th, .evidence td, .operator-rounds th, .operator-rounds td { padding-inline: 2px; }
+  .evidence th:nth-child(n), .operator-rounds th { font-size: .62rem; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
@@ -266,10 +281,10 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
 @page { margin: 14mm; }
 @media print {
   html, body { min-width: 0; color: #000; background: #fff !important; font: 11pt/1.25 Arial, sans-serif; }
-  body * { visibility: hidden !important; }
-  #sheet, #sheet * { visibility: visible !important; }
-  #app { width: auto; max-width: none; margin: 0; padding: 0; overflow: visible; }
-  #sheet { position: absolute; top: 0; left: 0; display: block !important; width: 100%; color: #000; background: #fff; }
+  /* Only the sheet takes part in the print, so no blank page follows it. */
+  body > :not(#app), #app > :not(#sheet) { display: none !important; }
+  #app { display: block; width: auto; max-width: none; margin: 0; padding: 0; overflow: visible; }
+  #sheet { display: block !important; width: 100%; color: #000; background: #fff; }
   #sheet h1, #sheet h2, #sheet h3 { text-transform: none; letter-spacing: 0; }
   #sheet svg text { stroke: #fff !important; font-family: Arial, sans-serif; }
   #sheet h1 { margin-bottom: 3px; font: 700 18pt/1.1 Georgia, serif; }
@@ -277,14 +292,17 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
   #sheet h3 { margin: 5px 0 2px; font: 700 11pt/1.15 Georgia, serif; }
   #sheet p { margin: 4px 0; }
   #sheet .sheet-map { margin: 6px auto; }
-  #sheet .sheet-map svg { width: min(120mm, 100%); max-width: 120mm; max-height: 120mm; }
+  #sheet .sheet-map svg { width: 106mm; max-width: 100%; max-height: 106mm; }
   #sheet svg > rect:first-of-type { fill: #fff !important; }
-  #sheet svg [fill] { fill: #000 !important; }
+  #sheet svg [fill]:where(:not([fill="none"])) { fill: #000 !important; }
   #sheet svg [stroke] { stroke: #000 !important; }
   #sheet svg text { fill: #000 !important; }
   #sheet svg line { stroke: #000 !important; }
   #sheet svg marker polygon { fill: #000 !important; }
   #sheet svg circle { fill: #000 !important; stroke: #000 !important; }
+  #sheet svg .cell-count { fill: #fff !important; stroke: none !important; font-size: 13px; }
+  #sheet svg .line-against { stroke-dasharray: 6 4; }
+  #sheet .sheet-map figcaption { margin-top: 2px; color: #000; font-size: 8pt; text-align: center; }
   #sheet .sheet-evidence { margin: 5px 0; }
   #sheet .sheet-evidence th, #sheet .sheet-evidence td { padding: 2px 3px; border-color: #000; font-size: 8pt; }
   #sheet .sheet-evidence caption { padding: 2px; font-size: 8pt; }

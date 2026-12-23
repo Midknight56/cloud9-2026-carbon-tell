@@ -4,6 +4,69 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
+
+/** Runs in the page. Opens every fold, then lists the words and dates that a narrow column cuts in two. */
+function cutWords() {
+  for (const fold of document.querySelectorAll('details')) fold.open = true
+  const cut = new Set()
+  const walk = document.createTreeWalker(document.querySelector('#app'), NodeFilter.SHOW_TEXT)
+  for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+    if (text.parentElement.closest('select, svg') || !text.parentElement.checkVisibility()) continue
+    for (const word of text.data.matchAll(/\d{4}-\d\d-\d\d|[^\s/-]{2,}/gu)) {
+      const range = document.createRange()
+      range.setStart(text, word.index)
+      range.setEnd(text, word.index + word[0].length)
+      const tops = [...range.getClientRects()].map((box) => box.top)
+      if (Math.max(...tops) - Math.min(...tops) > 5) cut.add(word[0])
+    }
+  }
+  return [...cut]
+}
+
+/** The height of the paper inside the 14 mm margins, and of the tallest of all sheets the tool can print on it. */
+async function tallestSheet(page, width, height) {
+  const px = (mm) => Math.floor((mm - 28) * 96 / 25.4)
+  const before = page.viewportSize()
+  await page.emulateMedia({ media: 'print' })
+  await page.setViewportSize({ width: px(width), height: 1000 })
+  const tallest = await page.evaluate(async () => {
+    const [{ renderSheet }, { initialState }] = await Promise.all([import('/view-sheet.js'), import('/state.js')])
+    const read = async (file) => (await fetch(`/public-data/${file}`)).json()
+    const [index, maps] = await Promise.all([read('index.json'), read('maps.json')])
+    const sheet = document.querySelector('#sheet')
+    const kept = sheet.innerHTML
+    const result = { sheets: 0, height: 0, name: '' }
+    const measure = (state, context, name) => {
+      // The map always takes the same space, so an empty picture stands in for it
+      sheet.innerHTML = renderSheet(state, context).replace(/<svg [\s\S]*?<\/svg>/, '<svg viewBox="0 0 520 520"></svg>').replace(/^<section[^>]*>|<\/section>$/g, '')
+      const { height } = sheet.getBoundingClientRect()
+      result.sheets++
+      if (height > result.height) Object.assign(result, { height, name })
+    }
+    for (const entry of index.teams) {
+      const team = await read(`teams/${entry.file ?? `${entry.slug}.json`}`)
+      const context = { index, maps, team, pickedCards: team.utility, isCloud9: Boolean(entry.isCloud9) }
+      const state = initialState(index, entry.slug)
+      team.utility.forEach((card, number) => measure({ ...state, card: number }, context, `${entry.name} ${card.agent} ${card.ability} ${card.map} ${card.side}`))
+      for (const profile of team.operator) measure({ ...state, lens: 'operator', map: profile.map, side: profile.side }, context, `${entry.name} Operator ${profile.map} ${profile.side}`)
+    }
+    sheet.innerHTML = kept
+    return result
+  })
+  await page.setViewportSize(before)
+  await page.emulateMedia({ media: null })
+  return { ...tallest, paper: px(height) }
+}
+
+/** A sheet must print on one page, on A4 and on Letter paper, with no blank page after it. */
+async function onePage(page, what) {
+  await page.emulateMedia({ media: null })
+  for (const format of ['A4', 'Letter']) {
+    const file = (await page.pdf({ format })).toString('latin1')
+    assert.equal(file.match(/\/Type\s*\/Page\b/g)?.length, 1, `${what}: number of pages on ${format} paper`)
+  }
+}
+
 const require = createRequire(import.meta.url)
 const axeSource = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
 const port = Number(process.env.TEST_PORT || 19741)
@@ -140,9 +203,32 @@ try {
   assert.match(sheet, /Carbon Tell scouting sheet/)
   await page.emulateMedia({ media: 'print' })
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#sheet')).display !== 'none'), true)
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#lead')).visibility), 'hidden')
+  assert.equal(await page.evaluate(() => document.querySelector('#lead').checkVisibility({ visibilityProperty: true })), false)
+  // On paper each kill keeps its arrow head, and the kills against the team are dashed
+  const arrows = await page.evaluate(() => [...document.querySelectorAll('#sheet svg line[marker-end]')].map((line) => {
+    const name = line.getAttribute('marker-end').slice('url(#'.length, -1)
+    const heads = document.querySelectorAll(`marker[id="${name}"]`)
+    return { heads: heads.length, onSheet: Boolean(heads[0]?.closest('#sheet')), dashed: getComputedStyle(line).strokeDasharray !== 'none', against: name.includes('against') }
+  }))
+  assert.ok(arrows.length > 0 && arrows.every(({ heads, onSheet, dashed, against }) => heads === 1 && onSheet && dashed === against), `arrows on paper: ${JSON.stringify(arrows.slice(0, 3))}`)
   await page.emulateMedia({ media: 'screen' })
+  await onePage(page, 'Operator sheet')
   await page.click('#lens-utility')
+  // On paper the floor of the map is white, and the box round the chosen spot stays empty, so the count inside it can be read
+  await page.emulateMedia({ media: 'print' })
+  const paper = await page.evaluate(() => {
+    const fills = (what) => [...document.querySelectorAll('#sheet svg ' + what)].map((part) => getComputedStyle(part).fill)
+    return { floor: fills('> rect:first-of-type'), boxes: fills('rect[fill="none"]'), counts: fills('.cell-count') }
+  })
+  assert.deepEqual(paper.floor, ['rgb(255, 255, 255)'])
+  assert.ok(paper.boxes.length >= 1 && paper.boxes.every((fill) => fill === 'none'), `the box round the chosen spot prints as ${paper.boxes.join(', ')}`)
+  assert.ok(paper.counts.length >= 1 && paper.counts.every((fill) => fill === 'rgb(255, 255, 255)'), `the counts on the black circles print as ${paper.counts.join(', ')}`)
+  await page.emulateMedia({ media: 'screen' })
+  await onePage(page, 'utility sheet')
+  for (const [paper, width, height] of [['Letter', 215.9, 279.4], ['A4', 210, 297]]) {
+    const tallest = await tallestSheet(page, width, height)
+    assert.ok(tallest.sheets > 5000 && tallest.height <= tallest.paper, `${paper}: ${tallest.name} is ${Math.round(tallest.height)} high on paper of ${tallest.paper}, ${tallest.sheets} sheets`)
+  }
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: `${folder}/desktop.png`, fullPage: true })
 
@@ -161,8 +247,9 @@ try {
   await page.goto(url + '/#team=cloud9')
   await page.waitForSelector('#lead h1.finding')
 
-  // Phones: nothing leaves the screen
-  for (const width of [320, 390, 768]) {
+  // Phones: nothing leaves the screen. On every screen each word and date stays whole.
+  const cut = []
+  for (const width of [320, 360, 390, 412, 768, 1024, 1366, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
     await phone.waitForSelector('figure#map svg')
@@ -171,8 +258,14 @@ try {
     const small = await phone.evaluate(() => [...document.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).map((e) => e.id || e.className))
     assert.deepEqual(small, [], `controls under 44px at ${width}: ${small}`)
     if (width === 390) await phone.screenshot({ path: `${folder}/mobile.png`, fullPage: true })
+    for (const lens of ['utility', 'operator']) {
+      if (lens === 'operator') await phone.click('#lens-operator')
+      const words = await phone.evaluate(cutWords)
+      if (words.length) cut.push(`${lens} ${width}: ${words.join(' ')}`)
+    }
     await phone.close()
   }
+  assert.deepEqual(cut, [], 'no word is cut in two')
 
   // Map labels: inside the map, not cut, not on top of each other (every map of Cloud9, both lenses, two widths)
   const cloud9 = await (await fetch(url + '/public-data/teams/cloud9.json')).json()

@@ -64,6 +64,7 @@ function utilitySheet(state: State, ctx: SheetContext): string {
       labels: 'sites',
     }, {
       size: 520,
+      name: 'sheet-',
       label: `${title(card.map)} ${card.side} utility starts for ${card.team}`,
       title: `${title(card.map)} ${title(card.side)}`,
     })
@@ -75,7 +76,7 @@ function utilitySheet(state: State, ctx: SheetContext): string {
     ? `${number(evidence.length)} of ${number(rows.length)} matching rounds behind ${html(cellName(key, map?.cellNames ?? []))}`
     : `${number(evidence.length)} of ${number(rows.length)} matching rounds`
 
-  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}</figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${caption}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
+  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${caption}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
 }
 
 function operatorSheet(state: State, ctx: SheetContext): string {
@@ -86,13 +87,14 @@ function operatorSheet(state: State, ctx: SheetContext): string {
   const svg = map
     ? mapSvg(map, { lines, labels: 'sites' }, {
       size: 520,
+      name: 'sheet-',
       label: `${title(profile.map)} ${profile.side} Operator kills for ${ctx.team.team}`,
       title: `${title(profile.map)} ${title(profile.side)}`,
     })
     : '<p>Map positions are unavailable.</p>'
   const holders = profile.holders.map(([agent, count]) => `<li>${html(title(agent))} · ${number(count)} rounds</li>`).join('') || '<li>No holders recorded.</li>'
   const timing = operatorTimingBars(profile).map(({ label, n }) => `<li>${html(label)} · ${number(n)}</li>`).join('')
-  return `<h2>${html(operatorLine(profile))}</h2><p>${number(profile.withOperator)} of ${number(profile.rounds)} rounds · ${Math.round(profile.share * 100)}%</p><figure class="sheet-map">${svg}</figure><h3>Who holds it</h3><ul>${holders}</ul><h3>When the kills come</h3><ul>${timing}</ul>${ctx.isCloud9 ? '' : `<p>${html(operatorCounter(profile))}</p>`}`
+  return `<h2>${html(operatorLine(profile))}</h2><p>${number(profile.withOperator)} of ${number(profile.rounds)} rounds · ${Math.round(profile.share * 100)}%</p><figure class="sheet-map">${svg}<figcaption>Lines run from the shooter to the target. Solid: their Operator. Dashed: against them.</figcaption></figure><h3>Who holds it</h3><ul>${holders}</ul><h3>When the kills come</h3><ul>${timing}</ul>${ctx.isCloud9 ? '' : `<p>${html(operatorCounter(profile))}</p>`}`
 }
 
 export function renderSheet(state: State, ctx: SheetContext): string {

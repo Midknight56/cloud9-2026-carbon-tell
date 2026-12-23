@@ -79,6 +79,19 @@ test('mapSvg caps rendered lines at 400', () => {
   assert.equal((svg.match(/<line\b/g) ?? []).length, 400)
 })
 
+test('two maps on one page keep their own arrow heads', () => {
+  const lines = [{ from: [0.25, 0.75], to: [0.5, 0.5], kind: 'own' }, { from: [0.5, 0.5], to: [0.25, 0.75], kind: 'against' }]
+  const names = (svg) => [...svg.matchAll(/<marker id="([^"]+)"/g)].map(([, name]) => name)
+  const screen = mapSvg(emptyEntry, { lines })
+  const paper = mapSvg(emptyEntry, { lines }, { name: 'sheet-' })
+  assert.deepEqual(names(screen), ['arrow-own', 'arrow-against'])
+  assert.deepEqual(names(paper), ['sheet-arrow-own', 'sheet-arrow-against'])
+  for (const [svg, prefix] of [[screen, ''], [paper, 'sheet-']]) {
+    assert.match(svg, new RegExp(`<line class="line-own"[^>]*marker-end="url\\(#${prefix}arrow-own\\)"`))
+    assert.match(svg, new RegExp(`<line class="line-against"[^>]*marker-end="url\\(#${prefix}arrow-against\\)"`))
+  }
+})
+
 test('mapSvg renders the real Haven map compactly with site labels', async () => {
   const maps = JSON.parse(await readFile(new URL('../public-data/maps.json', import.meta.url), 'utf8'))
   const svg = mapSvg(maps.haven, { labels: 'sites' })
