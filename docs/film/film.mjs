@@ -86,7 +86,7 @@ await beat('The repo\'s own rules for the agent sit in the repo.', async () => {
 await beat('<b>JetBrains Air</b> hunted for a fault our tests had missed. It found one, and fixed it.', async () => {
   await page.goto(viewer('docs/AIR-FAULT-HUNT.md', `&from=${hunt}&to=${hunt + 21}` + '&what=' + encodeURIComponent('the fault hunt')))
 }, 6.6)
-await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes: template text and style.`, async () => {
+await beat(`PyCharm found no problems in the analysis code. WebStorm listed ${webstorm} notes, most about template text.`, async () => {
   await page.goto(viewer('docs/film/inspections.txt', '&what=' + encodeURIComponent('JetBrains code checks')))
 }, 6.8)
 await beat('Carbon Tell lets a coach read an opponent the way the opponent can read you.', async () => {

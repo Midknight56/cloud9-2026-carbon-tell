@@ -8,7 +8,9 @@ The map is drawn as a floor of tiles from the cast, kill and plant positions, wi
 
 Anton and Inter are bundled in the app (Latin subset, SIL Open Font License 1.1, `FONT-LICENSE.txt`), so the look is the same on every machine and nothing is loaded from the web.
 
-No number changed. Every count comes from the same `public-data` as 0.4.2.
+The new look changes no number. Every count comes from the same matches as 0.4.2.
+
+Fixes of December 23: the list of rounds always matches the count in the headline. Before, 166 of 4,820 cards did not match. Vary it no longer names the leading spot, and it spreads the four starts over more spots. The printed sheet is one page for every card, names its spot and shows its counts. A pasted link opens in the same tab. A line break never parts a word or a count. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
@@ -18,7 +20,7 @@ File: `dist/carbon-tell-0.5.0.zip` (the hash prints at the end of `npm run packa
 
 - Python discovery, including package and font tests: run with `npm test`.
 - Map look test (dark floor, orange, blue, tiles) written first and shown failing on the old map code.
-- Browser flow on the real public data (`node tests/flows.mjs`): new checks for the poster number, bundled fonts, carbon cards in both lenses, a dark map floor and no sideways scroll at 1920x1080, 1366x768 and 1280x720. Phones at 320, 390 and 768 and accessibility (no serious or critical findings) still pass.
+- Browser flow on the real public data (`node tests/flows.mjs`): new checks for the poster number, bundled fonts, carbon cards in both lenses, a dark map floor and no sideways scroll at 1920x1080, 1366x768 and 1280x720. Phones at 320, 390 and 768 and accessibility (no serious or critical findings) still pass. New on December 23: one printed page on Letter and A4, and no word or count cut in two at eleven widths.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 
 ## Known limits
