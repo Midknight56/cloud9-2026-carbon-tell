@@ -1,6 +1,7 @@
 import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, varyChoices, } from './model.js';
 import { allocate } from './allocation.js';
 import { cellKeyAt, esc, mapSvg } from './maprender.js';
+import { planNote } from './parts.js';
 import { applyCardFilters } from './state.js';
 const html = (value) => esc(String(value));
 export const cellName = (key, names) => {
@@ -27,7 +28,7 @@ function renderEvidence(card, filters, key, callout) {
 function renderVary(card, names, state) {
     const { counts, choices, labels } = varyChoices(card, names);
     if (!choices.length) {
-        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No second spot seen in at least two rounds yet. Nothing to vary.</p></section>`;
+        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No second named spot seen in at least two rounds yet. Nothing to vary.</p></section>`;
     }
     try {
         const plan = allocate(counts, choices, 4, state.manual);
@@ -35,7 +36,8 @@ function renderVary(card, names, state) {
             const fixed = state.manual[index] !== undefined;
             return `<div class="note"><p><strong>REP ${index + 1}</strong> · ${fixed ? 'FIXED' : 'AUTO'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Practice spot</label><select id="rep${index}"><option value="">Auto</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>Set ${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`;
         }).join('');
-        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div><p>After this plan the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`;
+        const why = Object.keys(state.manual).length ? '' : planNote(plan.plan, labels);
+        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>After this plan the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`;
     }
     catch (error) {
         if (error instanceof RangeError) {

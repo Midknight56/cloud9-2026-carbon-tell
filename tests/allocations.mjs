@@ -11,15 +11,19 @@ for (let a = 0; a < 8; a++)
         for (let n = 1; n <= 6; n++) {
           const choices = ['A', 'B', 'C'].filter((_, i) => mask & (1 << i))
           let best = Infinity
+          let flat = Infinity
           for (let x = 0; x <= n; x++)
             for (let y = 0; y <= n - x; y++) {
               const z = n - x - y
               if ((x && !(mask & 1)) || (y && !(mask & 2)) || (z && !(mask & 4))) continue
               best = Math.min(best, Math.max(a + x, b + y, c + z))
+              flat = Math.min(flat, (a + x) ** 2 + (b + y) ** 2 + (c + z) ** 2)
             }
           const result = allocate({ A: a, B: b, C: c }, choices, n, {})
           assert.equal(result.max, best)
           assert.equal(result.bound, best)
+          // The flattest history of all plans: no other plan leaves the spots used more evenly.
+          assert.equal(Object.values(result.map).reduce((sum, k) => sum + k * k, 0), flat)
           assert.equal(result.plan.length, n)
           assert.ok(result.plan.every((k) => choices.includes(k)))
           checks++

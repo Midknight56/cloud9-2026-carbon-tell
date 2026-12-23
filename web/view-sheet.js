@@ -1,7 +1,7 @@
 import { badgeText, counterLine, evidenceRows, filterCasts, headline, operatorLine, operatorTimingBars, tallyCasts, title, varyChoices, } from './model.js';
 import { allocate } from './allocation.js';
 import { esc, mapSvg } from './maprender.js';
-import { opLines, operatorCounter, planText, sheetEvidence } from './parts.js';
+import { opLines, operatorCounter, planNote, planText, sheetEvidence } from './parts.js';
 import { applyCardFilters } from './state.js';
 import { cellName } from './view-utility.js';
 const html = (value) => esc(String(value));
@@ -9,9 +9,11 @@ const number = (value) => value.toLocaleString('en-US');
 function utilityPlan(card, names, state) {
     const { counts, choices, labels } = varyChoices(card, names);
     if (!choices.length)
-        return 'No second spot seen in at least two rounds yet. Nothing to vary.';
+        return 'No second named spot seen in at least two rounds yet. Nothing to vary.';
     try {
-        return planText(allocate(counts, choices, 4, state.manual).plan, labels);
+        const { plan } = allocate(counts, choices, 4, state.manual);
+        const note = Object.keys(state.manual).length ? '' : planNote(plan, labels);
+        return planText(plan, labels) + (note && `\n${note}`);
     }
     catch (error) {
         if (error instanceof RangeError)

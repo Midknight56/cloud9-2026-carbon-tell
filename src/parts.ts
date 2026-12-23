@@ -25,6 +25,12 @@ export function planText(plan: string[], labels: Record<string, string>): string
   return plan.map((spot, index) => `Rep ${index + 1}: ${labels[spot] || spot}`).join('\n')
 }
 
+/** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */
+export function planNote(plan: string[], labels: Record<string, string>): string {
+  const names = new Set(plan.map((spot) => labels[spot] || spot))
+  return names.size === 1 ? `All four are ${[...names][0]}: it is the least used other spot with at least two rounds.` : ''
+}
+
 export function sheetEvidence<T>(rows: T[], limit: number): T[] {
   return rows.slice(0, Math.max(0, limit))
 }

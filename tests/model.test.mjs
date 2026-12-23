@@ -25,6 +25,7 @@ import {
   toHash,
   varyChoices,
 } from '../web/model.js'
+import { allocate } from '../web/allocation.js'
 
 const positions = [
   ...Array(5).fill([200, 300]),
@@ -208,6 +209,16 @@ test('varyChoices lists non-leader alternatives and their callouts', () => {
   })
 })
 
+test('varyChoices gives each named spot once, never the leading name, and has no limit of three', () => {
+  const spots = Array.from({ length: 144 }, (_, i) => `Callout ${i}`)
+  for (const [x, y, name] of [[2, 3, 'A Site'], [3, 3, 'A Site'], [1, 1, 'B Site'], [1, 2, 'B Site'], [4, 4, 'C Site'], [6, 6, 'D Site'], [7, 7, 'E Site'], [8, 8, 'F Site']])
+    spots[y * 12 + x] = name
+  const card = makeCard({ cells: [[2, 3, 9], [3, 3, 7], [1, 1, 5], [1, 2, 4], [4, 4, 2], [6, 6, 2], [7, 7, 2], [8, 8, 1]] })
+  const { choices, labels } = varyChoices(card, spots)
+  assert.deepEqual(choices.map((key) => labels[key]), ['B Site', 'C Site', 'D Site', 'E Site'])
+  assert.deepEqual(choices, ['1,1', '4,4', '6,6', '7,7'])
+})
+
 test('cardOptions cascades from the other selected fields', () => {
   const cards = [
     makeCard({ map: 'lotus', side: 'attack', agent: 'kay/o', ability: 'flash', abilityName: 'Flashpoint' }),
@@ -378,6 +389,20 @@ test('a filter that removes no cast keeps the lead of every public card', async 
     })
     .filter(([, spot, n, filteredSpot, filteredN]) => spot !== filteredSpot || n !== filteredN)
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${cards.length} cards differ [card, spot, n, filtered spot, filtered n]`)
+})
+
+test('a plan for our own teams never names the leading spot, and no two of its spots share a name', async () => {
+  const { maps, cards } = await publicCards()
+  const own = cards.filter((card) => ['Cloud9', 'Cloud9 GC'].includes(card.team))
+  assert.ok(own.length > 200)
+  const wrong = own
+    .map((card) => {
+      const { counts, choices, labels } = varyChoices(card, maps[card.map].cellNames)
+      const plan = choices.length ? allocate(counts, choices, 4, {}).plan.map((key) => labels[key]) : []
+      return [cardName(card), card.callout, plan.join(', '), choices.map((key) => labels[key])]
+    })
+    .filter(([, lead, plan, spots]) => plan.split(', ').includes(lead) || new Set(spots).size < spots.length)
+  assert.deepEqual(wrong.slice(0, 3), [], `${wrong.length} of ${own.length} cards [card, leading spot, plan, spots]`)
 })
 
 test('real Cloud9 utility cards match Python cell counts and headlines', async () => {

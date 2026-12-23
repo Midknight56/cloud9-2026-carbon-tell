@@ -20,6 +20,11 @@ export function opLines(profile) {
 export function planText(plan, labels) {
     return plan.map((spot, index) => `Rep ${index + 1}: ${labels[spot] || spot}`).join('\n');
 }
+/** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */
+export function planNote(plan, labels) {
+    const names = new Set(plan.map((spot) => labels[spot] || spot));
+    return names.size === 1 ? `All four are ${[...names][0]}: it is the least used other spot with at least two rounds.` : '';
+}
 export function sheetEvidence(rows, limit) {
     return rows.slice(0, Math.max(0, limit));
 }

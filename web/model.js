@@ -190,17 +190,18 @@ export function evidenceRows(card, key, filters = {}) {
 }
 export function varyChoices(card, names) {
     const counts = Object.fromEntries(card.cells.map(([x, y, n]) => [cellKey([x, y]), n]));
-    const leader = cellKey(card.leader);
-    const choices = Object.entries(counts)
-        .filter(([key, n]) => key !== leader && n >= 2)
-        .map(([key, n]) => ({ key, n, cell: key.split(',').map(Number) }))
-        .sort((a, b) => b.n - a.n || a.cell[1] - b.cell[1] || a.cell[0] - b.cell[0])
-        .slice(0, 3)
-        .map(({ key }) => key);
     const labels = Object.fromEntries(Object.keys(counts).map((key) => {
         const cell = key.split(',').map(Number);
         return [key, labelFor(cell, names) ?? ''];
     }));
+    // A coach calls a spot by its name. So each name comes once, with its most used cell, and never the leading name.
+    const taken = new Set([labels[cellKey(card.leader)]]);
+    const choices = Object.entries(counts)
+        .filter(([, n]) => n >= 2)
+        .map(([key, n]) => ({ key, n, cell: key.split(',').map(Number) }))
+        .sort((a, b) => b.n - a.n || a.cell[1] - b.cell[1] || a.cell[0] - b.cell[0])
+        .filter(({ key }) => !taken.has(labels[key]) && taken.add(labels[key]))
+        .map(({ key }) => key);
     return { counts, choices, labels };
 }
 export function operatorFor(team, selected) {

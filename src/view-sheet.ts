@@ -13,7 +13,7 @@ import {
 } from './model.js'
 import { allocate } from './allocation.js'
 import { esc, mapSvg } from './maprender.js'
-import { opLines, operatorCounter, planText, sheetEvidence } from './parts.js'
+import { opLines, operatorCounter, planNote, planText, sheetEvidence } from './parts.js'
 import { applyCardFilters, type State } from './state.js'
 import { cellName, type UtilityContext } from './view-utility.js'
 
@@ -26,9 +26,11 @@ const number = (value: number) => value.toLocaleString('en-US')
 
 function utilityPlan(card: Card, names: string[], state: State): string {
   const { counts, choices, labels } = varyChoices(card, names)
-  if (!choices.length) return 'No second spot seen in at least two rounds yet. Nothing to vary.'
+  if (!choices.length) return 'No second named spot seen in at least two rounds yet. Nothing to vary.'
   try {
-    return planText(allocate(counts, choices, 4, state.manual).plan, labels)
+    const { plan } = allocate(counts, choices, 4, state.manual)
+    const note = Object.keys(state.manual).length ? '' : planNote(plan, labels)
+    return planText(plan, labels) + (note && `\n${note}`)
   } catch (error) {
     if (error instanceof RangeError) return 'Could not plan these starts.'
     throw error

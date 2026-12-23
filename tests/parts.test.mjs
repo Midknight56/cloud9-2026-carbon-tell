@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderSheet } from '../web/view-sheet.js'
-import { opLines, operatorCounter, planText, sheetEvidence } from '../web/parts.js'
+import { opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
   team: 'Sentinels',
@@ -93,4 +93,11 @@ test('planText produces one labeled line per repetition', () => {
 test('sheetEvidence keeps order and limits rows', () => {
   const rows = Array.from({ length: 15 }, (_, index) => ({ round: index + 1 }))
   assert.deepEqual(sheetEvidence(rows, 12), rows.slice(0, 12))
+})
+
+test('a plan that uses one spot for all four starts says why', () => {
+  const labels = { a: 'C Mound', b: 'A Lobby' }
+  assert.equal(planNote(['a', 'a', 'a', 'a'], labels), 'All four are C Mound: it is the least used other spot with at least two rounds.')
+  assert.equal(planNote(['a', 'b', 'a', 'a'], labels), '')
+  assert.equal(planNote([], labels), '')
 })
