@@ -396,6 +396,7 @@ root.addEventListener('change', (event) => {
 });
 async function loadHashState() {
     const request = ++teamLoadCounter;
+    const before = state;
     const fallback = initialState(indexData);
     const requested = stateFromHash(location.hash, fallback, indexData.teams.map((team) => team.slug));
     if (!requested.slug)
@@ -407,7 +408,8 @@ async function loadHashState() {
     }
     try {
         const team = await fetchTeam(requested.slug);
-        if (request !== teamLoadCounter)
+        // A click made while the link loads is newer than the link.
+        if (request !== teamLoadCounter || state !== before)
             return;
         currentTeam = team;
         state = ensureSelection(team, requested);

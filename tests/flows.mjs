@@ -100,6 +100,16 @@ try {
   assert.equal(slowFileSent, true, 'the late file was sent')
   assert.equal(await page.locator('#team').inputValue(), startingSlug, 'a late team file does not replace a newer choice')
   await page.unroute(`**/public-data/teams/${slowTeam.value}.json`)
+  // A click made while a pasted link still loads stays
+  const slowLink = options.find((o) => o.value && ![startingSlug, opponent.value, slowTeam.value].includes(o.value))
+  await page.route(`**/public-data/teams/${slowLink.value}.json`, async (route) => { await new Promise((done) => setTimeout(done, 700)); await route.continue() })
+  await page.evaluate((slug) => { location.hash = new URLSearchParams({ team: slug, lens: 'utility' }).toString() }, slowLink.value)
+  await page.click('#lens-operator')
+  await page.waitForTimeout(1100)
+  assert.equal(await page.locator('#team').inputValue(), startingSlug, 'a click made while a link loads keeps the team on screen')
+  assert.equal(await page.locator('#op-map-fig, #lens-operator[aria-pressed="true"], #lens-operator[aria-selected="true"]').count() > 0, true, 'and keeps the view that was picked')
+  await page.click('#lens-utility')
+  await page.unroute(`**/public-data/teams/${slowLink.value}.json`)
 
   await page.selectOption('#team', opponent.value)
   await page.waitForSelector('p.counter')
