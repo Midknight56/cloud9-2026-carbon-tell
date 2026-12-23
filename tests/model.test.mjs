@@ -333,6 +333,34 @@ test('loaders use relative URLs and reject invalid slugs, bad responses, and sha
   })
 })
 
+async function publicCards() {
+  const read = async (path) => JSON.parse(await readFile(new URL(`../public-data/${path}`, import.meta.url), 'utf8'))
+  const [index, maps] = await Promise.all([read('index.json'), read('maps.json')])
+  const teams = await Promise.all(index.teams.map((team) => read(`teams/${team.slug}.json`)))
+  return { index, maps, cards: teams.flatMap((team) => team.utility) }
+}
+
+const cardName = (card) => `${card.team} ${card.map} ${card.side} ${card.agent} ${card.ability}`
+
+test('every public card lists as many leader rounds as its headline counts', async () => {
+  const { cards } = await publicCards()
+  const wrong = cards
+    .map((card) => [cardName(card), card.leaderN, evidenceRows(card, card.leader.join(',')).length])
+    .filter(([, counted, listed]) => counted !== listed)
+  assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${cards.length} cards differ [card, headline, table]`)
+})
+
+test('a filter that removes no cast keeps the lead of every public card', async () => {
+  const { maps, cards } = await publicCards()
+  const wrong = cards
+    .map((card) => {
+      const tally = tallyCasts(card, { fromMs: 0 }, maps[card.map].cellNames)
+      return [cardName(card), card.callout, card.leaderN, tally.callout, tally.leaderN]
+    })
+    .filter(([, spot, n, filteredSpot, filteredN]) => spot !== filteredSpot || n !== filteredN)
+  assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${cards.length} cards differ [card, spot, n, filtered spot, filtered n]`)
+})
+
 test('real Cloud9 utility cards match Python cell counts and headlines', async () => {
   const [teamText, mapsText] = await Promise.all([
     readFile(new URL('../public-data/teams/cloud9.json', import.meta.url), 'utf8'),
