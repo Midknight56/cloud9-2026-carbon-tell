@@ -243,5 +243,97 @@
         "count": 1
       }
     ]
+  },
+  {
+    "local_start": "2026-12-23T12:16:23-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "c83e66187a0e5fa010a4a9295c3bc43f6223de9d8b92b70bf9293474a6eb923d",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-23T12:22:08-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "62c2508ff0d4edc7dd6344bb6f1011c0f033c667e279ce7cba86bc8b805cd41f",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          215
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          70
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          57,
+          63,
+          64,
+          70,
+          108,
+          120,
+          121,
+          134,
+          147,
+          215,
+          222,
+          223,
+          224
+        ],
+        "count": 14
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          74,
+          78,
+          123,
+          187,
+          188,
+          207
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "JSUnusedGlobalSymbols",
+        "lines": [
+          434
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "TrivialIfJS",
+        "lines": [
+          303
+        ],
+        "count": 1
+      }
+    ]
   }
 ]

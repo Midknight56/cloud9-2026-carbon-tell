@@ -33,6 +33,7 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 - Junie's review found that a map without bounds raised an error. It now falls back to plain cell names, with a test.
 - Junie's review found that the printed evidence could refer to a cell the printed map did not mark. The sheet now marks the chosen cell.
 - At first, the lead finding was a habit at the spawn door in the first second. The featured finding now skips spawn callouts and starts under one second.
+- WebStorm listed the same row filter in two screen files. The headline count had its own filter. All three now use one rule. A new test compares count and list on all 4,820 cards.
 
 ## What to check
 

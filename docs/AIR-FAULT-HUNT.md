@@ -41,4 +41,4 @@ a filter that removes no cast keeps the lead of every public card
 - A third test recounts every cell of all 4,820 cards from the listed positions. It failed on 495 cards before the data step changed, and on none after.
 - Junie fixed faults 2 and 3, with the tests first.
 - Junie then reviewed the whole branch and found one more: a click made while a pasted link loads was lost. It is fixed, with a test that failed first.
-- All suites ran on the finished branch: 37 Node tests, 67 Python tests, 21,504 checked allocations, the browser flow, the package and the package test.
+- All suites ran on the finished branch: 38 Node tests, 67 Python tests, 21,504 checked allocations, the browser flow, the package and the package test.
