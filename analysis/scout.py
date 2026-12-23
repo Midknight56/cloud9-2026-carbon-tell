@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from .origins import grid, tally
+from .origins import grid, tally, thousandths
 
 SHIFTS = ((0, 0), (0.5, 0), (0, 0.5), (0.5, 0.5))
 
@@ -161,8 +161,8 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
                         record["round"]["round"],
                     )
                 ],
-                int(round(record["use"]["origin"][0] * 1000)),
-                int(round(record["use"]["origin"][1] * 1000)),
+                thousandths(record["use"]["origin"][0]),
+                thousandths(record["use"]["origin"][1]),
                 record["use"]["ms"],
             ]
             for record in own

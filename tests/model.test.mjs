@@ -350,6 +350,16 @@ test('every public card lists as many leader rounds as its headline counts', asy
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${cards.length} cards differ [card, headline, table]`)
 })
 
+test('the listed positions of every public card give its cell counts', async () => {
+  const { cards } = await publicCards()
+  const wrong = cards.filter((card) => {
+    const counts = {}
+    for (const [, nx, ny] of card.casts) counts[cellOf(nx, ny)] = (counts[cellOf(nx, ny)] ?? 0) + 1
+    return Object.keys(counts).length !== card.cells.length || card.cells.some(([x, y, n]) => counts[[x, y]] !== n)
+  })
+  assert.deepEqual(wrong.slice(0, 5).map(cardName), [], `${wrong.length} of ${cards.length} cards differ`)
+})
+
 test('a filter that removes no cast keeps the lead of every public card', async () => {
   const { maps, cards } = await publicCards()
   const wrong = cards

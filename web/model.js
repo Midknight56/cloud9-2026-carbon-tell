@@ -87,43 +87,6 @@ function roundHalfEven(value) {
         return lower % 2 === 0 ? lower : lower + 1;
     return Math.round(value);
 }
-const castCellCache = new WeakMap();
-// Cast positions are published rounded, card.cells are counted from exact ones.
-// A cast on a cell border goes to the side that makes the published counts add up.
-function castCells(card) {
-    const cached = castCellCache.get(card);
-    if (cached)
-        return cached;
-    const room = new Map(card.cells.map(([x, y, n]) => [cellKey([x, y]), n]));
-    const held = new Map();
-    const result = new Map();
-    const place = (cast, tried) => {
-        const [, nx, ny] = cast;
-        const near = [[0, 0], [-0.5, -0.5], [-0.5, 0.5], [0.5, -0.5], [0.5, 0.5]].map(([dx, dy]) => cellKey(cellOf(Math.max(0, nx + dx), Math.max(0, ny + dy))));
-        for (const key of new Set(near)) {
-            if (tried.has(key) || !room.has(key))
-                continue;
-            tried.add(key);
-            const others = held.get(key) ?? [];
-            held.set(key, others);
-            let slot = others.length < room.get(key) ? others.length : -1;
-            if (slot < 0)
-                slot = others.findIndex((other) => place(other, tried));
-            if (slot < 0)
-                continue;
-            others[slot] = cast;
-            result.set(cast, key);
-            return true;
-        }
-        return false;
-    };
-    for (const cast of card.casts) {
-        if (!place(cast, new Set()))
-            result.set(cast, cellKey(cellOf(cast[1], cast[2])));
-    }
-    castCellCache.set(card, result);
-    return result;
-}
 export function filterCasts(card, filters) {
     return card.casts.filter(([refIndex, , , ms]) => {
         if (filters.fromMs !== undefined && ms < filters.fromMs)
@@ -143,10 +106,9 @@ export function tallyCasts(card, filters = {}, names = []) {
     const cells = {};
     const series = new Set();
     const rounds = new Set();
-    const cellsByCast = castCells(card);
-    for (const cast of selectedCasts) {
-        const [refIndex] = cast;
-        const key = cellsByCast.get(cast);
+    for (const [refIndex, nx1000, ny1000] of selectedCasts) {
+        const cell = cellOf(nx1000, ny1000);
+        const key = cellKey(cell);
         cells[key] = (cells[key] ?? 0) + 1;
         rounds.add(refIndex);
         const ref = card.refs[refIndex];
@@ -192,7 +154,7 @@ export function counterLine(card, tally, casts) {
         return 'Not enough rounds to call a habit.';
     const leaderKey = cellKey(tally.leader);
     const times = casts
-        .filter((cast) => castCells(card).get(cast) === leaderKey)
+        .filter(([, nx1000, ny1000]) => cellKey(cellOf(nx1000, ny1000)) === leaderKey)
         .map(([, , , ms]) => ms)
         .sort((a, b) => a - b);
     if (!times.length)
@@ -214,7 +176,7 @@ export function badgeText(card) {
 }
 export function evidenceRows(card, key) {
     return card.casts
-        .filter((cast) => castCells(card).get(cast) === key)
+        .filter(([, nx1000, ny1000]) => cellKey(cellOf(nx1000, ny1000)) === key)
         .flatMap(([refIndex, , , ms]) => {
         const ref = card.refs[refIndex];
         return ref

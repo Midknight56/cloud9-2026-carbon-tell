@@ -164,6 +164,15 @@ class UtilityCards(unittest.TestCase):
         self.assertEqual(card["refs"][0], ["series1", 1, 1, "2026-01-02", "Opponent", "10.01"])
         json.dumps([card])
 
+    def test_a_rounded_position_stays_in_its_cell(self):
+        # 0.49996 rounds up over the border at 0.5, 0.08334 rounds down over 1/12.
+        card = utility_cards(
+            team_rounds("Cloud9", [4, 4], origin=(0.49996, 0.08334)), callouts()
+        )[0]
+
+        self.assertEqual(card["leader"], [5, 1])
+        self.assertEqual(card["casts"][0], [0, 499, 84, 1000])
+
     def test_unit_coordinates_fall_in_last_cell(self):
         card = utility_cards(
             team_rounds("Cloud9", [4, 4], origin=(1.0, 1.0)), callouts()

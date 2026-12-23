@@ -11,6 +11,12 @@ def axis(value, shift=0):
     return min(11, math.floor(12 * value - shift))
 
 
+def thousandths(value):
+    """Round to 1/1000 of the map. A point near a cell border stays in its cell."""
+    nearest = int(round(value * 1000))
+    return nearest + axis(value) - axis(nearest / 1000)
+
+
 def grid(points, dx=0, dy=0):
     return Counter((axis(x, dx), axis(y, dy)) for x, y in points)
 
