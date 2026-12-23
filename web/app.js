@@ -9,7 +9,9 @@ const teamCache = new Map();
 let indexData;
 let mapData;
 let currentTeam;
-let state;
+let state = initialState({ featured: [] });
+let dataLoaded = false;
+let teamLoadCounter = 0;
 const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
@@ -219,13 +221,18 @@ async function chooseTeam(slug, source, message) {
     state = { ...state, slug, map: null, side: null, agent: null, ability: null, patch: null, opp: null, cell: null, card: null, window: 'all', more: false, manual: {} };
     history.replaceState(null, '', `${location.pathname}${location.search}${stateToHash(state)}`);
     announce('Loading team scouting data…');
+    const request = ++teamLoadCounter;
     try {
-        currentTeam = await fetchTeam(slug);
-        state = firstCardState(currentTeam, slug, state);
+        const team = await fetchTeam(slug);
+        if (request !== teamLoadCounter)
+            return;
+        currentTeam = team;
+        state = firstCardState(team, slug, state);
         saveChange(message, source);
     }
     catch {
-        showLoadError();
+        if (request === teamLoadCounter)
+            showLoadError();
     }
 }
 async function openFeatured(index, source) {
@@ -248,13 +255,18 @@ async function openFeatured(index, source) {
         more: false,
         manual: {},
     };
+    const request = ++teamLoadCounter;
     try {
-        currentTeam = await fetchTeam(item.slug);
-        state = ensureSelection(currentTeam, next);
+        const team = await fetchTeam(item.slug);
+        if (request !== teamLoadCounter)
+            return;
+        currentTeam = team;
+        state = ensureSelection(team, next);
         saveChange(`Opened ${item.team}: ${item.headline}`, source);
     }
     catch {
-        showLoadError();
+        if (request === teamLoadCounter)
+            showLoadError();
     }
 }
 function changeCardFilter(field, value, source) {
@@ -382,21 +394,43 @@ root.addEventListener('change', (event) => {
         saveChange(`Repetition ${index + 1} set to ${target.value ? 'a fixed spot' : 'automatic planning'}.`, target);
     }
 });
+async function loadHashState() {
+    const request = ++teamLoadCounter;
+    const fallback = initialState(indexData);
+    const requested = stateFromHash(location.hash, fallback, indexData.teams.map((team) => team.slug));
+    if (!requested.slug)
+        requested.slug = indexData.teams[0]?.slug ?? null;
+    if (!requested.slug) {
+        if (request === teamLoadCounter)
+            showLoadError();
+        return;
+    }
+    try {
+        const team = await fetchTeam(requested.slug);
+        if (request !== teamLoadCounter)
+            return;
+        currentTeam = team;
+        state = ensureSelection(team, requested);
+        render();
+        announce('Scouting data loaded.');
+    }
+    catch {
+        if (request === teamLoadCounter)
+            showLoadError();
+    }
+}
+window.addEventListener('hashchange', () => {
+    if (!dataLoaded || location.hash === stateToHash(state))
+        return;
+    void loadHashState();
+});
 async function boot() {
     showLoading();
     try {
         indexData = await loadIndex(fetch);
         mapData = await loadMaps(fetch);
-        const fallback = initialState(indexData);
-        state = stateFromHash(location.hash, fallback, indexData.teams.map((team) => team.slug));
-        if (!state.slug)
-            state.slug = indexData.teams[0]?.slug ?? null;
-        if (!state.slug)
-            throw new Error('No teams available');
-        currentTeam = await fetchTeam(state.slug);
-        state = ensureSelection(currentTeam, state);
-        render();
-        announce('Scouting data loaded.');
+        dataLoaded = true;
+        await loadHashState();
     }
     catch {
         showLoadError();

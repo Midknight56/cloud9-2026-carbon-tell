@@ -21,7 +21,7 @@ export interface UtilityContext {
 }
 
 const html = (value: unknown) => esc(String(value))
-const cellName = (key: string, names: string[]) => {
+export const cellName = (key: string, names: string[]) => {
   const [x, y] = key.split(',').map(Number)
   return names[y * 12 + x] || `Cell ${x + 1}, ${y + 1}`
 }

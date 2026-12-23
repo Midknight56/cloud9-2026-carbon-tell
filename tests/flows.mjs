@@ -11,6 +11,8 @@ const url = `http://127.0.0.1:${port}`
 const folder = 'test-results/0.5.0'
 const banned = /invented|practice data|sample|demo data/i
 const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+// The server writes one log line per call. Read them, or the pipe fills up and the server stops.
+run.stderr.resume()
 const errors = []
 let browser
 try {
@@ -72,7 +74,33 @@ try {
 
   // Happy path 2: scout an opponent. The counter line is built from numbers.
   const options = await page.$$eval('#team option', (o) => o.map((x) => ({ value: x.value, label: x.textContent })))
-  const opponent = options.find((o) => o.value && !/cloud9/i.test(o.label))
+  const startingSlug = await page.locator('#team').inputValue()
+  const opponent = options.find((o) => o.value && o.value !== startingSlug && !/cloud9/i.test(o.label))
+  const opponentFile = await (await fetch(`${url}/public-data/teams/${opponent.value}.json`)).json()
+  const timeOrigin = await page.evaluate(() => performance.timeOrigin)
+  await page.evaluate((slug) => {
+    location.hash = new URLSearchParams({ team: slug, lens: 'utility' }).toString()
+  }, opponent.value)
+  await page.waitForFunction((slug) => document.querySelector('#team')?.value === slug, opponent.value)
+  assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin, 'share link does not reload the page')
+  assert.equal(await page.locator('#team').inputValue(), opponent.value)
+  assert.match(await page.textContent('.card-detail h2'), new RegExp(opponentFile.team.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+
+  // The newest choice wins, also when the file of an older choice comes in late
+  const slowTeam = options.find((o) => o.value && o.value !== startingSlug && o.value !== opponent.value)
+  let slowFileSent = false
+  await page.route(`**/public-data/teams/${slowTeam.value}.json`, async (route) => {
+    await new Promise((done) => setTimeout(done, 700))
+    await route.continue()
+    slowFileSent = true
+  })
+  await page.evaluate((slug) => { location.hash = new URLSearchParams({ team: slug, lens: 'utility' }).toString() }, slowTeam.value)
+  await page.selectOption('#team', startingSlug)
+  await page.waitForTimeout(1100)
+  assert.equal(slowFileSent, true, 'the late file was sent')
+  assert.equal(await page.locator('#team').inputValue(), startingSlug, 'a late team file does not replace a newer choice')
+  await page.unroute(`**/public-data/teams/${slowTeam.value}.json`)
+
   await page.selectOption('#team', opponent.value)
   await page.waitForSelector('p.counter')
   assert.match(await page.textContent('p.counter'), /^Against .+: expect .+ from .+, \d+ of \d+ rounds\. Median start: [\d.]+ s into the round\.$/)

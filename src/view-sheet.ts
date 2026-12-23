@@ -15,7 +15,7 @@ import { allocate } from './allocation.js'
 import { esc, mapSvg } from './maprender.js'
 import { opLines, operatorCounter, planText, sheetEvidence } from './parts.js'
 import { applyCardFilters, type State } from './state.js'
-import type { UtilityContext } from './view-utility.js'
+import { cellName, type UtilityContext } from './view-utility.js'
 
 export interface SheetContext extends UtilityContext {
   index: Index
@@ -76,8 +76,11 @@ function utilitySheet(state: State, ctx: SheetContext): string {
   const countsLine = ctx.isCloud9
     ? utilityPlan(card, map?.cellNames ?? [], state)
     : counterLine(card, tally, filterCasts(card, filters))
+  const caption = key
+    ? `${number(evidence.length)} of ${number(rows.length)} matching rounds behind ${html(cellName(key, map?.cellNames ?? []))}`
+    : `${number(evidence.length)} of ${number(rows.length)} matching rounds`
 
-  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}</figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${number(evidence.length)} of ${number(rows.length)} matching rounds</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
+  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}</figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${caption}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
 }
 
 function operatorSheet(state: State, ctx: SheetContext): string {

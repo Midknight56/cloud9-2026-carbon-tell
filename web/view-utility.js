@@ -3,7 +3,7 @@ import { allocate } from './allocation.js';
 import { cellKeyAt, esc, mapSvg } from './maprender.js';
 import { applyCardFilters } from './state.js';
 const html = (value) => esc(String(value));
-const cellName = (key, names) => {
+export const cellName = (key, names) => {
     const [x, y] = key.split(',').map(Number);
     return names[y * 12 + x] || `Cell ${x + 1}, ${y + 1}`;
 };

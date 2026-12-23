@@ -36,3 +36,6 @@
 | 2026-12-19 11:50 | lane lead, by hand | Operator look 0.5.0: poster lead, carbon panels, tile map (written test first), stat tiles, top bar, bundled fonts, print sheet kept black on white | task/look-050 | done | - |
 | 2026-12-19 12:09 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final 0.5.0 code | main | 0 problems | 1 |
 | 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 32 findings: template string noise, plus 4 style notes that are not defects (exported helper covered by a test, a throw caught by the load error handler, one simplifiable if, a repeated-word false alarm) | 1 |
+| 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/12-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with two tests that failed first: on 166 of 4,820 cards the list of rounds did not match the headline count | air-hunt | finished | 2.9 |
+| 2026-12-23 10:39 | Junie task (Junie Lite) | ct-13-sheet-and-links | air-hunt | finished | 6.2 |
+| 2026-12-23 10:52 | lane lead, by hand | after task 13: a late team file does not replace a newer choice (with a test); both browser scripts read the server log, because a full log pipe stopped the server after about 1,200 calls; serve.py holds 128 calls in line | air-hunt | done | - |
