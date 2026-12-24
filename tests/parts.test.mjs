@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { renderMethod, renderSheet } from '../web/view-sheet.js'
 import { renderOperator } from '../web/view-operator.js'
-import { holderLine, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
+import { holderLine, keepWhole, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
   team: 'Sentinels',
@@ -108,6 +108,12 @@ test('holderLine counts the players in words that fit the number', () => {
   assert.equal(holderLine(0), '')
   assert.equal(holderLine(1), 'One player held it.')
   assert.equal(holderLine(4), '4 different players held it.')
+})
+
+test('a line break never parts a count from its words', () => {
+  assert.equal(keepWhole('in 33 of 103 attack rounds'), 'in <span class="keep">33 of 103</span> attack rounds')
+  assert.equal(keepWhole('on Chamber (33 rounds). It made'), 'on Chamber <span class="keep">(33 rounds)</span>. It made')
+  assert.equal(keepWhole('starts Haunt (58%) at C Lobby'), 'starts Haunt (58%) at C Lobby')
 })
 
 test('each bar on the Operator page says its number once', () => {
