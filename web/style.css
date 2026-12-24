@@ -323,10 +323,10 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
 .lead-body { gap: 8px; }
 .print-button { min-height: 38px; margin-top: 12px; padding-block: 5px; }
 @media (min-width: 1500px) {
-  .controls { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: end; }
+  .controls { grid-template-columns: minmax(0, 7fr) minmax(0, 8fr); align-items: end; }
   .controls .more-filters { grid-column: 1 / -1; }
-  .team-controls { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); }
-  .card-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .team-controls { grid-template-columns: minmax(0, 1fr) max-content; }
+  .card-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.4fr); }
 }
 .d { opacity: 1; }
 .top .print-button { margin: 0; min-height: 44px; border-color: #4a372c; background: transparent; color: var(--quiet); font-size: .85rem; }
@@ -342,6 +342,8 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
 .self-picks { display: flex; flex-wrap: wrap; gap: 12px; }
 .self-picks button { flex: 1 1 150px; }
 @media (min-width: 1500px) {
+  .controls:has(.card-filters) .self-picks { flex-wrap: nowrap; }
+  .controls:has(.card-filters) .self-picks button { flex-basis: auto; white-space: nowrap; }
   .controls:not(:has(.card-filters)) { grid-template-columns: minmax(0, 1fr); }
   .controls:not(:has(.card-filters)) .team-controls { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr); }
 }

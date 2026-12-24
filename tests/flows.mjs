@@ -145,12 +145,28 @@ try {
   assert.equal(await page.locator('header.top #print').count(), 1)
   assert.equal(await page.locator('.stat-tiles .stat').count(), 3)
   assert.match(await page.getAttribute('figure#map svg > rect', 'fill'), /#120d0a/i, 'the map floor is dark')
-  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+  const teamList = (await (await fetch(`${url}/public-data/index.json`)).json()).teams
+  const teamFiles = await Promise.all(teamList.map(async (team) => (await fetch(`${url}/public-data/teams/${team.slug}.json`)).json()))
+  const namesIn = (key) => [...new Set(teamFiles.flatMap((file) => file.utility.map((card) => `${card[key]} · 12`)))]
+  const menuWords = [[], ...['map', 'side', 'agent', 'abilityName'].map(namesIn)]
+  for (const [width, height] of [[1920, 1080], [1536, 730], [1500, 720], [1366, 768], [1280, 720]]) {
     const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     await desk.goto(url)
     await desk.waitForSelector('figure#map svg')
     const over = await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(over <= 0, `width ${width} overflows by ${over}px`)
+    await desk.evaluate(() => document.fonts.ready)
+    const row = await desk.$$eval('#team, .self-picks button, .card-filters select', (parts) => parts.map((part) => part.getBoundingClientRect().toJSON()))
+    assert.ok(row.slice(0, 3).every((box) => Math.abs(box.bottom - row[0].bottom) < 2), `width ${width}: the team menu and the two habit buttons stand in one row`)
+    assert.ok(row.slice(1, 3).every((box) => box.height < 50), `width ${width}: the words of a habit button fit on one line`)
+    if (width >= 1500) assert.ok(row[3].left - row[2].right < 20, `width ${width}: no empty column between the habit buttons and the map menu`)
+    const cut = await desk.$$eval('#team, .card-filters select', (menus, words) => menus.flatMap((menu, index) => {
+      const style = getComputedStyle(menu), pen = document.createElement('canvas').getContext('2d')
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      const room = menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 22 // 22 px for the arrow
+      return [...menu.options].map((option) => option.textContent.trim()).concat(words[index]).filter((text) => pen.measureText(text).width > room)
+    }), menuWords)
+    assert.deepEqual(cut, [], `width ${width}: every team, map, side, agent and ability name fits in its menu`)
     await desk.screenshot({ path: `${folder}/desktop-${width}.png` })
     await desk.click('#lens-operator')
     await desk.waitForSelector('#op-map-fig svg')
