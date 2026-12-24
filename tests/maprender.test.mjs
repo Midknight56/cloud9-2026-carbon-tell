@@ -116,6 +116,37 @@ test('placeTextLabels keeps every label inside the map and apart from the others
   assert.deepEqual(placeTextLabels(items, 600, 13), placed)
 })
 
+test('a place name never covers a count, on every card of every team, and stays near its place', async () => {
+  const { tallyCasts } = await import('../web/model.js')
+  const read = async (name) => JSON.parse(await readFile(new URL('../public-data/' + name, import.meta.url), 'utf8'))
+  const maps = await read('maps.json')
+  const { teams } = await read('index.json')
+  let cards = 0
+  const covered = []
+  const far = []
+  for (const { slug } of teams) {
+    const team = await read(`teams/${slug}.json`)
+    for (const card of team.utility) {
+      const map = maps[card.map]
+      if (!map) continue
+      cards += 1
+      const svg = mapSvg(map, { cells: tallyCasts(card, {}, map.cellNames).cells, labels: 'sites' })
+      const counts = [...svg.matchAll(/class="cell-count" x="([\d.]+)" y="([\d.]+)"/g)].map(([, x, y]) => [Number(x), Number(y)])
+      for (const [, left, base, name] of svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" font-size="13"[^>]*>([^<]+)</g)) {
+        const x = Number(left)
+        const y = Number(base)
+        const width = name.length * 13 * 0.62 + 4
+        if (counts.some(([cx, cy]) => cx + 5 > x && cx - 5 < x + width && cy + 5 > y - 11 && cy - 5 < y + 3)) covered.push(`${slug} ${card.map} ${card.agent} ${name}`)
+        const place = map.callouts.find((callout) => callout.name === name)
+        if (place && Math.abs(y - (1 - place.nx) * 600) > 60) far.push(`${slug} ${card.map} ${name}`)
+      }
+    }
+  }
+  assert.ok(cards > 4000, `${cards} cards`)
+  assert.deepEqual(covered.slice(0, 5), [], `${covered.length} covered counts on ${cards} cards`)
+  assert.deepEqual(far.slice(0, 5), [], `${far.length} names far from their place`)
+})
+
 test('mapSvg draws the Operator look: a dark floor of tiles, orange marks, blue kills against', () => {
   const entry = { ...emptyEntry, density: { size: 64, cells: Array(64 * 64).fill(0) } }
   entry.density.cells[0] = 4

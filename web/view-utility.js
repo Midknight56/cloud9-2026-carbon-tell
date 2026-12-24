@@ -20,7 +20,7 @@ function renderEvidence(card, filters, key, callout) {
     return `<section id="evidence" class="evidence">
     <h2>Rounds behind ${html(callout)}</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
-      <thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th><th>Start time in s</th></tr></thead>
+      <thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start time in s</th></tr></thead>
       <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))}</td></tr>`).join('')}</tbody>
     </table></div>
   </section>`;
@@ -37,7 +37,7 @@ function renderVary(card, names, state) {
             return `<div class="note"><p><strong>REP ${index + 1}</strong> · ${fixed ? 'FIXED' : 'AUTO'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Practice spot</label><select id="rep${index}"><option value="">Auto</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>Set ${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`;
         }).join('');
         const why = Object.keys(state.manual).length ? '' : planNote(plan.plan, labels);
-        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>After this plan the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`;
+        return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>After this plan, the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`;
     }
     catch (error) {
         if (error instanceof RangeError) {
@@ -118,7 +118,7 @@ export function renderUtility(state, ctx) {
         ${ctx.isCloud9 ? renderVary(card, map?.cellNames ?? [], state) : ''}
       </article>
       ${renderCardList(state, cards, ctx.maps)}
-      ${selectedKey ? renderEvidence(card, filters, selectedKey, selectedCallout) : '<section id="evidence" class="evidence"><h2>Rounds behind No leading spot</h2><p>No rounds match these filters.</p></section>'}
+      ${selectedKey ? renderEvidence(card, filters, selectedKey, selectedCallout) : '<section id="evidence" class="evidence"><h2>Rounds behind the leading spot</h2><p>No rounds match these filters.</p></section>'}
     </div>
   </section>`;
 }

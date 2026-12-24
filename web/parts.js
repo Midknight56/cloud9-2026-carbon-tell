@@ -12,7 +12,14 @@ export function operatorCounter(profile) {
     const holder = profile.holders[0]?.[0];
     const mostly = holder ? `, mostly on ${title(holder)}` : '';
     const pct = Math.round(profile.share * 100);
-    return `Against ${profile.team}: expect an Operator in ${pct}% of ${profile.side} rounds on ${title(profile.map)}${mostly}. ${profile.timing[0]} of ${profile.kills} of its kills come in the first 20 seconds.`;
+    return `Against ${profile.team}: expect an Operator in ${pct}% of ${profile.side} rounds on ${title(profile.map)}${mostly}. ${earlyKills(profile)}`;
+}
+function earlyKills({ kills, timing: [early] }) {
+    if (!kills)
+        return 'No kill with it in these rounds.';
+    if (kills === 1)
+        return `Its one kill came ${early ? 'in' : 'after'} the first 20 seconds.`;
+    return `${early} of its ${kills} kills come in the first 20 seconds.`;
 }
 export function opLines(profile) {
     return profile.lines.slice(0, 400).map(([, kx, ky, vx, vy, , kind]) => ({

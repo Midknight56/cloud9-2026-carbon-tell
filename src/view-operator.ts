@@ -28,7 +28,7 @@ function bar(label: string, value: number, max: number, valueLabel: string): str
 
 function renderRounds(profile: Profile): string {
   const refs = profile.refs.slice(0, 40)
-  return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent]) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td></tr>`).join('')}</tbody></table></div></section>`
+  return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent]) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td></tr>`).join('')}</tbody></table></div></section>`
 }
 
 export function renderOperator(state: State, ctx: OperatorContext): string {
@@ -85,7 +85,7 @@ export function renderOperator(state: State, ctx: OperatorContext): string {
         }).join('') || '<p>No holders recorded.</p>'}</div><p>${rounds(profile.holderPlayers)} different ${profile.holderPlayers === 1 ? 'player held' : 'players held'} it.</p></section>
         <section><h3>When the kills come</h3><div class="operator-bars">${operatorTimingBars(profile).map(({ label, n }) => bar(label, n, maxTiming, `${rounds(n)} ${n === 1 ? 'kill' : 'kills'}`)).join('')}</div></section>
         <section><h3>Opening picks</h3><p>${openingPicks} opened with an Operator kill.</p></section>
-        <section><h3>Against us</h3><p>${rounds(profile.killsAgainst)} Operator kills against this team.</p></section>
+        <section><h3>Against them</h3><p>${rounds(profile.killsAgainst)} Operator ${profile.killsAgainst === 1 ? 'kill' : 'kills'} against this team.</p></section>
         ${ctx.isCloud9 ? '' : `<p class="counter">${html(operatorCounter(profile))}</p>`}
       </article>
       ${renderRounds(profile)}

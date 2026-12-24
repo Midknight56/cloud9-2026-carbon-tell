@@ -147,9 +147,12 @@ def operator_profiles(rounds, facts, min_rounds=10):
                     f"({holder_rows[0][1]} round{'s' if holder_rows[0][1] != 1 else ''})"
                 )
             headline += "."
-            if own_kills:
+            if own_kills == 1:
+                when = "in" if timing[0] else "after"
+                headline += f" It made 1 Operator kill, {when} the first 20 seconds."
+            elif own_kills:
                 headline += (
-                    f" Its Operator kills: {own_kills}, {timing[0]} of them "
+                    f" It made {own_kills} Operator kills, {timing[0]} of them "
                     "in the first 20 seconds."
                 )
         else:

@@ -167,7 +167,7 @@ export function counterLine(card, tally, casts) {
 export function peerLine(card) {
     return card.peerShare === null
         ? 'No other team used this ability here.'
-        : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN} casts.`;
+        : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN.toLocaleString('en-US')} casts.`;
 }
 export function badgeText(card) {
     return card.badge === 'solid'
@@ -238,4 +238,22 @@ export function fromHash(text) {
     if (lens === 'utility' || lens === 'operator')
         state.lens = lens;
     return state;
+}
+/** The counts of the data report in plain words, in the order in which a reader asks for them. */
+const reportWords = [
+    ['target series', 'Series in the data'],
+    ['excluded series: excluded session or known map issue', 'Series left out, because the recording restarted or the map data has a known fault'],
+    ['excluded series: reversal needs review', 'Series left out, because the feed took an event back'],
+    ['processed series', 'Series used'],
+    ['overtime', 'Overtime rounds left out'],
+    ['roster or side', 'Rounds left out, because a player or a side was missing'],
+    ['short opening', 'Rounds left out, because they ended within 20 seconds'],
+    ['unconfirmed game', 'Rounds left out, because the game has no confirmed end'],
+    ['accepted', 'Rounds used'],
+];
+/** A count of zero is not listed. A reason without words here keeps its own name, so nothing is hidden. */
+export function reportLines(report) {
+    const known = new Set(reportWords.map(([name]) => name));
+    const rest = Object.entries(report).filter(([name]) => !known.has(name)).sort(([a], [b]) => a.localeCompare(b));
+    return [...reportWords.map(([name, words]) => [words, report[name] ?? 0]), ...rest].filter(([, count]) => count > 0);
 }

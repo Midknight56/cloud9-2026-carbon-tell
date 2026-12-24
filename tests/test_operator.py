@@ -139,8 +139,8 @@ class OperatorProfileTests(unittest.TestCase):
         self.assertEqual(
             profiles[0]["headline"],
             "Alpha had an Operator in 4 of 10 attack rounds on Haven (40%), "
-            "most often on Jett (3 rounds). Its Operator kills: 1, "
-            "1 of them in the first 20 seconds.",
+            "most often on Jett (3 rounds). It made 1 Operator kill, "
+            "in the first 20 seconds.",
         )
         self.assertEqual(
             profiles[1]["headline"],

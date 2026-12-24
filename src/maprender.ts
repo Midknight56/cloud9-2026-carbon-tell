@@ -177,23 +177,34 @@ function zoneSvg(zone: [number, number] | undefined, size: number): string {
 
 type LabelBox = { x: number; y: number; w: number; h: number }
 
-/** Place text boxes inside the map and keep them apart: clamp to the edges, then nudge up or down. */
+/** The box round the number in each circle, so a place name can stay clear of it. */
+function countBoxes(counts: Record<string, number> | undefined, size: number): LabelBox[] {
+  return Object.entries(counts ?? {}).filter(([, count]) => count >= 2).map(([key, count]) => {
+    const { x, y } = cellCenter(key.split(',').map(Number) as Cell, size)
+    const w = String(count).length * 6 + 4
+    return { x: x - w / 2, y: y - 6, w, h: 12 }
+  })
+}
+
+/** Place text boxes inside the map, apart from each other and clear of the taken boxes: clamp to the edges, then move up or down by the least. */
 export function placeTextLabels(
   items: { name: string; x: number; y: number }[],
   size: number,
   fontSize: number,
+  taken: LabelBox[] = [],
 ): { name: string; x: number; y: number }[] {
   const margin = 6
-  const placed: LabelBox[] = []
+  const placed: LabelBox[] = [...taken]
   return items.map((item) => {
     const w = item.name.length * fontSize * 0.62 + 4
     const h = fontSize + 4
     const x = Math.min(Math.max(item.x - w / 2, margin), size - margin - w)
     let y = Math.min(Math.max(item.y, margin + fontSize), size - margin - 4)
     const clash = (top: number) => placed.some((p) => x < p.x + p.w && p.x < x + w && top - fontSize < p.y + p.h && p.y < top - fontSize + h)
-    for (let step = 1; step <= 12 && clash(y); step++) {
-      const down = y + step * (h + 1)
-      const up = y - step * (h + 1)
+    const start = y
+    for (let shift = 3; shift <= 12 * (h + 1) && clash(y); shift += 3) {
+      const down = start + shift
+      const up = start - shift
       if (down <= size - margin - 4 && !clash(down)) { y = down; break }
       if (up >= margin + fontSize && !clash(up)) { y = up; break }
     }
@@ -202,7 +213,7 @@ export function placeTextLabels(
   })
 }
 
-function labelsSvg(entry: MapEntry, labels: MapLayers['labels'], size: number): string {
+function labelsSvg(entry: MapEntry, labels: MapLayers['labels'], size: number, taken: LabelBox[]): string {
   const mode = labels ?? 'sites'
   if (mode === 'none') return ''
   const fontSize = mode === 'all' ? 9 : 13
@@ -211,6 +222,7 @@ function labelsSvg(entry: MapEntry, labels: MapLayers['labels'], size: number): 
     callouts.map((callout) => ({ name: callout.name, ...toScreen(callout.nx, callout.ny, size) })),
     size,
     fontSize,
+    taken,
   )
   const weight = mode === 'all' ? '' : ' font-weight="700"'
   const text = spots.map((spot) =>
@@ -223,5 +235,5 @@ export function mapSvg(entry: MapEntry, layers: MapLayers = {}, options: MapOpti
   const size = options.size ?? 600
   const label = options.label ?? 'Map drawn from match positions'
   const title = options.title === undefined ? '' : `<title>${esc(options.title)}</title>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${title}<rect x="0" y="0" width="${size}" height="${size}" fill="${FLOOR}"/>${densitySvg(entry, size)}${gridSvg(size)}${peerSvg(layers.peers, size)}${cellSvg(layers.cells, size)}${linesSvg(layers.lines, size, options.name ?? '')}${plantsSvg(entry, layers.plants ?? false, size)}${zoneSvg(layers.zone, size)}${boxSvg(layers.leader, size, 'leader', INK, 3)}${boxSvg(layers.selected, size, 'selected', '#ffd2b5', 4)}${labelsSvg(entry, layers.labels, size)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${title}<rect x="0" y="0" width="${size}" height="${size}" fill="${FLOOR}"/>${densitySvg(entry, size)}${gridSvg(size)}${peerSvg(layers.peers, size)}${cellSvg(layers.cells, size)}${linesSvg(layers.lines, size, options.name ?? '')}${plantsSvg(entry, layers.plants ?? false, size)}${zoneSvg(layers.zone, size)}${boxSvg(layers.leader, size, 'leader', INK, 3)}${boxSvg(layers.selected, size, 'selected', '#ffd2b5', 4)}${labelsSvg(entry, layers.labels, size, countBoxes(layers.cells, size))}</svg>`
 }

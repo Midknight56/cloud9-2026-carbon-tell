@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { renderSheet } from '../web/view-sheet.js'
+import { renderMethod, renderSheet } from '../web/view-sheet.js'
 import { opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
@@ -49,26 +50,55 @@ const sheetContext = {
 
 test('print sheet names a selected non-lead spot in the evidence caption', () => {
   const sheet = renderSheet({ lens: 'utility', card: 0, cell: '1,1', window: 'all' }, sheetContext)
-  assert.match(sheet, /<caption>1 of 1 matching rounds behind C Lobby<\/caption>/)
+  assert.match(sheet, /<caption>1 round behind C Lobby<\/caption>/)
 })
 
 test('print sheet names the lead spot in the evidence caption when no cell is selected', () => {
   const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all' }, sheetContext)
-  assert.match(sheet, /<caption>1 of 1 matching rounds behind A Lobby<\/caption>/)
+  assert.match(sheet, /<caption>1 round behind A Lobby<\/caption>/)
+  assert.match(sheet, /<th>Series · game<\/th>/)
+})
+
+test('print sheet says when its table holds only the first rounds', () => {
+  const casts = Array.from({ length: 18 }, (_, i) => [i, 10, 10, 1000])
+  const refs = casts.map((_, i) => ['series-a', 1, i + 1, '2024-01-01', 'Cloud9', '9.0'])
+  const card = { ...utilityCard, casts, refs, n: 18 }
+  const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all' }, { ...sheetContext, pickedCards: [card] })
+  assert.match(sheet, /<caption>The first 12 of 18 rounds behind A Lobby<\/caption>/)
+})
+
+test('print sheet says what the four reps of a plan are for', () => {
+  const casts = [[0, 10, 10, 1000], [1, 10, 10, 1000], [2, 10, 10, 1000], [3, 100, 100, 2000], [4, 100, 100, 2000]]
+  const refs = casts.map((_, i) => [`series-${i}`, 1, 1, '2024-01-01', 'Sentinels', '9.0'])
+  const card = { ...utilityCard, casts, refs, n: 5, cells: [[0, 0, 3], [1, 1, 2]] }
+  const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all', manual: {} }, { ...sheetContext, pickedCards: [card], isCloud9: true })
+  assert.match(sheet, /Vary it: where to start the next four\.\nRep 1: C Lobby/)
+})
+
+test('the help list says in plain words what each count of the data report means', async () => {
+  const method = renderMethod({ index: { report: { accepted: 13659, 'roster or side': 143, 'target series': 295, 'unconfirmed game': 0, 'new reason': 3 } } })
+  assert.match(method, /<ul><li>Series in the data: 295<\/li><li>Rounds left out, because a player or a side was missing: 143<\/li><li>Rounds used: 13,659<\/li><li>new reason: 3<\/li><\/ul>/)
+  assert.doesNotMatch(method, /index:|<\/dd>\s*<dd>/, 'each term has one text, so no text slides under a term')
+  const { report } = JSON.parse(await readFile(new URL('../public-data/index.json', import.meta.url), 'utf8'))
+  const real = renderMethod({ index: { report } })
+  assert.deepEqual(Object.keys(report).filter((name) => real.includes(name)), [], 'no count keeps the name it has inside the data file')
 })
 
 test('operatorCounter formats the scouting line and the no-Operator case', () => {
   assert.equal(
     operatorCounter(profile),
-    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven, mostly on Jett. 3 of 7 of its kills come in the first 20 seconds.',
+    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven, mostly on Jett. 3 of its 7 kills come in the first 20 seconds.',
   )
+  assert.match(operatorCounter({ ...profile, kills: 0, timing: [0, 0, 0] }), /mostly on Jett\. No kill with it in these rounds\.$/)
+  assert.match(operatorCounter({ ...profile, kills: 1, timing: [1, 0, 0] }), / Its one kill came in the first 20 seconds\.$/)
+  assert.match(operatorCounter({ ...profile, kills: 1, timing: [0, 0, 1] }), / Its one kill came after the first 20 seconds\.$/)
   assert.equal(
     operatorCounter({ ...profile, rounds: 1, withOperator: 0, holders: [], kills: 0, timing: [0, 0, 0] }),
     'Against Sentinels: no Operator seen in 1 attack round on Haven.',
   )
   assert.equal(
     operatorCounter({ ...profile, holders: [] }),
-    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven. 3 of 7 of its kills come in the first 20 seconds.',
+    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven. 3 of its 7 kills come in the first 20 seconds.',
   )
 })
 

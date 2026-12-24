@@ -7,6 +7,7 @@ import {
   headline,
   operatorLine,
   operatorTimingBars,
+  reportLines,
   tallyCasts,
   title,
   varyChoices,
@@ -23,6 +24,7 @@ export interface SheetContext extends UtilityContext {
 
 const html = (value: unknown) => esc(String(value))
 const number = (value: number) => value.toLocaleString('en-US')
+const countOf = (value: number, noun: string) => `${number(value)} ${noun}${value === 1 ? '' : 's'}`
 
 function utilityPlan(card: Card, names: string[], state: State): string {
   const { counts, choices, labels } = varyChoices(card, names)
@@ -30,7 +32,7 @@ function utilityPlan(card: Card, names: string[], state: State): string {
   try {
     const { plan } = allocate(counts, choices, 4, state.manual)
     const note = Object.keys(state.manual).length ? '' : planNote(plan, labels)
-    return planText(plan, labels) + (note && `\n${note}`)
+    return `Vary it: where to start the next four.\n${planText(plan, labels)}${note && `\n${note}`}`
   } catch (error) {
     if (error instanceof RangeError) return 'Could not plan these starts.'
     throw error
@@ -72,11 +74,10 @@ function utilitySheet(state: State, ctx: SheetContext): string {
   const countsLine = ctx.isCloud9
     ? utilityPlan(card, map?.cellNames ?? [], state)
     : counterLine(card, tally, filterCasts(card, filters))
-  const caption = key
-    ? `${number(evidence.length)} of ${number(rows.length)} matching rounds behind ${html(cellName(key, map?.cellNames ?? []))}`
-    : `${number(evidence.length)} of ${number(rows.length)} matching rounds`
+  const spot = key ? ` behind ${html(cellName(key, map?.cellNames ?? []))}` : ''
+  const listed = evidence.length < rows.length ? `The first ${number(evidence.length)} of ${number(rows.length)} rounds` : countOf(rows.length, 'round')
 
-  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${caption}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
+  return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${listed}${spot}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`
 }
 
 function operatorSheet(state: State, ctx: SheetContext): string {
@@ -92,7 +93,7 @@ function operatorSheet(state: State, ctx: SheetContext): string {
       title: `${title(profile.map)} ${title(profile.side)}`,
     })
     : '<p>Map positions are unavailable.</p>'
-  const holders = profile.holders.map(([agent, count]) => `<li>${html(title(agent))} · ${number(count)} rounds</li>`).join('') || '<li>No holders recorded.</li>'
+  const holders = profile.holders.map(([agent, count]) => `<li>${html(title(agent))} · ${countOf(count, 'round')}</li>`).join('') || '<li>No holders recorded.</li>'
   const timing = operatorTimingBars(profile).map(({ label, n }) => `<li>${html(label)} · ${number(n)}</li>`).join('')
   return `<h2>${html(operatorLine(profile))}</h2><p>${number(profile.withOperator)} of ${number(profile.rounds)} rounds · ${Math.round(profile.share * 100)}%</p><figure class="sheet-map">${svg}<figcaption>Lines run from the shooter to the target. Solid: their Operator. Dashed: against them.</figcaption></figure><h3>Who holds it</h3><ul>${holders}</ul><h3>When the kills come</h3><ul>${timing}</ul>${ctx.isCloud9 ? '' : `<p>${html(operatorCounter(profile))}</p>`}`
 }
@@ -103,15 +104,14 @@ export function renderSheet(state: State, ctx: SheetContext): string {
 }
 
 export function renderMethod(ctx: Pick<SheetContext, 'index'>): string {
-  const report = Object.entries(ctx.index.report).map(([name, count]) => `<li>${html(name)} · ${number(count)}</li>`).join('')
+  const report = reportLines(ctx.index.report).map(([words, count]) => `<li>${html(words)}: ${number(count)}</li>`).join('')
   return `<details id="method" class="method"><summary>How to read this</summary><dl>
     <dt>First casts</dt><dd>We take the first time a player uses an ability in the first 20 seconds of a round and where they stood.</dd>
     <dt>The grid</dt><dd>The map is cut into 12 by 12 cells; a cell is named by its nearest callout.</dd>
     <dt>Other teams</dt><dd>Dashed rings show where all other teams start the same ability.</dd>
     <dt>Solid or fragile</dt><dd>We move the grid edge by half a cell four ways; solid means the lead keeps at least three quarters of its size.</dd>
     <dt>Operator</dt><dd>A round counts when a player holds an Operator when freeze time ends; kills come from the feed with both positions.</dd>
-    <dt>What we left out</dt><dd>Overtime rounds and rounds without a clean feed. The report items from the index:</dd>
-    <dd><ul>${report}</ul></dd>
+    <dt>What we left out</dt><dd>Overtime rounds and rounds without a clean feed are not counted.<ul>${report}</ul></dd>
     <dt>Limits</dt><dd>A habit is a lead, not a rule. Teams change between patches. Check the rounds on film. <a href="public-data/DATA-NOTICE.md">Data notice</a></dd>
   </dl></details>`
 }
