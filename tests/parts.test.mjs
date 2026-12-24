@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { renderMethod, renderSheet } from '../web/view-sheet.js'
+import { renderOperator } from '../web/view-operator.js'
 import { holderLine, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
@@ -107,6 +108,13 @@ test('holderLine counts the players in words that fit the number', () => {
   assert.equal(holderLine(0), '')
   assert.equal(holderLine(1), 'One player held it.')
   assert.equal(holderLine(4), '4 different players held it.')
+})
+
+test('each bar on the Operator page says its number once', () => {
+  const page = renderOperator({ opOwn: true, opAgainst: true }, { team: { team: 'Sentinels', operator: [profile] }, maps: {}, isCloud9: false })
+  const bars = [...page.matchAll(/operator-bar-label"><span>([^<]*)<\/span><span>([^<]*)<\/span>/g)].map(([, label, value]) => [label, value])
+  assert.ok(bars.some(([label, value]) => label === 'Jett' && value === '4 rounds'), JSON.stringify(bars))
+  assert.deepEqual(bars.filter(([label, value]) => label.includes(value)), [], 'the label holds no number that stands beside it')
 })
 
 test('opLines converts normalized coordinates and caps the result at 400', () => {

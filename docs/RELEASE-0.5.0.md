@@ -19,7 +19,7 @@ File: `dist/carbon-tell-0.5.0.zip` (the hash prints at the end of `npm run packa
 ## Tests
 
 - Python discovery, including package and font tests: run with `npm test`.
-- Node: 47 passed (new: `reportLines`, a place name stays clear of every number, the Operator sentence for one kill).
+- Node: 48 passed (new: `reportLines`, a place name stays clear of every number, the Operator sentence for one kill, each Operator bar says its number once).
 - Map look test (dark floor, orange, blue, tiles) written first and shown failing on the old map code.
 - Browser flow on the real public data (`node tests/flows.mjs`): new checks for the poster number, bundled fonts, carbon cards in both lenses, a dark map floor and no sideways scroll at 1920x1080, 1366x768 and 1280x720. Phones at 320, 390 and 768 and accessibility (no serious or critical findings) still pass. New on December 23: one printed page on Letter and A4, and no word or count cut in two at eleven widths.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
