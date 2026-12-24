@@ -167,6 +167,8 @@ export function counterLine(card, tally, casts) {
     return `Against ${card.team}: expect ${title(card.agent)}'s ${card.abilityName} from ${tally.callout ?? ''}, ${tally.leaderN} of ${tally.n} rounds. Median start: ${seconds} s into the round.`;
 }
 export function peerLine(card) {
+    if (card.peerN === 1 && card.peerShare !== null)
+        return `Another team used this ability here once, from ${card.peerShare ? 'this spot too' : 'another spot'}.`;
     return card.peerShare === null
         ? 'No other team used this ability here.'
         : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN.toLocaleString('en-US')} casts.`;

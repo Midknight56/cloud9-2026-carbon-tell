@@ -371,6 +371,7 @@ export function counterLine(card: Card, tally: Tally, casts: Cast[]): string {
 }
 
 export function peerLine(card: Card): string {
+  if (card.peerN === 1 && card.peerShare !== null) return `Another team used this ability here once, from ${card.peerShare ? 'this spot too' : 'another spot'}.`
   return card.peerShare === null
     ? 'No other team used this ability here.'
     : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN.toLocaleString('en-US')} casts.`

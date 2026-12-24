@@ -175,6 +175,8 @@ test('peer and badge wording follows the card values', () => {
   const card = makeCard()
   assert.equal(peerLine(card), 'Other teams use this spot in 25% of 20 casts.')
   assert.equal(peerLine(makeCard({ peerN: 1135 })), 'Other teams use this spot in 25% of 1,135 casts.')
+  assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 0 })), 'Another team used this ability here once, from another spot.')
+  assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 1 })), 'Another team used this ability here once, from this spot too.')
   assert.equal(badgeText(card), 'Solid: the lead holds when the grid edge moves half a cell.')
   assert.equal(
     badgeText(makeCard({ badge: 'fragile' })),
