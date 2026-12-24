@@ -25,7 +25,7 @@ const { page } = film
 await film.start()
 await page.goto(base + '/')
 await page.waitForSelector('#lead h1.finding')
-await page.waitForSelector('figure#map svg')
+await page.waitForSelector('figure#map-panel svg')
 await sleep(0.6)
 
 async function beat(html, action = async () => {}, min = pace(html)) {
@@ -44,17 +44,17 @@ async function choose(selector, value) {
   await sleep(0.5)
 }
 
-await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. This is a real habit of Cloud9 GC on Lotus.', async () => { await moveTo(film, '#lead h1.finding', 1200, -250, 30); await sleep(2.6); await show(film, 'figure#map', 1200, 60) })
+await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. This is a real habit of Cloud9 GC on Lotus.', async () => { await moveTo(film, '#lead h1.finding', 1200, -250, 30); await sleep(2.6); await show(film, 'figure#map-panel', 1200, 60) })
 await beat('The contest brief says coaches lose countless hours <b>scrubbing through footage by hand</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1200) })
-await beat('Carbon Tell shows <b>where a team starts each ability</b>, so you can read an opponent, then read yourself.', async () => { await moveTo(film, 'figure#map svg', 1200, -150, 100) })
+await beat('Carbon Tell shows <b>where a team starts each ability</b>, so you can read an opponent, then read yourself.', async () => { await moveTo(film, 'figure#map-panel svg', 1200, -150, 100) })
 await beat('Cloud9 GC starts Fade\'s Haunt at C Lobby on Lotus attack: <b>31 rounds out of 53</b>.', async () => { await moveTo(film, 'svg rect.leader >> nth=0', 1300) })
-await beat('The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team.', async () => { await moveTo(film, 'figure#map svg circle >> nth=4', 1200); await sleep(2.2); await moveTo(film, 'figure#map svg circle >> nth=1', 1200) })
+await beat('The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team.', async () => { await moveTo(film, 'figure#map-panel svg circle >> nth=4', 1200); await sleep(2.2); await moveTo(film, 'figure#map-panel svg circle >> nth=1', 1200) })
 await beat('Other teams start this ability there in only <b>12 percent</b> of casts. That is the habit.', async () => { await moveTo(film, 'p:has-text("Other teams use this spot")', 1200) })
 await beat('Solid means the lead holds when the grid edge moves half a cell.', async () => { await moveTo(film, 'p:has-text("the lead holds when the grid edge")', 1200) })
 await beat('Pick any cell to see its rounds: date, opponent, game and round.', async () => {
   await click(film, 'button.cell-pick >> nth=1', { ms: 1100 }); await show(film, '#evidence', 1100, 100); await moveTo(film, '#evidence tbody tr >> nth=1', 1000)
 })
-await beat('Now scout an opponent. Pick any team. Here, <b>KRÜ Esports</b>.', async () => { await top(film, 900); await choose('#team', 'kru-esports'); await show(film, 'figure#map', 900, 60) })
+await beat('Now scout an opponent. Pick any team. Here, <b>KRÜ Esports</b>.', async () => { await top(film, 900); await choose('#team', 'kru-esports'); await show(film, 'figure#map-panel', 900, 60) })
 await beat('The counter line is built from numbers only: where to expect the ability, and when.', async () => { await show(film, 'p.counter', 1000, 220); await moveTo(film, 'p.counter', 1000) })
 await beat('Filter by map, agent and ability, or by the first ten seconds of the round.', async () => {
   await top(film, 900); await click(film, '#more-filters summary', { ms: 1000 }); await show(film, '#more-filters', 900, 260)

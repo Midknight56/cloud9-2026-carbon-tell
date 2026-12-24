@@ -236,7 +236,7 @@ function render(source?: HTMLElement) {
   }
   if (focusId) {
     const target = focusId === 'map' && focusTag === 'FIGURE'
-      ? root.querySelector<HTMLElement>('figure#map')
+      ? root.querySelector<HTMLElement>('figure#map-panel')
       : document.getElementById(focusId)
     target?.focus({ preventScroll: true })
   }
@@ -382,7 +382,7 @@ root.addEventListener('click', (event) => {
   if (svg) {
     const cell = mapCellFromEvent(event as MouseEvent, svg)
     state = { ...state, cell }
-    saveChange(`Map cell ${cell} selected.`, root.querySelector<HTMLElement>('figure#map') ?? undefined)
+    saveChange(`Map cell ${cell} selected.`, root.querySelector<HTMLElement>('figure#map-panel') ?? undefined)
   }
 })
 

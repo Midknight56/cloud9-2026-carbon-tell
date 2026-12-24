@@ -23,7 +23,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     page.on('pageerror', (e) => { throw e })
     await page.goto(url)
-    await page.waitForSelector('figure#map svg')
+    await page.waitForSelector('figure#map-panel svg')
     await page.evaluate(() => document.fonts.ready)
     return page
   }

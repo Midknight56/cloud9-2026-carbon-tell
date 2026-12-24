@@ -116,7 +116,7 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
 
   return `<section class="utility-layout">
     <div class="map-column">
-      <figure id="map" class="map-sheet" tabindex="0">
+      <figure id="map-panel" class="map-sheet" tabindex="0">
         ${svg}
         <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Orange circles: ${html(card.team)}. Dashed blue rings: other teams. White box: leading spot.</figcaption>
       </figure>

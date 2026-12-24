@@ -124,12 +124,14 @@ try {
   await page.goto(url)
   await page.waitForSelector('#lead h1.finding')
   assert.match(await page.textContent('h1.finding'), /^.+ most often \(\d+%\) starts .+ at .+ on .+: \d+ of \d+ rounds, \d+ series\.$/)
-  await page.waitForSelector('figure#map svg')
-  assert.ok(await page.locator('figure#map svg circle').count() >= 1)
+  await page.waitForSelector('figure#map-panel svg')
+  assert.ok(await page.locator('figure#map-panel svg circle').count() >= 1)
+  const names = await page.locator('[id]').evaluateAll((parts) => parts.map((part) => part.id))
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), [], 'no name is used for two parts of the page')
   // Safari's engine draws a menu by the colour scheme of the page. Without this one it put our light text on a white box.
   assert.deepEqual(await page.locator('select').evaluateAll((menus) => menus.filter((menu) => getComputedStyle(menu).colorScheme !== 'dark').map((menu) => menu.id)), [], 'every menu uses the dark colour scheme')
-  assert.equal(await page.locator('figure#map svg > title').textContent(), 'Lotus Attack', 'the hover text of the map writes its names like the other maps')
-  assert.match(await page.getAttribute('figure#map svg', 'aria-label'), /^Lotus attack utility starts for /, 'the spoken map label starts with a capital')
+  assert.equal(await page.locator('figure#map-panel svg > title').textContent(), 'Lotus Attack', 'the hover text of the map writes its names like the other maps')
+  assert.match(await page.getAttribute('figure#map-panel svg', 'aria-label'), /^Lotus attack utility starts for /, 'the spoken map label starts with a capital')
   assert.ok(await page.locator('#evidence tbody tr').count() >= 1)
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
@@ -144,7 +146,7 @@ try {
   assert.equal(await page.locator('header.top #lens-utility').count(), 1, 'the lens tabs sit in the top bar')
   assert.equal(await page.locator('header.top #print').count(), 1)
   assert.equal(await page.locator('.stat-tiles .stat').count(), 3)
-  assert.match(await page.getAttribute('figure#map svg > rect', 'fill'), /#120d0a/i, 'the map floor is dark')
+  assert.match(await page.getAttribute('figure#map-panel svg > rect', 'fill'), /#120d0a/i, 'the map floor is dark')
   const teamList = (await (await fetch(`${url}/public-data/index.json`)).json()).teams
   const teamFiles = await Promise.all(teamList.map(async (team) => (await fetch(`${url}/public-data/teams/${team.slug}.json`)).json()))
   const namesIn = (key) => [...new Set(teamFiles.flatMap((file) => file.utility.map((card) => `${card[key]} · 12`)))]
@@ -152,7 +154,7 @@ try {
   for (const [width, height] of [[1920, 1080], [1536, 730], [1500, 720], [1366, 768], [1280, 720]]) {
     const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     await desk.goto(url)
-    await desk.waitForSelector('figure#map svg')
+    await desk.waitForSelector('figure#map-panel svg')
     const over = await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(over <= 0, `width ${width} overflows by ${over}px`)
     await desk.evaluate(() => document.fonts.ready)
@@ -225,7 +227,7 @@ try {
   await page.click('#self-0')
   await page.waitForSelector('#vary')
   assert.ok(await page.locator('#vary .note').count() >= 1 || /Nothing to vary/.test(await page.textContent('#vary')))
-  const box = await page.locator('figure#map svg').boundingBox()
+  const box = await page.locator('figure#map-panel svg').boundingBox()
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5)
   assert.match(await page.textContent('#evidence h3, #evidence h2'), /Rounds behind/)
 
@@ -294,7 +296,7 @@ try {
   for (const width of [320, 360, 390, 412, 600, 768, 1024, 1280, 1366, 1440, 1920]) {
     const phone = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
     await phone.goto(url)
-    await phone.waitForSelector('figure#map svg')
+    await phone.waitForSelector('figure#map-panel svg')
     await phone.evaluate(() => document.fonts.ready)
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert.ok(overflow <= 0, `width ${width} overflows by ${overflow}px`)
@@ -336,8 +338,8 @@ try {
       const card = cloud9.utility.filter((c) => c.map === map).sort((a, b) => b.n - a.n)[0]
       await lp.goto('about:blank')
       await lp.goto(`${url}/#team=cloud9&lens=utility&map=${map}&side=${card.side}&agent=${card.agent}&ability=${card.ability}`)
-      await lp.waitForSelector('figure#map svg')
-      const f1 = await lp.evaluate(labelFaults(), 'figure#map svg')
+      await lp.waitForSelector('figure#map-panel svg')
+      const f1 = await lp.evaluate(labelFaults(), 'figure#map-panel svg')
       assert.deepEqual(f1, [], `utility map labels on ${map} at ${width}px: ${f1.join(' | ')}`)
       const prof = cloud9.operator.find((p) => p.map === map)
       if (prof) {
@@ -362,7 +364,7 @@ try {
 
   // Accessibility
   await page.goto(url)
-  await page.waitForSelector('figure#map svg')
+  await page.waitForSelector('figure#map-panel svg')
   await page.evaluate(axeSource)
   const axe = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }))
   await fs.writeFile(`${folder}/accessibility.json`, JSON.stringify(axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 1))

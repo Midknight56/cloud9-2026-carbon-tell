@@ -189,7 +189,7 @@ function render(source) {
     }
     if (focusId) {
         const target = focusId === 'map' && focusTag === 'FIGURE'
-            ? root.querySelector('figure#map')
+            ? root.querySelector('figure#map-panel')
             : document.getElementById(focusId);
         target?.focus({ preventScroll: true });
     }
@@ -338,7 +338,7 @@ root.addEventListener('click', (event) => {
     if (svg) {
         const cell = mapCellFromEvent(event, svg);
         state = { ...state, cell };
-        saveChange(`Map cell ${cell} selected.`, root.querySelector('figure#map') ?? undefined);
+        saveChange(`Map cell ${cell} selected.`, root.querySelector('figure#map-panel') ?? undefined);
     }
 });
 root.addEventListener('change', (event) => {
