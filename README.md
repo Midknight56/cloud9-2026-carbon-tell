@@ -40,6 +40,7 @@ Pick a team to see where each ability starts on a map drawn from match positions
 Set `STL_DATA_DIR` to your GRID starter folder, then run:
 
 ```powershell
+python -m pip install -r requirements.txt
 $env:STL_DATA_DIR = 'path\to\starter'
 python serve.py --prepare-public
 ```
@@ -56,13 +57,21 @@ The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public matc
 
 ## Tests
 
-Python 3.12:
+You need Python 3.12 and Node.js 24. Install the parts once:
+
+```powershell
+python -m pip install -r requirements.txt
+npm ci
+npx playwright install chromium
+```
+
+Python checks:
 
 ```powershell
 python -m unittest discover -s tests
 ```
 
-JavaScript and package checks:
+JavaScript, browser and package checks:
 
 ```powershell
 npm run test:model
@@ -70,6 +79,7 @@ npm run test:map
 npm run test:state
 npm run test:parts
 node tests/allocations.mjs
+node tests/flows.mjs
 npm run test:package
 ```
 
