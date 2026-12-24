@@ -68,6 +68,8 @@ button[aria-pressed='true'], button[aria-selected='true'] {
   background: var(--orange);
   color: var(--on);
 }
+/* Safari's engine paints a menu by the colour scheme: without this line our light text stood on a white box */
+select { color-scheme: dark; }
 select option { color: var(--ink); background: var(--carbon); }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
