@@ -26,6 +26,8 @@ export async function loadTeam(fetchFn, slug) {
     return data;
 }
 export function title(s) {
+    if (s === 'kay/o')
+        return 'KAY/O';
     return s.toLowerCase().replace(/(^|[-\s/])([a-z])/g, (_, separator, letter) => (separator === '-' ? ' ' : separator) + letter.toUpperCase());
 }
 export function teamOptions(index) {

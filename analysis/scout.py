@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from .names import label
 from .origins import grid, tally, thousandths
 
 SHIFTS = ((0, 0), (0.5, 0), (0, 0.5), (0.5, 0.5))
@@ -173,7 +174,7 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
         peer_teams = {record["identity"] for record in peer_records}
         headline = (
             f"{team_name} most often ({round(100 * share)}%) starts "
-            f"{agent.title()}'s {ability.replace('-', ' ').title()} at {callout} "
+            f"{label(agent)}'s {label(ability)} at {callout} "
             f"on {map_name.title()} {side}: {leader_n} of {len(own)} rounds, "
             f"{len(series_ids)} series."
         )
@@ -185,7 +186,7 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
                 "side": side,
                 "agent": agent,
                 "ability": ability,
-                "abilityName": ability.replace("-", " ").title(),
+                "abilityName": label(ability),
                 "eligible": len(eligible[identity, map_name, side, agent]),
                 "recorded": len(recorded_casts),
                 "n": len(own),

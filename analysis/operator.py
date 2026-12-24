@@ -3,13 +3,10 @@
 from collections import Counter, defaultdict
 
 from .mapdata import normalize
+from .names import label
 
 
 SIDES = {"attacker": "attack", "defender": "defence"}
-
-
-def _title(value):
-    return str(value or "").title()
 
 
 def operator_profiles(rounds, facts, min_rounds=10):
@@ -139,11 +136,11 @@ def operator_profiles(rounds, facts, min_rounds=10):
         if with_operator:
             headline = (
                 f"{team_name} had an Operator in {with_operator} of {len(studied)} "
-                f"{side} rounds on {_title(map_name)} ({round(100 * share)}%)"
+                f"{side} rounds on {label(map_name)} ({round(100 * share)}%)"
             )
             if holder_rows:
                 headline += (
-                    f", most often on {_title(holder_rows[0][0])} "
+                    f", most often on {label(holder_rows[0][0])} "
                     f"({holder_rows[0][1]} round{'s' if holder_rows[0][1] != 1 else ''})"
                 )
             headline += "."
@@ -158,7 +155,7 @@ def operator_profiles(rounds, facts, min_rounds=10):
         else:
             headline = (
                 f"{team_name} had no Operator in {len(studied)} {side} rounds "
-                f"on {_title(map_name)}."
+                f"on {label(map_name)}."
             )
 
         profiles.append(

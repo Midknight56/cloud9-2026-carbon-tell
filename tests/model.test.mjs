@@ -86,7 +86,7 @@ function makeCard(overrides = {}) {
     refs,
     casts,
     headline:
-      "Cloud9 most often (42%) starts Kay/O's Flashpoint at A Site on Lotus attack: 5 of 12 rounds, 3 series.",
+      "Cloud9 most often (42%) starts KAY/O's Flashpoint at A Site on Lotus attack: 5 of 12 rounds, 3 series.",
     ...overrides,
   }
 }
@@ -100,7 +100,7 @@ test('cellOf maps normalized coordinates to the 12 by 12 grid', () => {
 })
 
 test('title formats map, agent, and hyphenated names', () => {
-  assert.equal(title('kay/o'), 'Kay/O')
+  assert.equal(title('kay/o'), 'KAY/O')
   assert.equal(title('fast-lane'), 'Fast Lane')
   assert.equal(title('lotus'), 'Lotus')
 })
@@ -161,7 +161,7 @@ test('counterLine uses the leader-cell median and reports sparse data', () => {
   const tally = tallyCasts(card, {}, names)
   assert.equal(
     counterLine(card, tally, casts),
-    "Against Cloud9: expect Kay/O's Flashpoint from A Site, 5 of 12 rounds. Median start: 3 s into the round.",
+    "Against Cloud9: expect KAY/O's Flashpoint from A Site, 5 of 12 rounds. Median start: 3 s into the round.",
   )
   const filtered = { patch: 'P1' }
   const filteredCasts = filterCasts(card, filtered)

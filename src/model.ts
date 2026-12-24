@@ -211,6 +211,7 @@ export async function loadTeam(fetchFn: FetchFn, slug: string): Promise<TeamFile
 }
 
 export function title(s: string): string {
+  if (s === 'kay/o') return 'KAY/O'
   return s.toLowerCase().replace(/(^|[-\s/])([a-z])/g, (_, separator: string, letter: string) =>
     (separator === '-' ? ' ' : separator) + letter.toUpperCase(),
   )

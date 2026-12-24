@@ -10,7 +10,7 @@ Anton and Inter are bundled in the app (Latin subset, SIL Open Font License 1.1,
 
 The new look changes no number. Every count comes from the same matches as 0.4.2.
 
-Fixes of December 23: the list of rounds always matches the count in the headline. Before, 166 of 4,820 cards did not match. Vary it no longer names the leading spot, and it spreads the four starts over more spots. The printed sheet is one page for every card, names its spot and shows its counts. A pasted link opens in the same tab. A line break never parts a word or a count. A place name never covers the number in a circle. Before, 409 of 4,820 maps had a covered number. The Operator sentences, the printed sheet and the list of what the data step left out are in plain words now. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
+Fixes of December 23: the list of rounds always matches the count in the headline. Before, 166 of 4,820 cards did not match. Vary it no longer names the leading spot, and it spreads the four starts over more spots. The printed sheet is one page for every card, names its spot and shows its counts. A pasted link opens in the same tab. A line break never parts a word or a count. A place name never covers the number in a circle. Before, 409 of 4,820 maps had a covered number. The Operator sentences, the printed sheet and the list of what the data step left out are in plain words now. Agents and abilities have the names that the game gives them, for example FRAG/ment, and a team name has no counter behind it. How the first faults were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
