@@ -126,6 +126,8 @@ try {
   assert.match(await page.textContent('h1.finding'), /^.+ most often \(\d+%\) starts .+ at .+ on .+: \d+ of \d+ rounds, \d+ series\.$/)
   await page.waitForSelector('figure#map svg')
   assert.ok(await page.locator('figure#map svg circle').count() >= 1)
+  assert.equal(await page.locator('figure#map svg > title').textContent(), 'Lotus Attack', 'the hover text of the map writes its names like the other maps')
+  assert.match(await page.getAttribute('figure#map svg', 'aria-label'), /^Lotus attack utility starts for /, 'the spoken map label starts with a capital')
   assert.ok(await page.locator('#evidence tbody tr').count() >= 1)
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')

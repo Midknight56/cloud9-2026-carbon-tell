@@ -1,4 +1,4 @@
-import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, varyChoices, } from './model.js';
+import { badgeText, counterLine, evidenceRows, filterCasts, headline, peerLine, tallyCasts, title, varyChoices, } from './model.js';
 import { allocate } from './allocation.js';
 import { cellKeyAt, esc, mapSvg } from './maprender.js';
 import { keepWhole, planNote } from './parts.js';
@@ -85,8 +85,8 @@ export function renderUtility(state, ctx) {
             labels: 'sites',
         }, {
             size: 600,
-            label: `${card.map} ${card.side} utility starts for ${card.team}`,
-            title: `${card.map} ${card.side}`,
+            label: `${title(card.map)} ${card.side} utility starts for ${card.team}`,
+            title: `${title(card.map)} ${title(card.side)}`,
         }).replace('<svg ', '<svg tabindex="0" data-map-interactive ')
         : '<p class="map-missing">Map positions are unavailable.</p>';
     const counter = ctx.isCloud9 ? '' : `<p class="counter">${html(counterLine(card, tally, filterCasts(card, filters)))}</p>`;
