@@ -19,7 +19,13 @@ function earlyKills({ kills, timing: [early] }) {
         return 'No kill with it in these rounds.';
     if (kills === 1)
         return `Its one kill came ${early ? 'in' : 'after'} the first 20 seconds.`;
-    return `${early} of its ${kills} kills come in the first 20 seconds.`;
+    return `${early} of its ${kills} kills came in the first 20 seconds.`;
+}
+/** Empty when nobody held it: the list above says that already. */
+export function holderLine(players) {
+    if (!players)
+        return '';
+    return players === 1 ? 'One player held it.' : `${players} different players held it.`;
 }
 export function opLines(profile) {
     return profile.lines.slice(0, 400).map(([, kx, ky, vx, vy, , kind]) => ({

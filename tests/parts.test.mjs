@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { renderMethod, renderSheet } from '../web/view-sheet.js'
-import { opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
+import { holderLine, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
   team: 'Sentinels',
@@ -87,9 +87,10 @@ test('the help list says in plain words what each count of the data report means
 test('operatorCounter formats the scouting line and the no-Operator case', () => {
   assert.equal(
     operatorCounter(profile),
-    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven, mostly on Jett. 3 of its 7 kills come in the first 20 seconds.',
+    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven, mostly on Jett. 3 of its 7 kills came in the first 20 seconds.',
   )
   assert.match(operatorCounter({ ...profile, kills: 0, timing: [0, 0, 0] }), /mostly on Jett\. No kill with it in these rounds\.$/)
+  assert.match(operatorCounter({ ...profile, kills: 3, timing: [1, 0, 2] }), / 1 of its 3 kills came in the first 20 seconds\.$/)
   assert.match(operatorCounter({ ...profile, kills: 1, timing: [1, 0, 0] }), / Its one kill came in the first 20 seconds\.$/)
   assert.match(operatorCounter({ ...profile, kills: 1, timing: [0, 0, 1] }), / Its one kill came after the first 20 seconds\.$/)
   assert.equal(
@@ -98,8 +99,14 @@ test('operatorCounter formats the scouting line and the no-Operator case', () =>
   )
   assert.equal(
     operatorCounter({ ...profile, holders: [] }),
-    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven. 3 of its 7 kills come in the first 20 seconds.',
+    'Against Sentinels: expect an Operator in 40% of attack rounds on Haven. 3 of its 7 kills came in the first 20 seconds.',
   )
+})
+
+test('holderLine counts the players in words that fit the number', () => {
+  assert.equal(holderLine(0), '')
+  assert.equal(holderLine(1), 'One player held it.')
+  assert.equal(holderLine(4), '4 different players held it.')
 })
 
 test('opLines converts normalized coordinates and caps the result at 400', () => {
