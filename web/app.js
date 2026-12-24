@@ -200,6 +200,17 @@ function saveChange(message, source) {
     announce(message);
     render(source);
 }
+/** A tap can change a map that is out of sight: on a phone it starts below the filters, and the card list stands below it. Bring it up then. */
+function showView() {
+    const view = document.getElementById('lens-view');
+    if (!view)
+        return;
+    const { top } = view.getBoundingClientRect();
+    if (top >= 0 && top < innerHeight * 0.9)
+        return;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    view.scrollIntoView({ block: 'start', behavior });
+}
 function firstCardState(team, slug, current) {
     const card = pickCards(team.utility, {})[0];
     return {
@@ -264,6 +275,7 @@ async function openFeatured(index, source) {
         currentTeam = team;
         state = ensureSelection(team, next);
         saveChange(`Opened ${item.team}: ${item.headline}`, source);
+        showView();
     }
     catch {
         if (request === teamLoadCounter)
@@ -316,11 +328,13 @@ root.addEventListener('click', (event) => {
         if (button.dataset.lens) {
             state = { ...state, lens: button.dataset.lens };
             saveChange(`Showing the ${title(state.lens)} lens.`, button);
+            showView();
             return;
         }
         if (button.dataset.card !== undefined) {
             state = { ...state, card: Number(button.dataset.card), cell: null, manual: {} };
             saveChange('Selected a utility card.', button);
+            showView();
             return;
         }
         if (button.id === 'more') {

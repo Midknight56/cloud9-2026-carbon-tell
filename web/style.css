@@ -140,6 +140,7 @@ select option { color: var(--ink); background: var(--carbon); }
 input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-color: var(--orange); }
 
 /* the two lenses: facts on the left, the big map on the right */
+#lens-view { scroll-margin-top: 12px; }
 .utility-layout, .operator-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);

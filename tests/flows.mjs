@@ -314,6 +314,29 @@ try {
   }
   assert.deepEqual(cut, [], 'no word is cut in two and no count is parted')
 
+  // A tap shows what it changed. On a phone the findings and the filters stand above the map, and on every screen the card list stands below it.
+  const unseen = []
+  for (const [width, height] of [[360, 640], [411, 629], [741, 275], [1366, 768], [1440, 950]]) {
+    const hand = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await hand.goto(url)
+    await hand.waitForSelector('figure#map-panel svg')
+    await hand.evaluate(() => document.fonts.ready)
+    const tap = async (button, map, said) => {
+      await hand.locator(button).click()
+      await hand.locator('#updates', { hasText: said }).waitFor({ state: 'attached' })
+      const { top, page } = await hand.evaluate((name) => ({ top: Math.round(document.querySelector(name).getBoundingClientRect().top), page: Math.round(scrollY) }), map)
+      if (top < 0 || top >= height) unseen.push(`${width} by ${height}, ${button}: the map starts at ${top}`)
+      return page
+    }
+    const moved = [await tap('#lens-operator', '#op-map-fig', 'Operator lens'), await tap('#lens-utility', '#map-panel', 'Utility lens'), await tap('#finding-1', '#map-panel', 'Opened')]
+    if (width >= 1366) assert.deepEqual(moved, [0, 0, 0], `at ${width} by ${height} the map is in sight already, so the page stays where it is`)
+    await hand.selectOption('#ability', '')
+    await hand.selectOption('#agent', '')
+    await tap('#card-3', '#map-panel', 'Selected a utility card')
+    await hand.close()
+  }
+  assert.deepEqual(unseen, [], 'the map that a tap changes comes into sight')
+
   // Map labels: inside the map, not cut, not on top of each other (every map of Cloud9, both lenses, two widths)
   const cloud9 = await (await fetch(url + '/public-data/teams/cloud9.json')).json()
   const labelMaps = [...new Set(cloud9.utility.map((c) => c.map))]
