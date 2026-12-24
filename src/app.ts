@@ -17,6 +17,9 @@ import { initialState, stateFromHash, stateToHash, type State } from './state.js
 
 const root = document.querySelector<HTMLElement>('#app')!
 const updates = document.querySelector<HTMLElement>('#updates')!
+
+// Safari on an iPhone zooms in when a finger opens a box with small letters, and the page stays zoomed. This stops it there. Two fingers still zoom.
+if (/iPhone.+Version\//.test(navigator.userAgent)) document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content += ', maximum-scale=1'
 const teamCache = new Map<string, TeamFile>()
 let indexData: Index
 let mapData: MapsFile

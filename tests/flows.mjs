@@ -314,6 +314,17 @@ try {
   }
   assert.deepEqual(cut, [], 'no word is cut in two and no count is parted')
 
+  // An iPhone zooms in on a box with small letters and stays zoomed. The page stops that there, and only there. The letters keep their size when a phone lies on its side.
+  for (const [name, userAgent] of [['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'], ['other', undefined]]) {
+    const hand = await browser.newPage({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce', ...(userAgent ? { userAgent } : {}) })
+    await hand.goto(url)
+    await hand.waitForSelector('figure#map-panel svg')
+    const page = await hand.evaluate(() => ({ view: document.querySelector('meta[name="viewport"]').content, letters: getComputedStyle(document.documentElement).textSizeAdjust }))
+    assert.equal(page.view.includes('maximum-scale=1'), name === 'iPhone', `${name}: ${page.view}`)
+    assert.equal(page.letters, '100%', `${name}: the browser may change the size of the letters`)
+    await hand.close()
+  }
+
   // A tap shows what it changed. On a phone the findings and the filters stand above the map, and on every screen the card list stands below it.
   const unseen = []
   for (const [width, height] of [[360, 640], [411, 629], [741, 275], [1366, 768], [1440, 950]]) {
