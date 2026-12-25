@@ -5,6 +5,7 @@ import {
   badgeText,
   cardOptions,
   cellLabels,
+  labelNote,
   cellOf,
   counterLine,
   evidenceRows,
@@ -162,7 +163,7 @@ test('counterLine uses the leader-cell median and reports sparse data', () => {
   const tally = tallyCasts(card, {}, names)
   assert.equal(
     counterLine(card, tally, casts),
-    "Against Cloud9: expect KAY/O's Flashpoint from A Site, 5 of 12 rounds. Median start: 3 s into the round.",
+    "Against Cloud9: expect KAY/O's Flashpoint from A Site, 5 of 12 rounds. Median start: 3 s after the barriers open.",
   )
   const filtered = { patch: 'P1' }
   const filteredCasts = filterCasts(card, filtered)
@@ -174,8 +175,8 @@ test('counterLine uses the leader-cell median and reports sparse data', () => {
 
 test('peer and badge wording follows the card values', () => {
   const card = makeCard()
-  assert.equal(peerLine(card), 'Other teams use this spot in 25% of 20 casts.')
-  assert.equal(peerLine(makeCard({ peerN: 1135 })), 'Other teams use this spot in 25% of 1,135 casts.')
+  assert.equal(peerLine(card), 'Of 20 casts by other teams, 25% start here.')
+  assert.equal(peerLine(makeCard({ peerN: 1135 })), 'Of 1,135 casts by other teams, 25% start here.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 0 })), 'Another team used this ability here once, from another spot.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 1 })), 'Another team used this ability here once, from this spot too.')
   // The mark says the real number: how many rounds the top spot keeps, at the lowest, when the grid lines move.
@@ -207,10 +208,12 @@ test('cellLabels tells two cells with one callout apart', () => {
   const spots = Array(144).fill('')
   for (const [x, y, name] of [[1, 1, 'A Lobby'], [4, 4, 'B Pillars'], [4, 5, 'B Pillars'], [7, 2, 'C Main'], [8, 2, 'C Main'], [2, 8, 'B Main'], [3, 8, 'B Main'], [2, 9, 'B Main'], [9, 9, 'Mid'], [10, 9, 'Mid'], [11, 9, 'Mid']]) spots[y * 12 + x] = name
   assert.deepEqual(cellLabels(['1,1', '4,4', '4,5', '7,2', '8,2'], spots), {
-    '1,1': 'A Lobby', '4,4': 'B Pillars (upper)', '4,5': 'B Pillars (lower)', '7,2': 'C Main (left)', '8,2': 'C Main (right)',
+    '1,1': 'A Lobby', '4,4': 'B Pillars (left)', '4,5': 'B Pillars (right)', '7,2': 'C Main (lower)', '8,2': 'C Main (upper)',
   })
-  assert.deepEqual(cellLabels(['2,8', '3,8', '2,9'], spots), { '2,8': 'B Main (1)', '3,8': 'B Main (2)', '2,9': 'B Main (3)' })
-  assert.deepEqual(cellLabels(['9,9', '10,9', '11,9'], spots), { '9,9': 'Mid (1)', '10,9': 'Mid (2)', '11,9': 'Mid (3)' })
+  assert.deepEqual(cellLabels(['2,8', '3,8', '2,9'], spots), { '3,8': 'B Main (1)', '2,8': 'B Main (2)', '2,9': 'B Main (3)' })
+  assert.deepEqual(cellLabels(['9,9', '10,9', '11,9'], spots), { '11,9': 'Mid (1)', '10,9': 'Mid (2)', '9,9': 'Mid (3)' })
+  assert.equal(labelNote(cellLabels(['9,9', '10,9', '11,9'], spots)), ' Cells that share a name carry a number, counted from the top.')
+  assert.equal(labelNote({ '1,1': 'A Main', '1,2': 'B Main (upper)' }), '')
 })
 
 test('varyChoices lists non-leader alternatives and their callouts', () => {

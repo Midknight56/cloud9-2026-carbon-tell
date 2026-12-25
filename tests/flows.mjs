@@ -256,7 +256,7 @@ try {
 
   await page.selectOption('#team', opponent.value)
   await page.waitForSelector('p.counter')
-  assert.match(await page.textContent('p.counter'), /^Against .+: expect .+ from .+, \d+ of \d+ rounds\. Median start: [\d.]+ s into the round\.$/)
+  assert.match(await page.textContent('p.counter'), /^Against .+: expect .+ from .+, \d+ of \d+ rounds\. Median start: [\d.]+ s after the barriers open\.$/)
   assert.equal(await page.locator('#vary').count(), 0, 'Vary it is for our own teams only')
 
   // Happy path 3: our own habits show Vary it; a click on the map picks a cell
@@ -264,7 +264,7 @@ try {
   await page.waitForSelector('#vary')
   for (const menu of ['#map', '#side', '#agent']) assert.ok(await page.locator(`${menu} option`).count() > 2, `${menu}: another choice is one pick away`)
   assert.equal(await page.locator('#vary .note').count(), 4)
-  assert.match(await page.textContent('#vary'), /After these four, the top spot falls from \d+% to \d+% of all starts\. Check each spot in practice\./)
+  assert.match(await page.textContent('#vary'), /With these four starts, the top spot falls from \d+ of \d+ \(\d+%\) to \d+ of \d+ \(\d+%\)\. Check each spot in practice, and mix the order\./)
   assert.match(await page.textContent('#vary .note'), /^START 1 · PLANNED/)
   assert.match(await page.textContent('figure#map-panel figcaption'), /A circle is where the player stood, not where the ability landed\./)
   assert.match(await page.textContent('details.method'), /after the barriers open/, 'the page says when its clock starts')

@@ -74,7 +74,7 @@ await beat('Public match pages hold the same <b>417 rounds</b>. Winner, side and
   await page.emulateMedia({ media: 'screen' }); await openScene(film, scene('outside'))
 }, 9.7)
 await beat('<b>Junie</b> got 13 task files, and 12 of them ask for the test first. <b>PyCharm</b> finds 0 problems now. Then <b>JetBrains Air</b> found a fault in 3 minutes.', async () => { await openScene(film, scene('tools')) }, 10.7)
-await beat('This card counts 7 rounds, but its list showed <b>only 6</b>. A start on a cell border fell into the next cell.', async () => { await openScene(film, scene('fault')) }, 8.6)
+await beat('This card counts 7 rounds, but its list showed <b>only 6</b>. The list used rounded positions, so one start fell into the next cell.', async () => { await openScene(film, scene('fault')) }, 8.6)
 await beat('It was on 166 cards. We wrote a test that failed. With the fix it passes, and <b>all 7 rounds</b> are listed.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.5)
 await beat('Carbon Tell lets a coach read an opponent <b>the way the opponent can read you</b>.', async () => {
   await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.6); await zoomTo(film, 'header.top', 1.4, 1100, 0.12, 'left'); await moveTo(film, 'p.tagline', 1000, 0, 16)

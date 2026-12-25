@@ -364,14 +364,14 @@ export function counterLine(card: Card, tally: Tally, casts: Cast[]): string {
   const middle = Math.floor(times.length / 2)
   const median = times.length % 2 ? times[middle] : (times[middle - 1] + times[middle]) / 2
   const seconds = (median / 1000).toFixed(1).replace(/\.0$/, '')
-  return `Against ${card.team}: expect ${title(card.agent)}'s ${card.abilityName} from ${tally.callout ?? ''}, ${tally.leaderN} of ${tally.n} rounds. Median start: ${seconds} s into the round.`
+  return `Against ${card.team}: expect ${title(card.agent)}'s ${card.abilityName} from ${tally.callout ?? ''}, ${tally.leaderN} of ${tally.n} rounds. Median start: ${seconds} s after the barriers open.`
 }
 
 export function peerLine(card: Card): string {
   if (card.peerN === 1 && card.peerShare !== null) return `Another team used this ability here once, from ${card.peerShare ? 'this spot too' : 'another spot'}.`
   return card.peerShare === null
     ? 'No other team used this ability here.'
-    : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN.toLocaleString('en-US')} casts.`
+    : `Of ${card.peerN.toLocaleString('en-US')} casts by other teams, ${roundHalfEven(100 * card.peerShare)}% start here.`
 }
 
 /** How many rounds the top spot keeps, at the lowest, when the grid lines move. A plain "it holds" would hide that 31 rounds can become 24. */
@@ -418,14 +418,19 @@ export function cellLabels(keys: string[], names: string[]): Record<string, stri
   }
   const labels: Record<string, string> = {}
   for (const [name, cells] of groups) {
-    const [[ax, ay], second] = cells.sort((a, b) => a[1] - b[1] || a[0] - b[0])
+    // The map is drawn turned: a higher first number is higher on the screen, a higher second number is further right (cellRect).
+    const [[ax], second] = cells.sort((a, b) => b[0] - a[0] || a[1] - b[1])
     const words = !second ? [name]
       : cells.length > 2 ? cells.map((_, i) => `${name} (${i + 1})`)
-      : ay !== second[1] ? [`${name} (upper)`, `${name} (lower)`]
-      : ax < second[0] ? [`${name} (left)`, `${name} (right)`] : [name]
+      : ax !== second[0] ? [`${name} (upper)`, `${name} (lower)`] : [`${name} (left)`, `${name} (right)`]
     cells.forEach((cell, i) => { labels[cellKey(cell)] = words[i] })
   }
   return labels
+}
+
+/** Says what the number behind a name means, when a map has one. */
+export function labelNote(labels: Record<string, string>): string {
+  return Object.values(labels).some((name) => / \(\d+\)$/.test(name)) ? ' Cells that share a name carry a number, counted from the top.' : ''
 }
 
 export function varyChoices(card: Card, names: string[]): {

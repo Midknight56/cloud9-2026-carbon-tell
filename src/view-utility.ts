@@ -6,6 +6,7 @@ import {
   evidenceRows,
   filterCasts,
   headline,
+  labelNote,
   peerLine,
   tallyCasts,
   title,
@@ -41,7 +42,7 @@ function renderEvidence(card: Card, filters: Filters, key: string, callout: stri
   if (!rows.length) return `<section id="evidence" class="evidence"><h2>Rounds behind ${html(callout)}</h2><p>No round starts here${Object.values(filters).some((value) => value !== undefined) ? ' with these filters' : ''}.</p></section>`
   return `<section id="evidence" class="evidence">
     <h2>Rounds behind ${html(callout)}</h2>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}. Start: seconds after the barriers open.</caption>
       <thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start</th></tr></thead>
       <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))} s</td></tr>`).join('')}</tbody>
     </table></div>
@@ -61,7 +62,7 @@ function renderVary(card: Card, names: string[], state: State): string {
       return `<div class="note"><p><strong>START ${index + 1}</strong> · ${fixed ? 'YOUR CHOICE' : 'PLANNED'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Change the spot</label><select id="rep${index}"><option value="">As planned</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`
     }).join('')
     const why = Object.keys(state.manual).length ? '' : planNote(plan.plan, labels)
-    return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>${shareLine(counts, plan.map)} Check each spot in practice.</p></section>`
+    return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>${shareLine(counts, plan.map)} Check each spot in practice, and mix the order.</p></section>`
   } catch (error) {
     if (error instanceof RangeError) {
       return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><p>Could not plan these starts.</p></section>`
@@ -140,7 +141,7 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
     <div class="map-column">
       <figure id="map-panel" class="map-sheet" tabindex="0">
         ${svg}
-        <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Orange circles: ${html(card.team)}. Dashed blue rings: other teams. White box: top spot. A circle is where the player stood, not where the ability landed.</figcaption>
+        <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Orange circles: ${html(card.team)}. Dashed blue rings: other teams. White box: top spot. A circle is where the player stood, not where the ability landed.${labelNote(labels)}</figcaption>
       </figure>
       <label class="peer-toggle"><input id="peers" type="checkbox" ${state.peers ? 'checked' : ''}> Compare with other teams</label>
       <section class="cell-section" aria-labelledby="cell-heading">

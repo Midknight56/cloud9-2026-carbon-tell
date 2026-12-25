@@ -86,7 +86,7 @@ export function renderOperator(state: State, ctx: OperatorContext): string {
         <section><h3>Who holds it</h3><div class="operator-bars">${profile.holders.map(([agent, count]) => bar(title(agent), count, maxHolder, `${rounds(count)} ${count === 1 ? 'round' : 'rounds'}`)).join('') || '<p>No holders recorded.</p>'}</div>${profile.holderPlayers ? `<p>${holderLine(profile.holderPlayers)}</p>` : ''}</section>
         <section><h3>When the kills come</h3><div class="operator-bars">${operatorTimingBars(profile).map(({ label, n }) => bar(label, n, maxTiming, `${rounds(n)} ${n === 1 ? 'kill' : 'kills'}`)).join('')}</div></section>
         <section><h3>Opening picks</h3><p>${openingPicks} opened with an Operator kill.</p></section>
-        <section><h3>Against them</h3><p>${rounds(profile.killsAgainst)} Operator ${profile.killsAgainst === 1 ? 'kill' : 'kills'} against this team.</p></section>
+        <section><h3>Against them</h3><p>${rounds(profile.killsAgainst)} ${profile.killsAgainst === 1 ? 'kill' : 'kills'} by a rival Operator, in all ${rounds(profile.rounds)} rounds.</p></section>
         ${ctx.isCloud9 ? '' : `<p class="counter">${html(operatorCounter(profile))}</p>`}
       </article>
       ${renderRounds(profile)}

@@ -45,10 +45,14 @@ export function planText(plan, labels) {
 }
 /** What the planned starts do to the spot that stands out most, as a share of all starts. */
 export function shareLine(before, after) {
-    const top = (uses) => roundHalfEven((100 * Math.max(...Object.values(uses))) / Object.values(uses).reduce((sum, n) => sum + n, 0));
-    return top(after) < top(before)
-        ? `After these four, the top spot falls from ${top(before)}% to ${top(after)}% of all starts.`
-        : `After these four, the top spot holds ${top(after)}% of all starts.`;
+    const top = (uses) => {
+        const most = Math.max(...Object.values(uses));
+        const all = Object.values(uses).reduce((sum, n) => sum + n, 0);
+        return { share: roundHalfEven((100 * most) / all), text: `${most} of ${all} (${roundHalfEven((100 * most) / all)}%)` };
+    };
+    return top(after).share < top(before).share
+        ? `With these four starts, the top spot falls from ${top(before).text} to ${top(after).text}.`
+        : `With these four starts, the top spot holds ${top(after).text}.`;
 }
 /** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */
 export function planNote(plan, labels) {

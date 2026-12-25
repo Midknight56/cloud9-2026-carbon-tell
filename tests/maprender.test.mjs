@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { cellKeyAt, cellRect, esc, mapSvg, toScreen } from '../web/maprender.js'
+import { cellLabels } from '../web/model.js'
 
 const emptyEntry = {
   bounds: {},
@@ -161,4 +162,32 @@ test('mapSvg draws the Operator look: a dark floor of tiles, orange marks, blue 
   assert.match(svg, /#8fb4ff/i, 'blue for kills against')
   assert.equal((svg.match(/class="t\d+"/g) ?? []).length, 2, 'one path per brightness step, two steps here')
   assert.match(svg, /stroke-linejoin="round"/, 'tile corners are rounded')
+})
+
+test('the names of cells that share a callout agree with the drawn map, on every map', async () => {
+  const maps = JSON.parse(await readFile(new URL('../public-data/maps.json', import.meta.url), 'utf8'))
+  let pairs = 0
+  let numbered = 0
+  for (const [map, { cellNames }] of Object.entries(maps.maps ?? maps)) {
+    const groups = new Map()
+    cellNames.forEach((name, i) => { if (name) groups.set(name, [...(groups.get(name) ?? []), [i % 12, Math.floor(i / 12)]]) })
+    for (const [name, cells] of groups) {
+      const place = (cell) => cellRect(...cell, 1200)
+      for (const a of cells) for (const b of cells) {
+        if (a === b) continue
+        const label = cellLabels([a.join(','), b.join(',')], cellNames)[a.join(',')]
+        const [p, q] = [place(a), place(b)]
+        const word = p.y < q.y ? 'upper' : p.y > q.y ? 'lower' : p.x < q.x ? 'left' : 'right'
+        assert.equal(label, `${name} (${word})`, `${map} ${a} beside ${b}`)
+        pairs += 1
+      }
+      if (cells.length > 2) {
+        const labels = cellLabels(cells.map((cell) => cell.join(',')), cellNames)
+        const order = [...cells].sort((a, b) => place(a).y - place(b).y || place(a).x - place(b).x).map((cell) => labels[cell.join(',')])
+        assert.deepEqual(order, cells.map((_, i) => `${name} (${i + 1})`), `${map}: ${name} counts from the top`)
+        numbered += 1
+      }
+    }
+  }
+  assert.ok(pairs > 1000 && numbered > 20, `${pairs} pairs and ${numbered} numbered names checked`)
 })

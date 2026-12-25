@@ -97,6 +97,7 @@ test('the Operator page writes one round as one round, and says who made each ki
   assert.match(view, /<b>1<\/b><span>Round with an Operator<\/span>/)
   assert.match(view, /<b>1<\/b><span>Opening pick<\/span>/)
   assert.match(view, /<b>1<\/b><span>Kill against them<\/span>/)
+  assert.match(view, /<h3>Against them<\/h3><p>1 kill by a rival Operator, in all \d+ rounds\.<\/p>/, 'the count says which rounds it covers')
   assert.match(view, /<th>Operator kills<\/th>/)
   assert.match(view, /<td>4<\/td><td>2 by them<\/td>/)
   assert.match(view, /<td>9<\/td><td>1 against them<\/td>/)
@@ -180,9 +181,9 @@ test('opLines converts normalized coordinates and caps the result at 400', () =>
 })
 
 test('a plan says what it does to the top spot, as a share of all starts', () => {
-  assert.equal(shareLine({ a: 31, b: 14, c: 8 }, { a: 31, b: 14, c: 12 }), 'After these four, the top spot falls from 58% to 54% of all starts.')
+  assert.equal(shareLine({ a: 31, b: 14, c: 8 }, { a: 31, b: 14, c: 12 }), 'With these four starts, the top spot falls from 31 of 53 (58%) to 31 of 57 (54%).')
   // One other spot takes all four starts and passes the old top spot: nothing falls, so the line does not say so.
-  assert.equal(shareLine({ a: 3, b: 2 }, { a: 3, b: 6 }), 'After these four, the top spot holds 67% of all starts.')
+  assert.equal(shareLine({ a: 3, b: 2 }, { a: 3, b: 6 }), 'With these four starts, the top spot holds 6 of 9 (67%).')
 })
 
 test('planText produces one labeled line per start', () => {
