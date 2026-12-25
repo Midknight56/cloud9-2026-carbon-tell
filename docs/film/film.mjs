@@ -38,9 +38,9 @@ async function choose(selector, value) {
 }
 
 await beat('After a loss in 2024, NRG\'s head coach said: "It just kind of felt like <b>they knew everything</b>."', async () => { await openScene(film, scene('story')) })
-await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. It finds habits that cost hours of <b>scrubbing through footage by hand</b>.', async () => {
+await beat('For <b>Cloud9 VALORANT coaches</b>, finding such habits means hours of <b>scrubbing through footage by hand</b>. Carbon Tell does it from the match data.', async () => {
   await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.5); await moveTo(film, '#lead h1.finding', 1200, -250, 30)
-})
+}, 9.4)
 await beat('This one is our own. On Lotus attack, Cloud9 GC starts Fade\'s Haunt at C Lobby in <b>31 rounds of 53</b>.', async () => { await zoomTo(film, '#lead', 1.3, 1100, 0.34, 'left'); await moveTo(film, '#lead h1.finding', 1000, 120, 34) })
 await beat('On the map, orange circles are <b>where Cloud9 GC players stood</b>. Dashed blue rings are other teams.', async () => {
   await zoomOut(film, 500); await show(film, 'figure#map-panel', 900, 40); await zoomTo(film, 'figure#map-panel', 1.2, 700, 0.5); await moveTo(film, 'svg rect.leader >> nth=0', 900); await sleep(1.4); await moveTo(film, 'figure#map-panel svg circle >> nth=1', 1000)
@@ -70,12 +70,12 @@ await beat('For our own team, <b>Vary it</b> plans the next four starts on other
 await beat('One page prints as a <b>scouting sheet</b>: the map, the plan, and the rounds to open on film.', async () => {
   await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.45; document.body.style.padding = '22px 30px' }); await sleep(3.6); await page.evaluate(() => window.__film.scrollTo(document.documentElement.scrollHeight - innerHeight, 1300)); await sleep(2.6)
 }, 8.4)
-await beat('We checked <b>417 rounds against public match pages</b>. Every winner, side and agent matched. Three round endings differ.', async () => {
+await beat('Public match pages hold the same <b>417 rounds</b>. Winner, side and agents agree <b>in all of them</b>. Three round endings differ.', async () => {
   await page.emulateMedia({ media: 'screen' }); await openScene(film, scene('outside'))
 })
-await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> found a fault our tests had missed.', async () => { await openScene(film, scene('tools')) })
+await beat('<b>Junie</b> got 13 task files, and 12 of them ask for the test first. <b>PyCharm</b> finds 0 problems now. Then <b>JetBrains Air</b> found a fault in 3 minutes.', async () => { await openScene(film, scene('tools')) }, 10.7)
 await beat('This card counts 7 rounds, but its list showed <b>only 6</b>. A start on a cell border fell into the next cell.', async () => { await openScene(film, scene('fault')) }, 8.6)
-await beat('It was on 166 cards. A new test failed. After the fix it passes, and <b>all 7 rounds</b> are listed.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.2)
+await beat('It was on 166 cards. We wrote a test that failed. With the fix it passes, and <b>all 7 rounds</b> are listed.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.2)
 await beat('Carbon Tell lets a coach read an opponent <b>the way the opponent can read you</b>.', async () => {
   await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.6); await zoomTo(film, 'header.top', 1.4, 1100, 0.12, 'left'); await moveTo(film, 'p.tagline', 1000, 0, 16)
 })
