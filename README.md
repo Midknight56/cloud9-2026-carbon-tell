@@ -2,7 +2,7 @@
 
 In 2024, at VCT Americas, the VALORANT team NRG lost to Leviatán on both maps and won only eight rounds. NRG had practiced a push through its own smoke. Leviatán read it and punished it. A reporter asked NRG's head coach, Chet Singh, what went wrong. "It just kind of felt like they knew everything," he said. For the next days, he wanted his team to look at itself first. ([Strafe interview with Chet Singh](https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited))
 
-Carbon Tell is for VALORANT coaches and analysts. It draws each map from 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
+Carbon Tell is for VALORANT coaches and analysts. It draws its maps from the player positions in 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
 ![A real habit of Cloud9 GC on the Lotus map](docs/evidence/0.5.0/main-screen-1920.png)
 
@@ -19,7 +19,7 @@ Other teams use this spot in 12% of 1,135 casts.
 
 **Quality of the Idea**. Carbon Tell asks where an opponent starts each ability and how much of the count at that spot is left when the grid lines move half a cell. The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages: all 417 round winners and sides matched.
 
-**Presentation**. The headline leads with a finding, and the [one page sheet](web/view-sheet.js) makes the study easy to carry. The [package test](tests/test_package.py) checks every page asset link and JavaScript import in the release archive.
+**Presentation**. The headline leads with a finding, and the [one page sheet](web/view-sheet.js) makes the study easy to carry. The [package test](tests/test_package.py) checks that each file that the page links to, and each JavaScript file that another one imports, is in the release archive.
 
 ## Try it
 
@@ -89,6 +89,6 @@ See the [data notice](public-data/DATA-NOTICE.md) for the source and what the pu
 
 ## Tools
 
-Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of every tool run is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).
+Built in PyCharm and WebStorm, with the Junie coding agent and JetBrains Air. The log of the tool runs is [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md). The workflow story is [AI_SHOWCASE.md](AI_SHOWCASE.md). The fault hunt in Air is in [docs/AIR-FAULT-HUNT.md](docs/AIR-FAULT-HUNT.md).
 
 [MIT license](LICENSE) · [Source and rights](THIRD-PARTY-NOTICES.md)

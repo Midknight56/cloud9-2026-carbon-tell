@@ -6,7 +6,7 @@ Version 0.3.1 showed a grid with no map under it and only Cloud9 as the subject.
 
 ## How the work was divided
 
-Each piece was a small task file in [docs/tasks](docs/tasks) with its failing test named first. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff, ran the tests, then ran a Junie review. The lead fixed small faults without Junie. Those rows are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
+Each coding job was a small task file in [docs/tasks](docs/tasks). It names the tests to write first. Only the release task does not. The Junie coding agent (Junie Lite) wrote the code. The lead read each diff and ran the tests. Junie then reviewed the changes in 7 runs. The lead fixed small faults without Junie. Those rows are marked "lane lead, by hand" in the [tool log](docs/JETBRAINS-LOG.md).
 
 | Piece | Tool |
 | --- | --- |
@@ -17,7 +17,7 @@ Each piece was a small task file in [docs/tasks](docs/tasks) with its failing te
 | Fault hunt on the finished code | JetBrains Air, 1 run of 3 minutes |
 | Code checks on the final code | PyCharm 2026.3.1 on `analysis`, WebStorm 2026.3.1 on `src` |
 
-Junie ran 13 tasks for 74.5 minutes and 7 reviews for 14.0 minutes. The log has one row for every run.
+Junie ran 13 tasks for 74.5 minutes and 7 reviews for 14.0 minutes. The log has a row for each of these runs.
 
 ## One real problem, and the fix
 
