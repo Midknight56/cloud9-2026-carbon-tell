@@ -1,75 +1,75 @@
 1
-00:00:00,194 --> 00:00:09,194
+00:00:00,171 --> 00:00:09,179
 After a loss in 2024, NRG's head coach said: "It just kind of felt like they knew everything."
 
 2
-00:00:09,244 --> 00:00:18,696
+00:00:09,229 --> 00:00:18,681
 Carbon Tell is for Cloud9 VALORANT coaches. It finds habits that cost hours of scrubbing through footage by hand.
 
 3
-00:00:18,746 --> 00:00:29,091
+00:00:18,731 --> 00:00:29,076
 This one is our own. On Lotus attack, Cloud9 GC starts Fade's Haunt at C Lobby in 31 rounds of 53.
 
 4
-00:00:29,141 --> 00:00:36,815
-On the map, orange circles are Cloud9 GC. Dashed blue rings are all other teams.
+00:00:29,126 --> 00:00:37,686
+On the map, orange circles are where Cloud9 GC players stood. Dashed blue rings are other teams.
 
 5
-00:00:36,865 --> 00:00:48,095
-Other teams start it there in only 12 percent of casts. Solid means: the lead holds when the grid moves half a cell.
+00:00:37,736 --> 00:00:48,084
+Other teams start it there in only 12 percent of casts. Solid means: the count holds when the grid lines move.
 
 6
-00:00:48,145 --> 00:00:57,159
-Fade's Prowler is marked fragile: that spot sits on a cell border, so check the cells beside it.
+00:00:48,134 --> 00:00:57,138
+Fade's Prowler is marked fragile: that spot sits on a grid line, so check the cells beside it.
 
 7
-00:00:57,209 --> 00:01:06,167
+00:00:57,188 --> 00:01:06,148
 Pick any cell to see its rounds: date, opponent, game and round.
 
 8
-00:01:06,217 --> 00:01:11,665
+00:01:06,198 --> 00:01:11,655
 Now scout an opponent. Pick any team. Here, KRÜ Esports.
 
 9
-00:01:11,715 --> 00:01:19,393
-The counter line is built from numbers only: where to expect the ability, and when.
+00:01:11,705 --> 00:01:18,934
+The counter line is built from numbers only: where the player stands, and when.
 
 10
-00:01:19,443 --> 00:01:28,399
+00:01:18,984 --> 00:01:27,939
 Filter by map, agent and ability, or by the first ten seconds of the round.
 
 11
-00:01:28,449 --> 00:01:39,231
+00:01:27,989 --> 00:01:38,781
 The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.
 
 12
-00:01:39,281 --> 00:01:47,391
+00:01:38,831 --> 00:01:46,951
 Its Operator kills are on the map. Each line runs from the shooter to the target.
 
 13
-00:01:47,441 --> 00:01:56,395
-For our own team, Vary it spreads the next four starts over spots already used.
+00:01:47,001 --> 00:01:57,957
+For our own team, Vary it plans the next four starts on other spots, so one spot stands out less.
 
 14
-00:01:56,445 --> 00:02:02,007
-One page prints as a scouting sheet.
+00:01:58,007 --> 00:02:06,357
+One page prints as a scouting sheet: the map, the plan, and the rounds to open on film.
 
 15
-00:02:02,057 --> 00:02:14,623
-We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 kill totals. Three round endings differ, and are listed.
+00:02:06,407 --> 00:02:15,417
+We checked 417 rounds against public match pages. Every winner, side and agent matched. Three round endings differ.
 
 16
-00:02:14,673 --> 00:02:25,464
+00:02:15,467 --> 00:02:26,258
 Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air found a fault our tests had missed.
 
 17
-00:02:25,514 --> 00:02:34,066
+00:02:26,308 --> 00:02:34,868
 This card counts 7 rounds, but its list showed only 6. A start on a cell border fell into the next cell.
 
 18
-00:02:34,116 --> 00:02:42,265
+00:02:34,918 --> 00:02:43,078
 It was on 166 cards. A new test failed. After the fix it passes, and all 7 rounds are listed.
 
 19
-00:02:42,315 --> 00:02:51,201
+00:02:43,128 --> 00:02:52,012
 Carbon Tell lets a coach read an opponent the way the opponent can read you.

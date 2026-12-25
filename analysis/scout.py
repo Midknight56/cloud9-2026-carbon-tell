@@ -114,8 +114,8 @@ def utility_cards(rounds, names, min_casts=8, min_series=2):
         ]
 
         peer_counts = grid(peer_points)
-        # Solid: moving the grid edge by half a cell keeps at least three
-        # quarters of the lead. Otherwise, the spot sits on a cell border.
+        # Solid: with the grid lines moved by half a cell, the biggest count keeps
+        # at least three quarters of the lead. Otherwise, the spot sits on a grid line.
         floor = shift_floor(team_points)
         badge = "solid" if floor >= 0.75 * share else "fragile"
         peer_share = peer_counts[leader] / len(peer_points) if peer_points else None

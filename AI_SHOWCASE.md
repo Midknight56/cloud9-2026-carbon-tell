@@ -21,7 +21,7 @@ Junie ran 13 tasks for 74.5 minutes and 7 reviews for 14.0 minutes. The log has 
 
 ## One real problem, and the fix
 
-The old grid shift check marked 4,772 of 4,820 scouting cards "fragile", so the badge told a coach nothing. The new rule moves the grid edge half a cell four ways and calls a card solid when its lead keeps three quarters of its size. Now 3,743 cards are solid and 1,077 are fragile. The rule has its own tests.
+The old grid shift check marked 4,772 of 4,820 scouting cards "fragile", so the badge told a coach nothing. The new rule counts again with the grid lines moved half a cell (sideways, down, and both) and calls a card solid when the biggest count stays at least three quarters as big each time. Now 3,743 cards are solid and 1,077 are fragile. The rule has its own tests.
 
 ## A fault hunt with JetBrains Air
 

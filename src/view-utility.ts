@@ -13,7 +13,7 @@ import {
 } from './model.js'
 import { allocate } from './allocation.js'
 import { cellKeyAt, esc, mapSvg } from './maprender.js'
-import { keepWhole, planNote } from './parts.js'
+import { keepWhole, planNote, shareLine } from './parts.js'
 import { applyCardFilters, filterWords, type State } from './state.js'
 
 export interface UtilityContext {
@@ -51,20 +51,20 @@ function renderEvidence(card: Card, filters: Filters, key: string, callout: stri
 function renderVary(card: Card, names: string[], state: State): string {
   const { counts, choices, labels } = varyChoices(card, names)
   if (!choices.length) {
-    return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No spot with another name has two rounds yet. Nothing to vary.</p></section>`
+    return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><p>No other named spot away from the spawn has two rounds yet. Nothing to vary.</p></section>`
   }
 
   try {
     const plan = allocate(counts, choices, 4, state.manual)
     const notes = plan.plan.map((spot, index) => {
       const fixed = state.manual[index] !== undefined
-      return `<div class="note"><p><strong>REP ${index + 1}</strong> · ${fixed ? 'FIXED' : 'AUTO'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Practice spot</label><select id="rep${index}"><option value="">Auto</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>Set ${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`
+      return `<div class="note"><p><strong>START ${index + 1}</strong> · ${fixed ? 'YOUR CHOICE' : 'PLANNED'}</p><p>${html(labels[spot] || 'Unknown spot')}</p><label for="rep${index}">Change the spot</label><select id="rep${index}"><option value="">As planned</option>${choices.map((choice) => `<option value="${html(choice)}" ${state.manual[index] === choice ? 'selected' : ''}>${html(labels[choice] || 'Unknown spot')}</option>`).join('')}</select></div>`
     }).join('')
     const why = Object.keys(state.manual).length ? '' : planNote(plan.plan, labels)
-    return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>After this plan, the most used spot has ${plan.max.toLocaleString('en-US')} uses. Check each spot in practice.</p></section>`
+    return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><div class="notes">${notes}</div>${why && `<p>${html(why)}</p>`}<p>${shareLine(counts, plan.map)} Check each spot in practice.</p></section>`
   } catch (error) {
     if (error instanceof RangeError) {
-      return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>Could not plan these starts.</p></section>`
+      return `<section id="vary" class="vary"><h3>Vary it</h3><p>A plan for the next four starts, on spots you already use, so one spot stands out less.</p><p>Could not plan these starts.</p></section>`
     }
     throw error
   }
@@ -140,7 +140,7 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
     <div class="map-column">
       <figure id="map-panel" class="map-sheet" tabindex="0">
         ${svg}
-        <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Orange circles: ${html(card.team)}. Dashed blue rings: other teams. White box: leading spot.</figcaption>
+        <figcaption>${html(card.map[0].toUpperCase() + card.map.slice(1))} ${html(card.side)}. Orange circles: ${html(card.team)}. Dashed blue rings: other teams. White box: top spot. A circle is where the player stood, not where the ability landed.</figcaption>
       </figure>
       <label class="peer-toggle"><input id="peers" type="checkbox" ${state.peers ? 'checked' : ''}> Compare with other teams</label>
       <section class="cell-section" aria-labelledby="cell-heading">

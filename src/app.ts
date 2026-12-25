@@ -121,8 +121,8 @@ function selectField(
   options: { value: string; label: string; cards: number }[],
   value: string | null,
 ): string {
-  return `<label class="picker" for="${id}"><span>${label} · cards</span><select id="${id}"><option value="">${emptyLabel}</option>${options.map((option) =>
-    `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} · ${esc(option.cards)}</option>`,
+  return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}" title="The number in brackets counts the cards"><option value="">${emptyLabel}</option>${options.map((option) =>
+    `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} (${esc(option.cards)})</option>`,
   ).join('')}</select></label>`
 }
 
@@ -150,8 +150,8 @@ function moreFilterSelect(
   items: { value: string; n: number }[],
 ): string {
   const any = id === 'patch' ? 'Any patch' : 'Any opponent'
-  return `<label class="picker" for="${id}"><span>${label} · rounds</span><select id="${id}"><option value="">${any}</option>${items.map(({ value, n }) =>
-    `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} · ${n}</option>`,
+  return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}" title="The number in brackets counts the rounds"><option value="">${any}</option>${items.map(({ value, n }) =>
+    `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} (${n})</option>`,
   ).join('')}</select></label>`
 }
 

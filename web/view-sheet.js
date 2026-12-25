@@ -10,7 +10,7 @@ const countOf = (value, noun) => `${number(value)} ${noun}${value === 1 ? '' : '
 function utilityPlan(card, names, state) {
     const { counts, choices, labels } = varyChoices(card, names);
     if (!choices.length)
-        return 'No spot with another name has two rounds yet. Nothing to vary.';
+        return 'No other named spot away from the spawn has two rounds yet. Nothing to vary.';
     try {
         const { plan } = allocate(counts, choices, 4, state.manual);
         const note = Object.keys(state.manual).length ? '' : planNote(plan, labels);
@@ -63,7 +63,7 @@ function utilitySheet(state, ctx) {
     const names = map?.cellNames ?? [];
     const spot = key ? ` behind ${html(cellLabels(Object.keys(tally.cells), names)[key] || cellName(key, names))}` : '';
     const listed = evidence.length < rows.length ? `The first ${number(evidence.length)} of ${number(rows.length)} rounds` : countOf(rows.length, 'round');
-    return `<h2>${html(headline(card, tally))}</h2>${filter}<p class="badge">${words ? 'All rounds. ' : ''}${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${listed}${spot}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))} s</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`;
+    return `<h2>${html(headline(card, tally))}</h2>${filter}<p class="badge">${words ? 'All rounds. ' : ''}${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>A circle is where the player stood. Its number counts the rounds, no number means one. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${listed}${spot}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))} s</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`;
 }
 function operatorSheet(state, ctx) {
     const profile = operatorProfile(state, ctx.team);
@@ -90,10 +90,10 @@ export function renderSheet(state, ctx) {
 export function renderMethod(ctx) {
     const report = reportLines(ctx.index.report).map(([words, count]) => `<li>${html(words)}: ${number(count)}</li>`).join('');
     return `<details id="method" class="method"><summary>How to read this</summary><dl>
-    <dt>First casts</dt><dd>We take the first time a player uses an ability in the first 20 seconds of a round and where they stood.</dd>
-    <dt>The grid</dt><dd>The map is cut into 12 by 12 cells; a cell is named by its nearest callout.</dd>
+    <dt>First casts</dt><dd>We take the first time a player uses an ability in the first 20 seconds after the barriers open. The spot is where the player stood, not where the ability landed.</dd>
+    <dt>The grid</dt><dd>The map is cut into 12 by 12 cells. A cell has the name of the nearest place that players call out. When cells share a name, a number or a side tells them apart, as in B Pillars (2).</dd>
     <dt>Other teams</dt><dd>Dashed rings show where all other teams start the same ability.</dd>
-    <dt>Solid or fragile</dt><dd>We move the grid edge by half a cell four ways; solid means the lead keeps at least three quarters of its size.</dd>
+    <dt>Solid or fragile</dt><dd>A grid line can cut one group of starts in two. So we count again with the lines moved half a cell: sideways, down, and both. Solid: the biggest count stays at least three quarters as big each time. Fragile: it does not.</dd>
     <dt>Operator</dt><dd>A round counts when a player holds an Operator when freeze time ends; kills come from the feed with both positions.</dd>
     <dt>What we left out</dt><dd>Overtime rounds and rounds without a clean feed are not counted.<ul>${report}</ul></dd>
     <dt>Limits</dt><dd>A habit is a lead, not a rule. Teams change between patches. Check the rounds on film. <a href="public-data/DATA-NOTICE.md">Data notice</a></dd>

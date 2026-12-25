@@ -178,10 +178,10 @@ test('peer and badge wording follows the card values', () => {
   assert.equal(peerLine(makeCard({ peerN: 1135 })), 'Other teams use this spot in 25% of 1,135 casts.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 0 })), 'Another team used this ability here once, from another spot.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 1 })), 'Another team used this ability here once, from this spot too.')
-  assert.equal(badgeText(card), 'Solid: the lead holds when the grid edge moves half a cell.')
+  assert.equal(badgeText(card), 'Solid: the count holds when the grid lines move half a cell.')
   assert.equal(
     badgeText(makeCard({ badge: 'fragile' })),
-    'Fragile: the spot sits on a cell border. Check the neighbour cells.',
+    'Fragile: the spot sits on a grid line. Check the cells beside it too.',
   )
   assert.equal(
     peerLine(makeCard({ peerShare: null })),
@@ -233,19 +233,27 @@ test('varyChoices gives each named spot once, never the leading name, and has no
   assert.deepEqual(choices, ['1,1', '4,4', '6,6', '7,7'])
 })
 
-test('cardOptions cascades from the other selected fields', () => {
+test('a plan never sends a player to the spawn, because a start there says little', () => {
+  const spots = Array.from({ length: 144 }, (_, i) => `Callout ${i}`)
+  for (const [x, y, name] of [[2, 3, 'A Site'], [1, 1, 'Attacker Spawn'], [4, 4, 'B Site'], [6, 6, 'Defender Spawn']]) spots[y * 12 + x] = name
+  const card = makeCard({ cells: [[2, 3, 9], [1, 1, 5], [4, 4, 2], [6, 6, 2]] })
+  assert.deepEqual(varyChoices(card, spots).choices, ['4,4'])
+  assert.deepEqual(varyChoices({ ...card, cells: [[2, 3, 9], [1, 1, 5]] }, spots).choices, [])
+})
+
+test('each menu follows the menus before it, so another map, side or agent is one pick away', () => {
   const cards = [
     makeCard({ map: 'lotus', side: 'attack', agent: 'kay/o', ability: 'flash', abilityName: 'Flashpoint' }),
     makeCard({ map: 'haven', side: 'attack', agent: 'kay/o', ability: 'knife', abilityName: 'Blade Storm' }),
     makeCard({ map: 'lotus', side: 'defence', agent: 'omen', ability: 'smoke', abilityName: 'Dark Cover' }),
     makeCard({ map: 'lotus', side: 'attack', agent: 'omen', ability: 'smoke', abilityName: 'Dark Cover' }),
   ]
-  const options = cardOptions(cards, { map: 'lotus', side: 'attack', agent: 'kay/o' })
+  const options = cardOptions(cards, { map: 'lotus', side: 'attack', agent: 'kay/o', ability: 'flash' })
   assert.deepEqual(options.ability, [{ value: 'flash', label: 'Flashpoint', cards: 1 }])
-  assert.deepEqual(options.map.map(({ value, cards: count }) => [value, count]), [
-    ['haven', 1],
-    ['lotus', 1],
-  ])
+  const counted = (field) => options[field].map(({ value, cards: count }) => [value, count])
+  assert.deepEqual(counted('map'), [['lotus', 3], ['haven', 1]])
+  assert.deepEqual(counted('side'), [['attack', 2], ['defence', 1]])
+  assert.deepEqual(counted('agent'), [['kay/o', 1], ['omen', 1]])
   assert.deepEqual(cardOptions(cards, { map: 'lotus' }).ability.map(({ label }) => label), [
     'Dark Cover',
     'Flashpoint',

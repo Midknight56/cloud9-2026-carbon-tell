@@ -1,4 +1,4 @@
-import { title } from './model.js';
+import { roundHalfEven, title } from './model.js';
 /** For text that is already escaped: a line break must not part a count such as "25 of 48" or "(33 rounds)". */
 export function keepWhole(html) {
     return html.replace(/\(\d[\d,]* [a-z]+\)|\d[\d,]*%? of \d[\d,]*/g, '<span class="keep">$&</span>');
@@ -41,7 +41,14 @@ export function opLines(profile) {
     }));
 }
 export function planText(plan, labels) {
-    return plan.map((spot, index) => `Rep ${index + 1}: ${labels[spot] || spot}`).join('\n');
+    return plan.map((spot, index) => `Start ${index + 1}: ${labels[spot] || spot}`).join('\n');
+}
+/** What the planned starts do to the spot that stands out most, as a share of all starts. */
+export function shareLine(before, after) {
+    const top = (uses) => roundHalfEven((100 * Math.max(...Object.values(uses))) / Object.values(uses).reduce((sum, n) => sum + n, 0));
+    return top(after) < top(before)
+        ? `The top spot falls from ${top(before)}% to ${top(after)}% of all starts.`
+        : `The top spot then holds ${top(after)}% of all starts.`;
 }
 /** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */
 export function planNote(plan, labels) {

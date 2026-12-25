@@ -92,7 +92,7 @@ function groupedTeams() {
     return [...groups.entries()].map(([groupName, entries]) => `<optgroup label="${esc(groupName)}">${entries.map((entry) => `<option value="${esc(entry.slug)}" ${entry.slug === state.slug ? 'selected' : ''}>${esc(entry.label)}</option>`).join('')}</optgroup>`).join('');
 }
 function selectField(id, label, emptyLabel, options, value) {
-    return `<label class="picker" for="${id}"><span>${label} · cards</span><select id="${id}"><option value="">${emptyLabel}</option>${options.map((option) => `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} · ${esc(option.cards)}</option>`).join('')}</select></label>`;
+    return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}" title="The number in brackets counts the cards"><option value="">${emptyLabel}</option>${options.map((option) => `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} (${esc(option.cards)})</option>`).join('')}</select></label>`;
 }
 /** The rounds behind each choice of one filter. The other filter counts too, so no pair of choices ends in an empty card. */
 function roundCounts(cards, field) {
@@ -113,7 +113,7 @@ function roundCounts(cards, field) {
 }
 function moreFilterSelect(id, label, current, items) {
     const any = id === 'patch' ? 'Any patch' : 'Any opponent';
-    return `<label class="picker" for="${id}"><span>${label} · rounds</span><select id="${id}"><option value="">${any}</option>${items.map(({ value, n }) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} · ${n}</option>`).join('')}</select></label>`;
+    return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}" title="The number in brackets counts the rounds"><option value="">${any}</option>${items.map(({ value, n }) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} (${n})</option>`).join('')}</select></label>`;
 }
 function render(source) {
     const operatorSelectionChanged = normalizeOperatorSelection();

@@ -17,7 +17,7 @@ Other teams use this spot in 12% of 1,135 casts.
 
 **Potential Impact**. The [Cloud9 team data](public-data/teams/cloud9.json) records Jett in 57 rounds with an Operator, Raze in 13, Yoru in 13 and Neon in 7. The [Operator view](web/view-operator.js) shows holders, kills and positions for coaches to inspect.
 
-**Quality of the Idea**. Carbon Tell asks where an opponent starts each ability and whether that lead holds when the grid moves half a cell four ways. The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages: all 417 round winners and sides matched.
+**Quality of the Idea**. Carbon Tell asks where an opponent starts each ability and whether the count at that spot holds when the grid lines move half a cell. The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages: all 417 round winners and sides matched.
 
 **Presentation**. The headline leads with a finding, and the [one page sheet](web/view-sheet.js) makes the study easy to carry. The [package test](tests/test_package.py) checks every page asset link and JavaScript import in the release archive.
 
@@ -33,7 +33,7 @@ Then open [http://127.0.0.1:9182/](http://127.0.0.1:9182/). The page loads the c
 
 ## What it does
 
-Pick a team to see where each ability starts on a map drawn from match positions. Compare those starts with all other teams. Switch to the Operator lens to inspect holder rounds, kills and positions. For our teams, make a Vary it card from observed starts. Print a one page sheet.
+Pick a team to see where its players stand when they start each ability, on a map drawn from match positions. Compare those starts with all other teams. Switch to the Operator lens to inspect holder rounds, kills and positions. For our teams, "Vary it" plans the next four starts on spots that the team already uses. Print a one page sheet.
 
 ## Rebuild the data
 
@@ -49,7 +49,7 @@ This writes the public index, map positions and per team scouting cards under `p
 
 ## Solid or fragile
 
-The grid edge moves half a cell four ways. A card is solid when its leading spot keeps at least three quarters of its size through those shifts. The team files contain 3,743 solid cards and 1,077 fragile cards.
+A grid line can cut one group of starts in two. So the tool counts again with the lines moved half a cell: sideways, down, and both. A card is solid when the biggest count stays at least three quarters as big each time. The team files contain 3,743 solid cards and 1,077 fragile cards.
 
 ## Checked against an outside record
 

@@ -1,5 +1,5 @@
 import type { MapLine } from './maprender.js'
-import { title, type Profile } from './model.js'
+import { roundHalfEven, title, type Profile } from './model.js'
 
 /** For text that is already escaped: a line break must not part a count such as "25 of 48" or "(33 rounds)". */
 export function keepWhole(html: string): string {
@@ -45,7 +45,15 @@ export function opLines(profile: Profile): MapLine[] {
 }
 
 export function planText(plan: string[], labels: Record<string, string>): string {
-  return plan.map((spot, index) => `Rep ${index + 1}: ${labels[spot] || spot}`).join('\n')
+  return plan.map((spot, index) => `Start ${index + 1}: ${labels[spot] || spot}`).join('\n')
+}
+
+/** What the planned starts do to the spot that stands out most, as a share of all starts. */
+export function shareLine(before: Record<string, number>, after: Record<string, number>): string {
+  const top = (uses: Record<string, number>) => roundHalfEven((100 * Math.max(...Object.values(uses))) / Object.values(uses).reduce((sum, n) => sum + n, 0))
+  return top(after) < top(before)
+    ? `The top spot falls from ${top(before)}% to ${top(after)}% of all starts.`
+    : `The top spot then holds ${top(after)}% of all starts.`
 }
 
 /** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */

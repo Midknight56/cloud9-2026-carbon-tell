@@ -45,12 +45,14 @@ const selectionFields = ['map', 'side', 'agent', 'ability'];
 function optionLabel(card, field) {
     return field === 'ability' ? card.abilityName : title(card[field]);
 }
+/** Each menu follows the menus before it: map, side, agent, ability. So another agent on this map is one pick away. */
 export function cardOptions(cards, selected) {
     const result = {};
-    for (const field of selectionFields) {
+    for (const [place, field] of selectionFields.entries()) {
+        const before = selectionFields.slice(0, place);
         const choices = new Map();
         for (const card of cards) {
-            if (selectionFields.some((other) => other !== field && selected[other] !== undefined && card[other] !== selected[other]))
+            if (before.some((other) => selected[other] !== undefined && card[other] !== selected[other]))
                 continue;
             const value = card[field];
             const existing = choices.get(value);
@@ -82,7 +84,7 @@ function cellKey(cell) {
 function labelFor(cell, names) {
     return names[cell[1] * 12 + cell[0]] ?? null;
 }
-function roundHalfEven(value) {
+export function roundHalfEven(value) {
     const lower = Math.floor(value);
     const fraction = value - lower;
     if (fraction === 0.5)
@@ -175,8 +177,8 @@ export function peerLine(card) {
 }
 export function badgeText(card) {
     return card.badge === 'solid'
-        ? 'Solid: the lead holds when the grid edge moves half a cell.'
-        : 'Fragile: the spot sits on a cell border. Check the neighbour cells.';
+        ? 'Solid: the count holds when the grid lines move half a cell.'
+        : 'Fragile: the spot sits on a grid line. Check the cells beside it too.';
 }
 export function evidenceRows(card, key, filters = {}) {
     return filterCasts(card, filters)
@@ -218,12 +220,13 @@ export function varyChoices(card, names) {
         return [key, labelFor(cell, names) ?? ''];
     }));
     // A coach calls a spot by its name. So each name comes once, with its most used cell, and never the leading name.
+    // A start at the spawn says little, so no plan sends a player there.
     const taken = new Set([labels[cellKey(card.leader)]]);
     const choices = Object.entries(counts)
         .filter(([, n]) => n >= 2)
         .map(([key, n]) => ({ key, n, cell: key.split(',').map(Number) }))
         .sort((a, b) => b.n - a.n || a.cell[1] - b.cell[1] || a.cell[0] - b.cell[0])
-        .filter(({ key }) => !taken.has(labels[key]) && taken.add(labels[key]))
+        .filter(({ key }) => !labels[key].endsWith(' Spawn') && !taken.has(labels[key]) && taken.add(labels[key]))
         .map(({ key }) => key);
     return { counts, choices, labels };
 }

@@ -28,8 +28,12 @@ await to(p, 0); await choose(p, '#team', 'kru-esports'); await closeShot(p, file
 await to(p, 0); await p.click('#more-filters summary'); await p.click('label[for="window-early"]'); await p.waitForTimeout(300); await closeShot(p, file('05.png'), ['#more-filters', '#team', '.filter-note'], { down: true })   // filters
 await to(p, 0); await choose(p, '#team', 'wadada'); await p.click('#lens-operator'); await p.waitForTimeout(600); await to(p, 0); await shot(p, '06.png')   // Operator lens
 await closeShot(p, file('07.png'), ['#op-map-fig'], { least: 0, ratio: 1.06 })                              // Operator kill lines
-await to(p, 0); await p.click('#self-1'); await p.click('#lens-utility'); await p.waitForTimeout(600); await closeShot(p, file('08.png'), ['#vary'], { least: 0, ratio: 5 / 4 })   // Vary it
-await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 860, height: 1000 }); await to(p, 0); await closeShot(p, file('09.png'), ['#sheet'], { least: 0, ratio: 1.02 }); await p.emulateMedia({ media: 'screen' }); await p.setViewportSize({ width: 1440, height: 810 })   // the printed sheet
+await to(p, 0); await p.click('#self-1'); await p.click('#lens-utility'); await p.waitForTimeout(600); await choose(p, '#agent', 'fade'); await choose(p, '#ability', 'haunt'); await closeShot(p, file('08.png'), ['#vary'], { least: 0, ratio: 5 / 4 })   // Vary it
+await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 860, height: 1000 }); await to(p, 0); await p.evaluate(() => { document.body.style.padding = '26px 34px' }); const paper = (await p.screenshot({ fullPage: true })).toString('base64')
+await p.evaluate(() => { document.body.style.padding = '' }); await p.emulateMedia({ media: 'screen' }); await p.setViewportSize({ width: 1440, height: 810 })
+const wall = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 }); await wall.goto(base + '/docs/film/scene.html?s=none')
+await wall.evaluate(async (src) => { const sheet = new Image(); sheet.src = 'data:image/png;base64,' + src; await sheet.decode(); sheet.style.cssText = 'position:absolute;top:20px;left:50%;height:770px;transform:translateX(-50%);box-shadow:0 18px 60px #000b'; document.body.replaceChildren(sheet) }, paper)
+await wall.screenshot({ path: file('09.png') }); await wall.close()   // the whole printed sheet
 await p.click('details.method summary'); await p.waitForTimeout(300); await closeShot(p, file('10.png'), ['details.method'], { least: 1000 })   // how to read this
 const s = await mk(1440, 810, 4 / 3)
 await phoneShot(s, file('11.png'), base + '/docs/film/scene.html?s=none', base + '/', [

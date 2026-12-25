@@ -14,7 +14,7 @@ const pace = (html) => words(html) / 2.25 + 1.05   // seconds for one caption: s
 const server = await serve([BUILD, REPO], PORT)
 const base = `http://127.0.0.1:${PORT}`
 const scene = (query) => `${base}/docs/film/scene.html?s=${query}`   // pictures of the facts, in the app's own colours. The numbers come from the repo's files
-const film = await openFilm({ outDir: OUT })
+const film = await openFilm({ outDir: OUT, key: '#ff9b63' })
 const { page } = film
 await openScene(film, scene('none'))
 await film.start()
@@ -42,35 +42,35 @@ await beat('Carbon Tell is for <b>Cloud9 VALORANT coaches</b>. It finds habits t
   await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.5); await moveTo(film, '#lead h1.finding', 1200, -250, 30)
 })
 await beat('This one is our own. On Lotus attack, Cloud9 GC starts Fade\'s Haunt at C Lobby in <b>31 rounds of 53</b>.', async () => { await zoomTo(film, '#lead', 1.3, 1100, 0.34, 'left'); await moveTo(film, '#lead h1.finding', 1000, 120, 34) })
-await beat('On the map, orange circles are Cloud9 GC. Dashed blue rings are all other teams.', async () => {
+await beat('On the map, orange circles are <b>where Cloud9 GC players stood</b>. Dashed blue rings are other teams.', async () => {
   await zoomOut(film, 500); await show(film, 'figure#map-panel', 900, 40); await zoomTo(film, 'figure#map-panel', 1.2, 700, 0.5); await moveTo(film, 'svg rect.leader >> nth=0', 900); await sleep(1.4); await moveTo(film, 'figure#map-panel svg circle >> nth=1', 1000)
 })
-await beat('Other teams start it there in only <b>12 percent</b> of casts. <b>Solid</b> means: the lead holds when the grid moves half a cell.', async () => {
+await beat('Other teams start it there in only <b>12 percent</b> of casts. <b>Solid</b> means: the count holds when the grid lines move.', async () => {
   await zoomOut(film, 500); await zoomTo(film, '.card-detail .badge', 1.6, 900, 0.4, 'left'); await moveTo(film, '.card-detail .peer-line', 900, 40, 6); await sleep(3.2); await moveTo(film, '.card-detail .badge', 900, 60, 8)
 })
-await beat('Fade\'s Prowler is marked <b>fragile</b>: that spot sits on a cell border, so check the cells beside it.', async () => {
+await beat('Fade\'s Prowler is marked <b>fragile</b>: that spot sits on a grid line, so check the cells beside it.', async () => {
   await zoomOut(film, 500); await top(film, 500); await choose('#ability', 'prowler'); await zoomTo(film, '.card-detail .badge', 1.6, 900, 0.4, 'left'); await moveTo(film, '.card-detail .badge', 700, 60, 8)
 })
 await beat('Pick any cell to see its rounds: <b>date, opponent, game and round</b>.', async () => {
   await zoomOut(film, 400); await choose('#ability', 'haunt'); await show(film, '.cell-section', 700, 300); await click(film, 'button.cell-pick >> nth=1', { ms: 700 }); await show(film, '#evidence', 900, 60); await zoomTo(film, '#evidence', 1.7, 700, 0.62, 'left'); await moveTo(film, '#evidence tbody tr >> nth=1', 700)
 }, 9)
 await beat('Now scout an opponent. Pick any team. Here, <b>KRÜ Esports</b>.', async () => { await zoomOut(film, 500); await top(film, 700); await choose('#team', 'kru-esports'); await show(film, 'figure#map-panel', 800, 60) })
-await beat('The counter line is built from numbers only: <b>where to expect the ability, and when</b>.', async () => { await zoomTo(film, 'p.counter', 1.6, 900, 0.42, 'left'); await moveTo(film, 'p.counter', 900, 0, 20) })
+await beat('The counter line is built from numbers only: <b>where the player stands, and when</b>.', async () => { await zoomTo(film, 'p.counter', 1.6, 900, 0.42, 'left'); await moveTo(film, 'p.counter', 900, 0, 20) })
 await beat('Filter by map, agent and ability, or by the <b>first ten seconds</b> of the round.', async () => {
   await zoomOut(film, 500); await top(film, 700); await click(film, '#more-filters summary', { ms: 800 }); await show(film, '#more-filters', 600, 200)
-  await click(film, 'label[for="window-early"]', { ms: 800 }); await moveTo(film, '.filter-note', 900, 0, 6)
+  await click(film, 'label[for="window-early"]', { ms: 800 }); await sleep(0.5); await show(film, '.card-detail', 800, 170); await moveTo(film, '.filter-note', 800, 0, 6)
 }, 9)
 await beat('The Operator lens. <b>Wadada</b>, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.', async () => {
   await top(film, 700); await choose('#team', 'wadada'); await click(film, '#lens-operator', { ms: 800 }); await moveTo(film, '#lens-view h2 >> nth=0', 900, 0, 30)
 })
 await beat('Its Operator kills are on the map. Each line runs <b>from the shooter to the target</b>.', async () => { await show(film, '#op-map-fig', 1000, 40); await zoomTo(film, '#op-map-fig', 1.2, 800, 0.5); await moveTo(film, '#op-map-fig svg', 1100, 40, 40) })
-await beat('For our own team, <b>Vary it</b> spreads the next four starts over spots already used.', async () => {
-  await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await click(film, '#lens-utility', { ms: 700 }); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
-}, 9)
-await beat('One page prints as a <b>scouting sheet</b>.', async () => {
-  await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.45; document.body.style.padding = '22px 30px' }); await sleep(5.2)
-}, 5.6)
-await beat('We checked <b>417 rounds against public match pages</b>. Winners, sides and agents matched, and 16 of 16 kill totals. Three round endings differ, and are listed.', async () => {
+await beat('For our own team, <b>Vary it</b> plans the next four starts on other spots, so one spot stands out less.', async () => {
+  await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await click(film, '#lens-utility', { ms: 700 }); await choose('#agent', 'fade'); await choose('#ability', 'haunt'); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
+}, 11)
+await beat('One page prints as a <b>scouting sheet</b>: the map, the plan, and the rounds to open on film.', async () => {
+  await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.45; document.body.style.padding = '22px 30px' }); await sleep(3.6); await page.evaluate(() => window.__film.scrollTo(document.documentElement.scrollHeight - innerHeight, 1300)); await sleep(2.6)
+}, 8.4)
+await beat('We checked <b>417 rounds against public match pages</b>. Every winner, side and agent matched. Three round endings differ.', async () => {
   await page.emulateMedia({ media: 'screen' }); await openScene(film, scene('outside'))
 })
 await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> found a fault our tests had missed.', async () => { await openScene(film, scene('tools')) })

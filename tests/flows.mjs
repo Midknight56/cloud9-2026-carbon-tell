@@ -178,10 +178,15 @@ try {
   assert.match(await page.getAttribute('figure#map-panel svg > rect', 'fill'), /#120d0a/i, 'the map floor is dark')
   const teamList = (await (await fetch(`${url}/public-data/index.json`)).json()).teams
   const teamFiles = await Promise.all(teamList.map(async (team) => (await fetch(`${url}/public-data/teams/${team.slug}.json`)).json()))
-  const namesIn = (key) => [...new Set(teamFiles.flatMap((file) => file.utility.map((card) => `${card[key]} · 12`)))]
+  const namesIn = (key) => [...new Set(teamFiles.flatMap((file) => file.utility.map((card) => `${card[key]} (12)`)))]
   const menuWords = [[], ...['map', 'side', 'agent', 'abilityName'].map(namesIn)]
   const heads = await page.$$eval('.card-filters .picker > span, .more-filter-grid .picker > span', (labels) => labels.map((label) => label.textContent))
-  assert.deepEqual(heads, ['Map · cards', 'Side · cards', 'Agent · cards', 'Ability · cards', 'Patch · rounds', 'Opponent · rounds'], 'the name above each menu says what its numbers count')
+  assert.deepEqual(heads, ['Map', 'Side', 'Agent', 'Ability', 'Patch', 'Opponent'])
+  const menus = await page.$$eval('#map, #side, #agent, #ability, #patch, #opp', (all) => all.map((menu) => [menu.title, ...[...menu.options].filter((option) => option.value).map((option) => option.textContent)]))
+  for (const [i, unit] of ['cards', 'cards', 'cards', 'cards', 'rounds', 'rounds'].entries()) {
+    assert.equal(menus[i][0], `The number in brackets counts the ${unit}`, 'each menu says what its numbers count')
+    for (const text of menus[i].slice(1)) assert.match(text, / \(\d+\)$/)
+  }
   for (const [width, height] of [[1920, 1080], [1536, 730], [1500, 720], [1366, 768], [1280, 720]]) {
     const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     await desk.goto(url)
@@ -257,7 +262,12 @@ try {
   // Happy path 3: our own habits show Vary it; a click on the map picks a cell
   await page.click('#self-0')
   await page.waitForSelector('#vary')
-  assert.ok(await page.locator('#vary .note').count() >= 1 || /Nothing to vary/.test(await page.textContent('#vary')))
+  for (const menu of ['#map', '#side', '#agent']) assert.ok(await page.locator(`${menu} option`).count() > 2, `${menu}: another choice is one pick away`)
+  assert.equal(await page.locator('#vary .note').count(), 4)
+  assert.match(await page.textContent('#vary'), /The top spot falls from \d+% to \d+% of all starts\. Check each spot in practice\./)
+  assert.match(await page.textContent('#vary .note'), /^START 1 · PLANNED/)
+  assert.match(await page.textContent('figure#map-panel figcaption'), /A circle is where the player stood, not where the ability landed\./)
+  assert.match(await page.textContent('details.method'), /after the barriers open/, 'the page says when its clock starts')
   const box = await page.locator('figure#map-panel svg').boundingBox()
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5)
   assert.match(await page.textContent('#evidence h3, #evidence h2'), /Rounds behind/)

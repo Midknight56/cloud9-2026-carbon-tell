@@ -4,7 +4,7 @@ import test from 'node:test'
 import { renderMethod, renderSheet } from '../web/view-sheet.js'
 import { renderOperator } from '../web/view-operator.js'
 import { renderUtility } from '../web/view-utility.js'
-import { holderLine, keepWhole, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
+import { holderLine, keepWhole, opLines, operatorCounter, planNote, planText, shareLine, sheetEvidence } from '../web/parts.js'
 
 const profile = {
   team: 'Sentinels',
@@ -112,12 +112,13 @@ test('print sheet says when its table holds only the first rounds', () => {
   assert.match(sheet, /<caption>The first 12 of 18 rounds behind A Lobby<\/caption>/)
 })
 
-test('print sheet says what the four reps of a plan are for', () => {
+test('print sheet says what the four starts of a plan are for', () => {
   const casts = [[0, 10, 10, 1000], [1, 10, 10, 1000], [2, 10, 10, 1000], [3, 100, 100, 2000], [4, 100, 100, 2000]]
   const refs = casts.map((_, i) => [`series-${i}`, 1, 1, '2024-01-01', 'Sentinels', '9.0'])
   const card = { ...utilityCard, casts, refs, n: 5, cells: [[0, 0, 3], [1, 1, 2]] }
   const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all', manual: {} }, { ...sheetContext, pickedCards: [card], isCloud9: true })
-  assert.match(sheet, /Vary it: where to start the next four\.\nRep 1: C Lobby/)
+  assert.match(sheet, /Vary it: where to start the next four\.\nStart 1: C Lobby/)
+  assert.match(sheet, /A circle is where the player stood\. Its number counts the rounds, no number means one\./)
 })
 
 test('the help list says in plain words what each count of the data report means', async () => {
@@ -178,10 +179,16 @@ test('opLines converts normalized coordinates and caps the result at 400', () =>
   })
 })
 
-test('planText produces one labeled line per repetition', () => {
+test('a plan says what it does to the top spot, as a share of all starts', () => {
+  assert.equal(shareLine({ a: 31, b: 14, c: 8 }, { a: 31, b: 14, c: 12 }), 'The top spot falls from 58% to 54% of all starts.')
+  // One other spot takes all four starts and passes the old top spot: nothing falls, so the line does not say so.
+  assert.equal(shareLine({ a: 3, b: 2 }, { a: 3, b: 6 }), 'The top spot then holds 67% of all starts.')
+})
+
+test('planText produces one labeled line per start', () => {
   assert.equal(
     planText(['2,3', '1,4'], { '2,3': 'A Main', '1,4': 'B Site' }),
-    'Rep 1: A Main\nRep 2: B Site',
+    'Start 1: A Main\nStart 2: B Site',
   )
 })
 

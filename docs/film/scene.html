@@ -22,10 +22,11 @@
   #story blockquote { margin: 30px 0 30px }
   #story .who { font: 700 25px/1.35 var(--text); color: var(--ink); margin: 0 0 8px }
   #story .rounds { right: 64px; top: 62px; width: 654px; height: 588px; padding: 36px 40px }
+  #story .rounds .tag { margin-bottom: 20px }
   #story .tiles { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px }
   #story .tiles i { aspect-ratio: 1; border-radius: 8px; background: #2c1d15; animation: tile .3s ease-out forwards; animation-delay: var(--at) }
   @keyframes tile { to { background: var(--fill) } }
-  #story .count { display: flex; align-items: baseline; gap: 18px; margin: 34px 0 0; font: 400 74px/1 var(--display); text-transform: uppercase; color: var(--ink) }
+  #story .count { display: flex; align-items: baseline; gap: 18px; margin: 26px 0 0; font: 400 74px/1 var(--display); text-transform: uppercase; color: var(--ink) }
   #story .count b { font-weight: 400; color: var(--blue); font-size: 128px }
   #story .count + p { margin: 12px 0 0 }
   /* the outside check: one long bar for each question */
@@ -73,9 +74,10 @@
     <p class="quiet in" style="--at:1.2s;margin:0">Interview on strafe.com</p>
   </div>
   <div class="card rounds in" style="--at:.2s">
+    <span class="tag">The match he spoke about</span>
     <div class="tiles" id="tiles"></div>
     <p class="count in" style="--at:3.4s"><b>8</b> of 34 rounds</p>
-    <p class="quiet in" style="--at:3.7s">Won by NRG, on two maps together</p>
+    <p class="quiet in" style="--at:3.7s">Won by NRG against Leviat&aacute;n, on two maps together</p>
   </div>
 </section>
 
@@ -88,7 +90,7 @@
 </section>
 
 <section class="scene" id="tools">
-  <div class="band in" style="--at:.2s"><strong id="tasks"></strong><h2>Junie</h2><div><p>task files. 12 of them ask for the test first.</p><p><span id="reviews"></span> reviews of the code. Fixes by hand are marked in the log.</p></div></div>
+  <div class="band in" style="--at:.2s"><strong id="tasks"></strong><h2>Junie</h2><div><p>task files for JetBrains' coding agent. 12 of them ask for the test first.</p><p><span id="reviews"></span> reviews of the code. Fixes by hand are marked in the log.</p></div></div>
   <div class="band in" style="--at:3s"><strong id="pycharm"></strong><h2>PyCharm</h2><div><p>problems in the Python code that counts the casts</p><p>The whole analysis folder, checked.</p></div></div>
   <div class="band in" style="--at:3.8s"><strong id="webstorm"></strong><h2>WebStorm</h2><div><p>notes on the screen code</p><p>Read one by one. None is a defect.</p></div></div>
   <div class="band last in" style="--at:5.7s"><strong>166</strong><h2>JetBrains Air</h2><div><p>of 4,820 cards had a list that did not match the headline</p><p>All tests were green. Air found it in 3 minutes.</p></div></div>
@@ -119,9 +121,9 @@
   if (scene === 'story') $('tiles').innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--at:${(.9 + i * .07).toFixed(2)}s;--fill:var(--${i < 8 ? 'blue' : 'poster'})"></i>`).join('')
   if (scene === 'outside') {
     const d = await fetch('/docs/outside-check.json').then((r) => r.json()), t = d.totals
-    const rows = [['Round winners', t.round_winner_match, t.rounds, '', 2.6], ['Side of the winner', t.side_match, t.rounds, '', 3.5], ['Agents that were played', t.agents_match, t.agents_checked, ' games', 4.3], ['Kills of each team', t.kill_games_match, t.kill_games_checked, ' games', 5.5], ['How the round ended', t.type_match, t.rounds, '', 8.4]]
+    const rows = [['Round winners', t.round_winner_match, t.rounds, '', 2.6], ['Side of the winner', t.side_match, t.rounds, '', 3.3], ['Agents that were played', t.agents_match, t.agents_checked, ' games', 4], ['Team kills, where no round is missing', t.kill_games_match, t.kill_games_checked, ' games', 4.8], ['How the round ended', t.type_match, t.rounds, '', 5.8]]
     $('rows').innerHTML = rows.map(([name, a, b, unit, at]) => `<div class="in${a < b ? ' open' : ''}" style="--at:${at}s"><span>${name}</span><b>${a} <small>of ${b}${unit}</small></b><u style="--share:${a / b * 100}%;--at:${at + .1}s"></u></div>`).join('')
-    $('series').insertAdjacentHTML('beforeend', d.checked.map((s, i) => `<p class="in" style="--at:${(.5 + i * .13).toFixed(2)}s">${s.teams.replace(' (1)', '')}<span>${s.games.reduce((a, g) => a + g.rounds, 0)}</span></p>`).join('') + '<p class="in" style="--at:9s">Three endings differ: one record says defused, the other says eliminated.</p>')
+    $('series').insertAdjacentHTML('beforeend', d.checked.map((s, i) => `<p class="in" style="--at:${(.5 + i * .13).toFixed(2)}s">${s.teams.replace(' (1)', '')}<span>${s.games.reduce((a, g) => a + g.rounds, 0)}</span></p>`).join('') + '<p class="in" style="--at:6.4s">Three endings differ: one record says defused, the other says eliminated.</p>')
   }
   if (scene === 'tools') {
     const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')
