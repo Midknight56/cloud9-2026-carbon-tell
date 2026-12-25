@@ -71,8 +71,12 @@ button[aria-pressed='true'], button[aria-selected='true'] {
 }
 /* Safari's engine paints a menu by the colour scheme: without this line our light text stood on a white box */
 select { color-scheme: dark; }
+/* Safari on a Mac ignores the inner space and the smallest height of a list. Only a set height counts there */
+select { height: 44px; }
 select option { color: var(--ink); background: var(--carbon); }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* After a press of a mouse or a finger only a text box shows the frame. The script marks such a press */
+[data-hand] :not(input, textarea):focus-visible { outline: none; }
 
 /* top bar */
 .top {

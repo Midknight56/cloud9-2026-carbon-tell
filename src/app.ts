@@ -18,7 +18,7 @@ import { initialState, stateFromHash, stateToHash, type State } from './state.js
 const root = document.querySelector<HTMLElement>('#app')!
 const updates = document.querySelector<HTMLElement>('#updates')!
 
-// Safari on an iPhone zooms in when a finger opens a box with small letters, and the page stays zoomed. This stops it there. Two fingers still zoom.
+// Safari on an iPhone can zoom in when a finger opens a box with small letters, and the page then stays zoomed. This stops it there. Two fingers still zoom.
 if (/iPhone.+Version\//.test(navigator.userAgent)) document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content += ', maximum-scale=1'
 const teamCache = new Map<string, TeamFile>()
 let indexData: Index
@@ -349,6 +349,12 @@ function changeCardFilter(field: 'map' | 'side' | 'agent' | 'ability', value: st
   })
   state = { ...next, card: matches.length ? 0 : null }
   saveChange(`Showing ${matches.length} utility ${matches.length === 1 ? 'card' : 'cards'}.`, source)
+}
+
+// Safari gives no focus to a button that a mouse or a finger presses. The part that gets the focus next then shows a frame, as if a key
+// had moved there. So after such a press the frames wait for the next key.
+for (const sign of ['pointerdown', 'keydown']) {
+  addEventListener(sign, () => document.documentElement.toggleAttribute('data-hand', sign === 'pointerdown'), true)
 }
 
 root.addEventListener('click', (event) => {

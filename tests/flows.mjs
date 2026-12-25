@@ -5,6 +5,15 @@ import fs from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 
+// Safari on a Mac gives a list no inner space and lets it be 18 pixels high. Only a set height counts there. This puts that rule on the page.
+function likeSafariOnMac() {
+  const rule = new CSSStyleSheet()
+  rule.replaceSync('select { min-height: 18px !important; padding: 0 !important; line-height: normal !important }')
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, rule]
+}
+function listHeights() {
+  return [...document.querySelectorAll('select')].filter((list) => list.checkVisibility()).map((list) => `${list.id || 'list'} ${Math.round(list.getBoundingClientRect().height)}`)
+}
 /** Runs in the page. Lists the main numbers ("25 of 48") that a line break parts in two. */
 function tornNumbers(selector) {
   const torn = []
@@ -130,6 +139,21 @@ try {
   assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), [], 'no name is used for two parts of the page')
   // Safari's engine draws a menu by the colour scheme of the page. Without this one it put our light text on a white box.
   assert.deepEqual(await page.locator('select').evaluateAll((menus) => menus.filter((menu) => getComputedStyle(menu).colorScheme !== 'dark').map((menu) => menu.id)), [], 'every menu uses the dark colour scheme')
+  const mac = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await mac.goto(url)
+  await mac.waitForSelector('#lead h1.finding')
+  await mac.evaluate(() => { for (const part of document.querySelectorAll('details')) part.open = true })
+  const heights = await mac.evaluate(listHeights)
+  await mac.evaluate(likeSafariOnMac)
+  assert.deepEqual(await mac.evaluate(listHeights), heights, 'each list keeps its height in Safari on a Mac')
+  // Safari gives no focus to a button that a mouse presses. This does the same. The part that gets the focus next shows no frame then, and a key brings the frame back.
+  await mac.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault(), true))
+  const frame = () => mac.evaluate(() => `${document.activeElement.id} ${getComputedStyle(document.activeElement).outlineStyle}`)
+  await mac.click('#lens-operator')
+  assert.equal(await frame(), 'lens-operator none', 'a mouse press leaves no frame in Safari')
+  await mac.keyboard.press('Enter')
+  assert.equal(await frame(), 'lens-operator solid', 'a key brings the frame back')
+  await mac.close()
   assert.equal(await page.locator('figure#map-panel svg > title').textContent(), 'Lotus Attack', 'the hover text of the map writes its names like the other maps')
   assert.match(await page.getAttribute('figure#map-panel svg', 'aria-label'), /^Lotus attack utility starts for /, 'the spoken map label starts with a capital')
   assert.ok(await page.locator('#evidence tbody tr').count() >= 1)
