@@ -1,87 +1,75 @@
 1
-00:00:00,735 --> 00:00:09,518
-Carbon Tell is for Cloud9 VALORANT coaches. This is a real habit of Cloud9 GC on Lotus.
+00:00:00,194 --> 00:00:09,194
+After a loss in 2024, NRG's head coach said: "It just kind of felt like they knew everything."
 
 2
-00:00:09,568 --> 00:00:16,535
-The contest brief says coaches lose countless hours scrubbing through footage by hand.
+00:00:09,244 --> 00:00:18,696
+Carbon Tell is for Cloud9 VALORANT coaches. It finds habits that cost hours of scrubbing through footage by hand.
 
 3
-00:00:16,585 --> 00:00:25,828
-Carbon Tell shows where a team starts each ability, so you can read an opponent, then read yourself.
+00:00:18,746 --> 00:00:29,091
+This one is our own. On Lotus attack, Cloud9 GC starts Fade's Haunt at C Lobby in 31 rounds of 53.
 
 4
-00:00:25,878 --> 00:00:34,200
-Cloud9 GC starts Fade's Haunt at C Lobby on Lotus attack: 31 rounds out of 53.
+00:00:29,141 --> 00:00:36,815
+On the map, orange circles are Cloud9 GC. Dashed blue rings are all other teams.
 
 5
-00:00:34,250 --> 00:00:44,401
-The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team.
+00:00:36,865 --> 00:00:48,095
+Other teams start it there in only 12 percent of casts. Solid means: the lead holds when the grid moves half a cell.
 
 6
-00:00:44,451 --> 00:00:52,780
-Other teams start this ability there in only 12 percent of casts. That is the habit.
+00:00:48,145 --> 00:00:57,159
+Fade's Prowler is marked fragile: that spot sits on a cell border, so check the cells beside it.
 
 7
-00:00:52,830 --> 00:00:59,794
-Solid means the lead holds when the grid edge moves half a cell.
-
-8
-00:00:59,844 --> 00:01:06,368
+00:00:57,209 --> 00:01:06,167
 Pick any cell to see its rounds: date, opponent, game and round.
 
-9
-00:01:06,418 --> 00:01:12,014
+8
+00:01:06,217 --> 00:01:11,665
 Now scout an opponent. Pick any team. Here, KRÜ Esports.
 
-10
-00:01:12,064 --> 00:01:19,933
+9
+00:01:11,715 --> 00:01:19,393
 The counter line is built from numbers only: where to expect the ability, and when.
 
-11
-00:01:19,983 --> 00:01:29,345
+10
+00:01:19,443 --> 00:01:28,399
 Filter by map, agent and ability, or by the first ten seconds of the round.
 
-12
-00:01:29,395 --> 00:01:40,460
+11
+00:01:28,449 --> 00:01:39,231
 The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.
 
-13
-00:01:40,510 --> 00:01:48,381
-The map draws every Operator kill. A line runs from the shooter to the target.
+12
+00:01:39,281 --> 00:01:47,391
+Its Operator kills are on the map. Each line runs from the shooter to the target.
 
-14
-00:01:48,431 --> 00:01:56,314
+13
+00:01:47,441 --> 00:01:56,395
 For our own team, Vary it spreads the next four starts over spots already used.
 
-15
-00:01:56,364 --> 00:02:02,724
+14
+00:01:56,445 --> 00:02:02,007
 One page prints as a scouting sheet.
 
+15
+00:02:02,057 --> 00:02:14,623
+We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 kill totals. Three round endings differ, and are listed.
+
 16
-00:02:02,774 --> 00:02:15,736
-We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed.
+00:02:14,673 --> 00:02:25,464
+Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air found a fault our tests had missed.
 
 17
-00:02:15,786 --> 00:02:23,140
-Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand.
+00:02:25,514 --> 00:02:34,066
+This card counts 7 rounds, but its list showed only 6. A start on a cell border fell into the next cell.
 
 18
-00:02:23,190 --> 00:02:27,941
-Every run is in the log: 13 tasks and 7 reviews.
+00:02:34,116 --> 00:02:42,265
+It was on 166 cards. A new test failed. After the fix it passes, and all 7 rounds are listed.
 
 19
-00:02:27,991 --> 00:02:32,545
-The repo's own rules for the agent sit in the repo.
-
-20
-00:02:32,595 --> 00:02:39,154
-JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
-
-21
-00:02:39,204 --> 00:02:45,966
-PyCharm found no problems in the analysis code. WebStorm listed 28 notes, most about template text.
-
-22
-00:02:46,016 --> 00:02:54,177
+00:02:42,315 --> 00:02:51,201
 Carbon Tell lets a coach read an opponent the way the opponent can read you.

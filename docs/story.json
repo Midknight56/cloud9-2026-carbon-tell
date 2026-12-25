@@ -1,86 +1,100 @@
 {
-  "_status": "Film made 18 Dec 2026 (docs/film). The true story is a public source: the contest brief.",
   "who": "Cloud9 VALORANT coaches and analysts who prepare for the next opponent",
-  "problem": "Finding what a team gives away means scrubbing through hours of footage by hand",
-  "why": "A coach who sees where the next opponent starts its utility, and where the Operator shoots from, can set a counter before the round starts",
+  "problem": "Reading an opponent means scrubbing through hours of footage by hand, and a team misses habits of its own that a scout sees",
+  "why": "A coach who sees where a team starts its abilities can plan against it, and can change a habit of the own team before an opponent reads it",
   "true_story": {
-    "words": "The contest brief for the VALORANT category asks for tools that save coaches from countless hours manually scrubbing through footage. (Quoted from the lead's plan record of the brief; re-read the live page before the film.)",
-    "source": "public source: https://cloud9.devpost.com/details/submission-specifics (Sky's The Limit 2026, VALORANT category brief)"
+    "kind": "public",
+    "words": "In March 2024, at VCT Americas, NRG lost to Leviatán on both maps and won only eight rounds. A reporter asked what went wrong. \"It just kind of felt like they knew everything,\" said head coach Chet Singh.",
+    "source": "https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited",
+    "impact": "NRG won only 8 rounds on the two maps and lost the match",
+    "impact_source": "https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited"
   },
   "said": {
     "who": "Cloud9 VALORANT coaches",
     "problem": "scrubbing through footage by hand",
-    "why": "where a team starts each ability"
+    "why": "the way the opponent can read you"
   },
-  "setting": "A Cloud9 analyst's prep desk: our own habits, the next opponent, and the maps they play",
+  "setting": "A coach's desk before a match: the own team, the next opponent, the map, and real rounds",
   "place": [
     {
-      "thing": "the strongest habit in the data",
-      "at": "0:03"
+      "thing": "the words of a real head coach beside the rounds of that match",
+      "at": "0:01"
     },
     {
-      "thing": "the map drawn from match positions",
+      "thing": "a finding about our own team",
+      "at": "0:10"
+    },
+    {
+      "thing": "the map of Lotus",
       "at": "0:30"
     },
     {
-      "thing": "the rounds behind one cell",
-      "at": "1:03"
+      "thing": "the word Solid and what it means",
+      "at": "0:37"
+    },
+    {
+      "thing": "the table of rounds behind a cell",
+      "at": "1:02"
     },
     {
       "thing": "the counter line for an opponent",
-      "at": "1:15"
+      "at": "1:12"
     },
     {
-      "thing": "the filters",
-      "at": "1:24"
-    },
-    {
-      "thing": "the Operator lens",
-      "at": "1:32"
+      "thing": "the Operator kills on a map",
+      "at": "1:40"
     },
     {
       "thing": "the Vary it card",
-      "at": "1:50"
+      "at": "1:52"
     },
     {
       "thing": "the printed scouting sheet",
-      "at": "1:57"
+      "at": "1:58"
     }
   ],
   "full_use": [
     {
-      "step": "read the strongest habit of our own team on the map",
-      "at": "0:25"
+      "step": "read a habit of our own team",
+      "at": "0:19"
     },
     {
-      "step": "open one cell and read the rounds behind it",
-      "at": "1:03"
+      "step": "compare it with all other teams on the map",
+      "at": "0:30"
     },
     {
-      "step": "scout an opponent and read its counter line",
+      "step": "open the rounds behind a cell",
+      "at": "1:02"
+    },
+    {
+      "step": "scout an opponent",
+      "at": "1:09"
+    },
+    {
+      "step": "read where to expect the ability",
       "at": "1:12"
     },
     {
-      "step": "narrow it with the filters",
-      "at": "1:24"
+      "step": "filter to the first ten seconds",
+      "at": "1:25"
     },
     {
-      "step": "switch to the Operator lens",
+      "step": "see who holds the Operator",
       "at": "1:32"
     },
     {
-      "step": "plan the next starts with Vary it",
-      "at": "1:50"
+      "step": "plan the next four starts",
+      "at": "1:52"
     },
     {
-      "step": "print the scouting sheet",
-      "at": "1:57"
+      "step": "print the sheet",
+      "at": "1:58"
     }
   ],
   "real_data": {
     "what": "13,659 rounds of VCT Americas and Game Changers North America play, 2025 and 2026 (GRID starter data), as small totals in public-data",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:03"
+    "at": "0:10"
   },
   "outside_check": {
     "answer_by": "vlr.gg match pages (public results written by others)",
@@ -89,8 +103,8 @@
     "matched": 417,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 417 rounds against public match pages",
     "proof": "docs/outside-check.json",
-    "extra": "Also: 20 of 20 maps, 20 of 20 agent sets, 16 of 16 team kill totals (2,275 kills). 3 rounds ended differently on the page and are listed."
+    "said": "We checked 417 rounds against public match pages",
+    "extra": "Winner and side matched in 417 of 417 rounds, agents in 20 of 20 games, team kills in 16 of 16 games. 3 rounds ended differently on the page. All are listed."
   }
 }

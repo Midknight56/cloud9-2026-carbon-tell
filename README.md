@@ -23,7 +23,7 @@ Other teams use this spot in 12% of 1,135 casts.
 
 ## Try it
 
-Run `npm run build` once after changing the source. The compiled `web/*.js` files are checked in, so a ready copy only needs Python.
+After a change to the source, run `npm ci` once and then `npm run build`. The compiled `web/*.js` files are checked in, so a ready copy only needs Python.
 
 ```powershell
 python serve.py

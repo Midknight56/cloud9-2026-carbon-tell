@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film scene</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: 100%; overflow: hidden }
+  .scene { display: none; position: absolute; inset: 0; padding: 40px 64px 130px }
+  .scene.on { display: block }
+  /* a picture for the gallery: no caption stands under it, and nothing moves */
+  .still .scene { top: 46px }
+  .still .scene *, .still .scene *::before { animation-duration: .01s !important; animation-delay: 0s !important }
+  .card { position: absolute; background: var(--carbon); border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45) }
+  .tag { display: inline-block; background: var(--orange); color: var(--on); font: 700 21px/1 var(--text); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px }
+  .big { font: 400 74px/1.08 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--ink) }
+  .quiet { color: var(--quiet); font: 600 22px/1.35 var(--text) }
+  .in { opacity: 0; transform: translateX(-22px); animation: in .5s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--at, 0s) }
+  @keyframes in { to { opacity: 1; transform: none } }
+  /* the story: a quote, and the 34 rounds of that match as tiles */
+  #story .quote { left: 64px; top: 62px; width: 626px; height: 588px; padding: 38px 42px; border-left: 14px solid var(--orange) }
+  #story blockquote { margin: 30px 0 30px }
+  #story .who { font: 700 25px/1.35 var(--text); color: var(--ink); margin: 0 0 8px }
+  #story .rounds { right: 64px; top: 62px; width: 654px; height: 588px; padding: 36px 40px }
+  #story .tiles { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px }
+  #story .tiles i { aspect-ratio: 1; border-radius: 8px; background: #2c1d15; animation: tile .3s ease-out forwards; animation-delay: var(--at) }
+  @keyframes tile { to { background: var(--fill) } }
+  #story .count { display: flex; align-items: baseline; gap: 18px; margin: 34px 0 0; font: 400 74px/1 var(--display); text-transform: uppercase; color: var(--ink) }
+  #story .count b { font-weight: 400; color: var(--blue); font-size: 128px }
+  #story .count + p { margin: 12px 0 0 }
+  /* the outside check: one long bar for each question */
+  #outside .card { left: 64px; right: 64px; top: 40px; height: 632px; padding: 34px 44px }
+  #outside .rows { width: 800px; margin-top: 26px }
+  #outside .rows div { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px 20px; margin-top: 15px }
+  #outside .rows span { font: 700 26px/1.1 var(--text); color: var(--ink) }
+  #outside .rows b { font: 400 50px/1 var(--display); color: var(--orange) }
+  #outside .rows b small { font-size: 27px; color: var(--quiet) }
+  #outside .rows u { grid-column: 1 / -1; display: block; height: 18px; border-radius: 9px; background: #2c1d15; overflow: hidden }
+  #outside .rows u::before { content: ''; display: block; height: 100%; width: var(--share); background: var(--orange); border-radius: 9px; transform-origin: 0 50%; transform: scaleX(0); animation: bar 1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--at) }
+  #outside .rows .open b { color: var(--blue) } #outside .rows .open u::before { background: var(--blue) }
+  @keyframes bar { to { transform: none } }
+  #outside aside { position: absolute; right: 44px; top: 40px; width: 350px }
+  #outside aside h2 { font-size: 30px; color: var(--orange); margin: 0 0 12px }
+  #outside aside p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 11px 0; border-bottom: 2px solid var(--line); font: 600 20px/1.2 var(--text); color: var(--ink) }
+  #outside aside p span { color: var(--quiet); white-space: nowrap }
+  #outside aside p:last-child { border: 0; color: var(--quiet); display: block; padding-top: 16px }
+  /* the tools, one band for each */
+  #tools .band { position: relative; display: grid; grid-template-columns: 218px 326px 1fr; align-items: center; height: 146px; margin: 0 0 14px; background: var(--carbon); border-radius: 16px; overflow: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, .4) }
+  #tools .band strong { display: grid; place-items: center; height: 100%; background: var(--orange); color: var(--on); font: 400 104px/1 var(--display) }
+  #tools .band h2 { margin: 0 0 0 34px; font-size: 46px; color: var(--ink) }
+  #tools .band p { margin: 0; font: 700 27px/1.3 var(--text); color: var(--ink) }
+  #tools .band p + p { font: 600 22px/1.35 var(--text); color: var(--quiet); margin-top: 6px }
+  #tools .band.last strong { background: var(--blue) }
+  /* the fault: the card, its list, and the list after the fix */
+  #fault .shot { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .5) }
+  #fault img { display: block; width: 100% }
+  #fault .ring { position: absolute; border: 6px solid #ffd45c; border-radius: 12px; opacity: 0; animation: ring .45s ease-out forwards; animation-delay: var(--at) }
+  #fault .ring.good { border-color: #58d68d }
+  @keyframes ring { from { opacity: 0; transform: scale(1.12) } to { opacity: 1; transform: none } }
+  #fault .label { position: absolute; font: 400 50px/1 var(--display); text-transform: uppercase; color: var(--ink) }
+  #fault .label b { font-weight: 400; color: #ffd45c } #fault .label b.good { color: #9ff0bf }
+  #fault .test { position: absolute; display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 18px; background: var(--carbon); border-radius: 12px; font: 700 21px/1.25 var(--text); color: var(--ink) }
+  #fault .test i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e5484d; color: #fff; font: 700 20px/1 var(--text) }
+  #fault .test.good i { background: #2fa463 }
+</style>
+</head>
+<body>
+<section class="scene" id="story">
+  <div class="card quote in">
+    <span class="tag">After the match</span>
+    <blockquote class="big in" style="--at:.35s">&ldquo;It just kind of felt like they knew everything.&rdquo;</blockquote>
+    <p class="who in" style="--at:.9s">Chet Singh, head coach of NRG, after the loss to Leviat&aacute;n at VCT Americas in 2024</p>
+    <p class="quiet in" style="--at:1.2s;margin:0">Interview on strafe.com</p>
+  </div>
+  <div class="card rounds in" style="--at:.2s">
+    <div class="tiles" id="tiles"></div>
+    <p class="count in" style="--at:3.4s"><b>8</b> of 34 rounds</p>
+    <p class="quiet in" style="--at:3.7s">Won by NRG, on two maps together</p>
+  </div>
+</section>
+
+<section class="scene" id="outside">
+  <div class="card in">
+    <span class="tag">Checked against match pages that others wrote</span>
+    <div class="rows" id="rows"></div>
+    <aside id="series"><h2>Nine series on vlr.gg</h2></aside>
+  </div>
+</section>
+
+<section class="scene" id="tools">
+  <div class="band in" style="--at:.2s"><strong id="tasks"></strong><h2>Junie</h2><div><p>task files. 12 of them ask for the test first.</p><p><span id="reviews"></span> reviews of the code. Fixes by hand are marked in the log.</p></div></div>
+  <div class="band in" style="--at:3s"><strong id="pycharm"></strong><h2>PyCharm</h2><div><p>problems in the Python code that counts the casts</p><p>The whole analysis folder, checked.</p></div></div>
+  <div class="band in" style="--at:3.8s"><strong id="webstorm"></strong><h2>WebStorm</h2><div><p>notes on the screen code</p><p>Read one by one. None is a defect.</p></div></div>
+  <div class="band last in" style="--at:5.7s"><strong>166</strong><h2>JetBrains Air</h2><div><p>of 4,820 cards had a list that did not match the headline</p><p>All tests were green. Air found it in 3 minutes.</p></div></div>
+</section>
+
+<section class="scene" id="fault">
+  <div class="before">
+    <span class="tag in" style="position:absolute;left:64px;top:44px">Found by JetBrains Air</span>
+    <div class="shot in" style="left:64px;top:108px;width:640px;height:284px;--at:.2s"><img src="/docs/film/card-before.png" alt=""><i class="ring" style="--at:1s;left:32px;top:136px;width:194px;height:134px"></i></div>
+    <p class="big in" style="position:absolute;left:64px;top:430px;width:640px;font-size:56px;--at:3s">The card counts 7. Its list shows 6.</p>
+    <p class="test in" style="left:64px;top:580px;width:640px;--at:4.6s"><i>&#10005;</i>The new test: each card lists as many rounds as its headline counts</p>
+    <div class="shot in" style="right:64px;top:44px;width:640px;--at:1.4s"><img src="/docs/film/list-before.png" alt=""><i class="ring" style="--at:3s;left:18px;top:44px;width:102px;height:42px"></i></div>
+  </div>
+  <div class="after" style="display:none">
+    <p class="label" style="left:64px;top:40px;margin:0">Before: <b>6 rounds</b></p>
+    <div class="shot" style="left:64px;top:106px;width:560px"><img src="/docs/film/list-before.png" alt=""></div>
+    <p class="label in" style="right:64px;top:40px;width:560px;margin:0;--at:.9s">After: <b class="good">7 rounds</b></p>
+    <div class="shot in" style="right:64px;top:106px;width:560px;--at:.9s"><img src="/docs/film/list-after.png" alt=""><i class="ring good" style="--at:2.3s;left:12px;top:377px;width:536px;height:66px"></i></div>
+    <p class="test good in" style="left:64px;top:606px;width:560px;--at:3.8s"><i>&#10003;</i>The same test after the fix: it passes</p>
+  </div>
+</section>
+
+<script type="module">
+  const q = new URLSearchParams(location.search), scene = q.get('s') || 'story', $ = (id) => document.getElementById(id)
+  if (q.has('still')) document.documentElement.classList.add('still')
+  $(scene)?.classList.add('on')
+  const text = (f) => fetch(f).then((r) => r.text())
+  if (scene === 'story') $('tiles').innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--at:${(.9 + i * .07).toFixed(2)}s;--fill:var(--${i < 8 ? 'blue' : 'poster'})"></i>`).join('')
+  if (scene === 'outside') {
+    const d = await fetch('/docs/outside-check.json').then((r) => r.json()), t = d.totals
+    const rows = [['Round winners', t.round_winner_match, t.rounds, '', 2.6], ['Side of the winner', t.side_match, t.rounds, '', 3.5], ['Agents that were played', t.agents_match, t.agents_checked, ' games', 4.3], ['Kills of each team', t.kill_games_match, t.kill_games_checked, ' games', 5.5], ['How the round ended', t.type_match, t.rounds, '', 8.4]]
+    $('rows').innerHTML = rows.map(([name, a, b, unit, at]) => `<div class="in${a < b ? ' open' : ''}" style="--at:${at}s"><span>${name}</span><b>${a} <small>of ${b}${unit}</small></b><u style="--share:${a / b * 100}%;--at:${at + .1}s"></u></div>`).join('')
+    $('series').insertAdjacentHTML('beforeend', d.checked.map((s, i) => `<p class="in" style="--at:${(.5 + i * .13).toFixed(2)}s">${s.teams.replace(' (1)', '')}<span>${s.games.reduce((a, g) => a + g.rounds, 0)}</span></p>`).join('') + '<p class="in" style="--at:9s">Three endings differ: one record says defused, the other says eliminated.</p>')
+  }
+  if (scene === 'tools') {
+    const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')
+    $('tasks').textContent = log.filter((l) => l.includes('| Junie task (')).length
+    $('reviews').textContent = log.filter((l) => l.includes('| Junie review (') && !/read only the loose fault report|nothing to read/.test(l)).length
+    const [py, ws] = [...ins.matchAll(/Problems found: (\d+)/g)].map((m) => m[1])
+    $('pycharm').textContent = py; $('webstorm').textContent = ws
+  }
+  if (scene === 'fault' && q.get('fixed')) { document.querySelector('#fault .before').remove(); document.querySelector('#fault .after').style.display = '' }
+</script>
+</body>
+</html>

@@ -121,6 +121,10 @@ try {
   const index = await fetch(url + '/public-data/index.json')
   assert.equal(index.status, 200)
   assert.match(index.headers.get('cache-control'), /no-store/)
+  // The page links to the data notice. The server gives it as plain text, so the browser shows it and saves no file.
+  const notice = await fetch(url + '/public-data/DATA-NOTICE.md')
+  assert.equal(notice.status, 200, 'the data notice opens')
+  assert.equal(notice.headers.get('content-type'), 'text/plain; charset=utf-8')
 
   browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--disable-gpu'] })
   const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
@@ -157,6 +161,7 @@ try {
   assert.equal(await page.locator('figure#map-panel svg > title').textContent(), 'Lotus Attack', 'the hover text of the map writes its names like the other maps')
   assert.match(await page.getAttribute('figure#map-panel svg', 'aria-label'), /^Lotus attack utility starts for /, 'the spoken map label starts with a capital')
   assert.ok(await page.locator('#evidence tbody tr').count() >= 1)
+  assert.match(await page.textContent('details.method'), /because the feed withdrew an event that it had sent: 12/, 'the page says in plain words why series are left out')
   assert.doesNotMatch(await page.textContent('body'), banned)
   assert.ok(requests.every((u) => u.startsWith(url)), 'no request leaves the local server')
 

@@ -500,7 +500,7 @@ export function fromHash(text: string): HashState {
 const reportWords: [string, string][] = [
   ['target series', 'Series in the data'],
   ['excluded series: excluded session or known map issue', 'Series left out, because the recording restarted or the map data has a known fault'],
-  ['excluded series: reversal needs review', 'Series left out, because the feed took an event back'],
+  ['excluded series: reversal needs review', 'Series left out, because the feed withdrew an event that it had sent'],
   ['processed series', 'Series used'],
   ['overtime', 'Overtime rounds left out'],
   ['roster or side', 'Rounds left out, because a player or a side was missing'],

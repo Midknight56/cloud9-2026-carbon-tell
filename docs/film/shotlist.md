@@ -1,28 +1,25 @@
-# Shot list: Carbon Tell film
+# Shot list: the Carbon Tell film
 
-Real screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, real public data. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0, no credit line). The music bed is made by `music.py` (no samples, no licence). Rebuild: `node docs/film/film.mjs`, then the voice, then `sh docs/film/mix.sh`.
+Every shot of the tool is a screen recording of the packaged build (0.5.0), 1920 by 1080, 30 frames a second, on the real public data. Captions 1 and 15 to 18 are pictures from `scene.html`: they are drawn from the files in this repository, or they show the real page before and after a fix. Captions are burned in and the same text is in `captions.srt`. The voice is the free Kokoro voice `af_heart` (Apache 2.0). The music is made by `music.py`.
 
 | Time | Caption (and voice) | On screen |
 | --- | --- | --- |
-| 00:00 to 00:09 | Carbon Tell is for Cloud9 VALORANT coaches. This is a real habit of Cloud9 GC on Lotus. | Lead finding, then the map |
-| 00:09 to 00:16 | The contest brief says coaches lose countless hours scrubbing through footage by hand. | Pointer on the leading cell |
-| 00:16 to 00:25 | Carbon Tell shows where a team starts each ability, so you can read an opponent, then read yourself. | Map with callouts |
-| 00:25 to 00:34 | Cloud9 GC starts Fade's Haunt at C Lobby on Lotus attack: 31 rounds out of 53. | The leading cell, 31 of 53 |
-| 00:34 to 00:44 | The map is drawn from real match positions. Orange circles are Cloud9 GC. Dashed blue rings are every other team. | Orange circles and dashed blue rings |
-| 00:44 to 00:52 | Other teams start this ability there in only 12 percent of casts. That is the habit. | Other teams' share (12 percent) |
-| 00:52 to 00:59 | Solid means the lead holds when the grid edge moves half a cell. | Solid badge text |
-| 00:59 to 01:06 | Pick any cell to see its rounds: date, opponent, game and round. | Cell list, evidence table of rounds |
-| 01:06 to 01:12 | Now scout an opponent. Pick any team. Here, KRÜ Esports. | Team picker: KRÜ Esports |
-| 01:12 to 01:19 | The counter line is built from numbers only: where to expect the ability, and when. | Counter line from numbers |
-| 01:19 to 01:29 | Filter by map, agent and ability, or by the first ten seconds of the round. | Filters, round window |
-| 01:29 to 01:40 | The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber. | Operator lens: Wadada |
-| 01:40 to 01:48 | The map draws every Operator kill. A line runs from the shooter to the target. | Operator kill lines on the map |
-| 01:48 to 01:56 | For our own team, Vary it spreads the next four starts over spots already used. | Vary it card for Cloud9 GC |
-| 01:56 to 02:02 | One page prints as a scouting sheet. | Print view of the scouting sheet |
-| 02:02 to 02:15 | We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 team kill totals. Three round endings differ, and are listed. | docs/OUTSIDE-CHECK.md |
-| 02:15 to 02:23 | Junie, JetBrains' coding agent, wrote the pieces from task files. The log marks fixes done by hand. | A Junie task file |
-| 02:23 to 02:27 | Every run is in the log: 13 tasks and 7 reviews. | docs/JETBRAINS-LOG.md |
-| 02:27 to 02:32 | The repo's own rules for the agent sit in the repo. | The repo's rules for the agent |
-| 02:32 to 02:39 | JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it. | docs/AIR-FAULT-HUNT.md |
-| 02:39 to 02:45 | PyCharm found no problems in the analysis code. WebStorm listed 28 notes, most about template text. | The code check report |
-| 02:46 to 02:54 | Carbon Tell lets a coach read an opponent the way the opponent can read you. | Back to the lead finding |
+| 0:00 to 0:09 | After a loss in 2024, NRG's head coach said: "It just kind of felt like they knew everything." | Story scene: the coach's words and the 34 rounds of that match |
+| 0:09 to 0:18 | Carbon Tell is for Cloud9 VALORANT coaches. It finds habits that cost hours of scrubbing through footage by hand. | The packaged build: a finding about our own team |
+| 0:18 to 0:29 | This one is our own. On Lotus attack, Cloud9 GC starts Fade's Haunt at C Lobby in 31 rounds of 53. | Close: the finding, 31 of 53 rounds |
+| 0:29 to 0:36 | On the map, orange circles are Cloud9 GC. Dashed blue rings are all other teams. | Close: the map of Lotus, orange circles and dashed blue rings |
+| 0:36 to 0:48 | Other teams start it there in only 12 percent of casts. Solid means: the lead holds when the grid moves half a cell. | Close: the other teams' share, then the word Solid |
+| 0:48 to 0:57 | Fade's Prowler is marked fragile: that spot sits on a cell border, so check the cells beside it. | Ability picker: Prowler, marked Fragile |
+| 0:57 to 1:06 | Pick any cell to see its rounds: date, opponent, game and round. | A cell is picked, the rounds behind it |
+| 1:06 to 1:11 | Now scout an opponent. Pick any team. Here, KRÜ Esports. | Team picker: KRÜ Esports |
+| 1:11 to 1:19 | The counter line is built from numbers only: where to expect the ability, and when. | Close: the counter line |
+| 1:19 to 1:28 | Filter by map, agent and ability, or by the first ten seconds of the round. | More filters: the first ten seconds |
+| 1:28 to 1:39 | The Operator lens. Wadada, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber. | Operator lens: Wadada |
+| 1:39 to 1:47 | Its Operator kills are on the map. Each line runs from the shooter to the target. | Close: the kill lines on the map |
+| 1:47 to 1:56 | For our own team, Vary it spreads the next four starts over spots already used. | Vary it card of Cloud9 GC |
+| 1:56 to 2:02 | One page prints as a scouting sheet. | Print view of the scouting sheet |
+| 2:02 to 2:14 | We checked 417 rounds against public match pages. Winners, sides and agents matched, and 16 of 16 kill totals. Three round endings differ, and are listed. | Outside check scene: five questions and the nine series |
+| 2:14 to 2:25 | Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air found a fault our tests had missed. | Tools scene: Junie, PyCharm, WebStorm, JetBrains Air |
+| 2:25 to 2:34 | This card counts 7 rounds, but its list showed only 6. A start on a cell border fell into the next cell. | The real card and its list before the fix |
+| 2:34 to 2:42 | It was on 166 cards. A new test failed. After the fix it passes, and all 7 rounds are listed. | The list before and after the fix |
+| 2:42 to 2:51 | Carbon Tell lets a coach read an opponent the way the opponent can read you. | Back to the first screen, the line in the header |
