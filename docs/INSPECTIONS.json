@@ -335,5 +335,96 @@
         "count": 1
       }
     ]
+  },
+  {
+    "local_start": "2026-12-25T01:13:49-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "12369f69d63c3a9ae3b60e0ba7d51ec44c39b5d250d4acb5863d650365a6042f",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          229
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          74
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          61,
+          67,
+          68,
+          74,
+          112,
+          125,
+          136,
+          145,
+          154,
+          229,
+          230,
+          231
+        ],
+        "count": 14
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          79,
+          83,
+          148,
+          194,
+          195,
+          214
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "JSUnusedGlobalSymbols",
+        "lines": [
+          457
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "TrivialIfJS",
+        "lines": [
+          304
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-25T01:13:51-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "d1214b2c0bc55998b030120bc1d08e7ce2e35b1ddaedf685986e23818bdea550",
+    "reports": []
   }
 ]
