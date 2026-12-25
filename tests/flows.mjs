@@ -175,6 +175,8 @@ try {
   const teamFiles = await Promise.all(teamList.map(async (team) => (await fetch(`${url}/public-data/teams/${team.slug}.json`)).json()))
   const namesIn = (key) => [...new Set(teamFiles.flatMap((file) => file.utility.map((card) => `${card[key]} · 12`)))]
   const menuWords = [[], ...['map', 'side', 'agent', 'abilityName'].map(namesIn)]
+  const heads = await page.$$eval('.card-filters .picker > span, .more-filter-grid .picker > span', (labels) => labels.map((label) => label.textContent))
+  assert.deepEqual(heads, ['Map · cards', 'Side · cards', 'Agent · cards', 'Ability · cards', 'Patch · rounds', 'Opponent · rounds'], 'the name above each menu says what its numbers count')
   for (const [width, height] of [[1920, 1080], [1536, 730], [1500, 720], [1366, 768], [1280, 720]]) {
     const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     await desk.goto(url)
@@ -258,8 +260,35 @@ try {
   // Filters narrow the list and the headline follows the filter
   await page.click('#more-filters summary')
   await page.check('#window-early')
-  await page.locator('h2', { hasText: /most often|No usable casts/ }).first().waitFor()
+  await page.locator('h2', { hasText: /most often|No round matches/ }).first().waitFor()
   await page.check('#window-all')
+  // The opponent list follows the patch, so a pair of filters never ends in an empty card
+  const patch = await page.$eval('#patch option:nth-child(2)', (option) => option.value)
+  await page.selectOption('#patch', patch)
+  assert.match(await page.textContent('.filter-note'), new RegExp(`Filter on: patch ${patch.replace('.', '\\.')}\\.`))
+  for (const opponentName of await page.$$eval('#opp option', (options) => options.map((option) => option.value).filter(Boolean))) {
+    await page.selectOption('#opp', opponentName)
+    assert.doesNotMatch(await page.textContent('.card-detail h2'), /No round matches/, `${patch} against ${opponentName} has rounds`)
+  }
+  await page.click('#clear-filters')
+  assert.deepEqual(await page.$$eval('#patch, #opp', (menus) => menus.map((menu) => menu.value)), ['', ''])
+  assert.equal(await page.locator('.filter-note').count(), 0)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'more-filters-title', 'the keyboard focus moves to the filters, because the button is gone')
+  // A link can still ask for an empty pair: the card says so and shows no old number
+  const empty = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  await empty.goto(url + '/#team=cloud9-gc&lens=utility&map=lotus&side=attack&agent=fade&ability=haunt&patch=12.11&opp=SEN+Otters')
+  await empty.waitForSelector('.filter-note')
+  assert.equal(await empty.textContent('.card-detail h2'), 'No round matches these filters.')
+  assert.doesNotMatch(await empty.textContent('.card-detail'), /Solid|Other teams|We recorded|Vary it|uses/)
+  await empty.close()
+  // Two spots with one name are two buttons that a coach can tell apart
+  const twins = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  await twins.goto(url + '/#team=cloud9&lens=utility&map=lotus&side=attack&agent=omen&ability=dark-cover')
+  await twins.waitForSelector('.cell-pick')
+  const spots = await twins.$$eval('.cell-pick', (buttons) => buttons.map((button) => button.textContent.replace(/ · .*/, '')))
+  assert.ok(spots.length > 8)
+  assert.deepEqual(spots.filter((spot, i) => spots.indexOf(spot) !== i), [], 'no two map cells have the same name')
+  await twins.close()
 
   // Operator lens
   await page.click('#lens-operator')
@@ -364,6 +393,15 @@ try {
       return page
     }
     const moved = [await tap('#lens-operator', '#op-map-fig', 'Operator lens'), await tap('#lens-utility', '#map-panel', 'Utility lens'), await tap('#finding-1', '#map-panel', 'Opened')]
+    if (width === 411) {
+      await hand.evaluate(() => scrollTo(0, 0))
+      await tap('#lens-utility', '#map-panel', 'Utility lens')
+      await hand.evaluate(() => scrollTo(0, 0))
+      await tap('#lens-operator', '#op-map-fig', 'Operator lens')
+      const team = await hand.$eval('#team', (menu) => Math.round(menu.getBoundingClientRect().top))
+      assert.ok(team >= 0 && team < height, `the team name stays in sight above the Operator map (top ${team})`)
+      await tap('#lens-utility', '#map-panel', 'Utility lens')
+    }
     if (width >= 1366) assert.deepEqual(moved, [0, 0, 0], `at ${width} by ${height} the map is in sight already, so the page stays where it is`)
     await hand.selectOption('#ability', '')
     await hand.selectOption('#agent', '')

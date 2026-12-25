@@ -13,9 +13,15 @@ export function operatorCounter(profile: Profile): string {
     return `Against ${profile.team}: no Operator seen in ${rounds} ${profile.side} ${roundLabel} on ${title(profile.map)}.`
   }
   const holder = profile.holders[0]?.[0]
-  const mostly = holder ? `, mostly on ${title(holder)}` : ''
+  const mostly = holder ? `, ${holding(profile)}on ${title(holder)}` : ''
   const pct = Math.round(profile.share * 100)
   return `Against ${profile.team}: expect an Operator in ${pct}% of ${profile.side} rounds on ${title(profile.map)}${mostly}. ${earlyKills(profile)}`
+}
+
+/** "always" is only true when one agent held it in each of those rounds. */
+function holding({ holders: [[, count]], withOperator }: Profile): string {
+  if (count < withOperator) return 'mostly '
+  return count > 1 ? 'always ' : ''
 }
 
 function earlyKills({ kills, timing: [early] }: Profile): string {

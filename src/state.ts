@@ -42,6 +42,16 @@ const emptyState = (): State => ({
   manual: {},
 })
 
+/** The filters that are on, in words. Empty when all rounds count. */
+export function filterWords(state: Pick<State, 'patch' | 'opp' | 'window'>): string {
+  return [
+    state.patch && `patch ${state.patch}`,
+    state.opp && `against ${state.opp}`,
+    state.window === 'early' && 'first 10 s',
+    state.window === 'late' && '10 to 20 s',
+  ].filter(Boolean).join(', ')
+}
+
 function validCell(value: string | null): value is string {
   if (!value || !/^\d{1,2},\d{1,2}$/.test(value)) return false
   const [x, y] = value.split(',').map(Number)

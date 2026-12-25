@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   badgeText,
   cardOptions,
+  cellLabels,
   cellOf,
   counterLine,
   evidenceRows,
@@ -133,7 +134,7 @@ test('tallyCasts calculates leader, ties, alternatives, counts, and summary line
     { cell: [4, 4], callout: 'C Site', n: 2 },
   ])
   assert.equal(headline(card, tally), card.headline)
-  assert.equal(headline(card, tallyCasts(card, { patch: 'missing' }, names)), 'No usable casts for this filter.')
+  assert.equal(headline(card, tallyCasts(card, { patch: 'missing' }, names)), 'No round matches these filters.')
 
   const tied = makeCard({
     casts: [
@@ -198,6 +199,16 @@ test('evidenceRows joins cast refs and sorts by date, series, number, and round'
   assert.equal(rows[0].ms, 8000)
   assert.equal(rows[0].opp, 'Sentinels')
   assert.equal(rows[0].patch, 'P2')
+})
+
+test('cellLabels tells two cells with one callout apart', () => {
+  const spots = Array(144).fill('')
+  for (const [x, y, name] of [[1, 1, 'A Lobby'], [4, 4, 'B Pillars'], [4, 5, 'B Pillars'], [7, 2, 'C Main'], [8, 2, 'C Main'], [2, 8, 'B Main'], [3, 8, 'B Main'], [2, 9, 'B Main'], [9, 9, 'Mid'], [10, 9, 'Mid'], [11, 9, 'Mid']]) spots[y * 12 + x] = name
+  assert.deepEqual(cellLabels(['1,1', '4,4', '4,5', '7,2', '8,2'], spots), {
+    '1,1': 'A Lobby', '4,4': 'B Pillars (upper)', '4,5': 'B Pillars (lower)', '7,2': 'C Main (left)', '8,2': 'C Main (right)',
+  })
+  assert.deepEqual(cellLabels(['2,8', '3,8', '2,9'], spots), { '2,8': 'B Main (1)', '3,8': 'B Main (2)', '2,9': 'B Main (3)' })
+  assert.deepEqual(cellLabels(['9,9', '10,9', '11,9'], spots), { '9,9': 'Mid (1)', '10,9': 'Mid (2)', '11,9': 'Mid (3)' })
 })
 
 test('varyChoices lists non-leader alternatives and their callouts', () => {

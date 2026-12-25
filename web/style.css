@@ -175,6 +175,9 @@ input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-
 .card-detail h2 { font-size: clamp(1.3rem, 1.8vw, 2rem); line-height: 1.1; }
 .badge { color: var(--orange); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .peer-line, .alternatives { color: var(--quiet); }
+.filter-note { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 8px 14px; border-radius: 10px; background: var(--panel-2); }
+.filter-note p { font-weight: 700; }
+.scope-note { padding-top: 12px; border-top: 1px solid var(--line); color: var(--quiet); font-weight: 700; }
 .counter { padding: 10px 14px; border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; background: #1a2230; }
 .stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .stat { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--panel-2); }

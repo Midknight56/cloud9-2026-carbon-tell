@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { renderMethod, renderSheet } from '../web/view-sheet.js'
 import { renderOperator } from '../web/view-operator.js'
+import { renderUtility } from '../web/view-utility.js'
 import { holderLine, keepWhole, opLines, operatorCounter, planNote, planText, sheetEvidence } from '../web/parts.js'
 
 const profile = {
@@ -58,6 +59,49 @@ test('print sheet names the lead spot in the evidence caption when no cell is se
   const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all' }, sheetContext)
   assert.match(sheet, /<caption>1 round behind A Lobby<\/caption>/)
   assert.match(sheet, /<th>Series · game<\/th>/)
+})
+
+test('a filter that leaves no round hides every line about all rounds', () => {
+  const state = { lens: 'utility', card: 0, cell: null, window: 'all', patch: '9.9', opp: null, more: false, peers: true, manual: {} }
+  const rounds = { ...utilityCard, cells: [[0, 0, 3], [1, 1, 2]], n: 5 }
+  const view = renderUtility(state, { ...sheetContext, pickedCards: [rounds], isCloud9: true })
+  assert.match(view, /<h2>No round matches these filters\.<\/h2>/)
+  assert.match(view, /Filter on: patch 9\.9\./)
+  assert.match(view, /<button id="clear-filters"[^>]*>Show all 5 rounds<\/button>/)
+  for (const line of [/Solid:/, /Other teams|No other team/, /We recorded this ability/, /id="vary"/, /class="stat-tiles"/, /Next spots/]) assert.doesNotMatch(view, line)
+  const sheet = renderSheet(state, { ...sheetContext, pickedCards: [rounds], isCloud9: true })
+  assert.match(sheet, /No round matches these filters\./)
+  for (const line of [/Solid:/, /Vary it/, /<table/]) assert.doesNotMatch(sheet, line)
+})
+
+test('a filter that leaves some rounds says which lines still count all rounds', () => {
+  const state = { lens: 'utility', card: 0, cell: null, window: 'early', patch: '9.0', opp: 'Cloud9', more: false, peers: true, manual: {} }
+  const view = renderUtility(state, sheetContext)
+  assert.match(view, /Filter on: patch 9\.0, against Cloud9, first 10 s\./)
+  const [mine, all] = view.split('All 2 rounds, with no filter:')
+  assert.ok(all, 'the card has a part for all rounds')
+  assert.match(mine, /class="stat-tiles"/)
+  for (const line of [/Solid:/, /No other team/, /We recorded this ability/]) {
+    assert.doesNotMatch(mine, line)
+    assert.match(all, line)
+  }
+  assert.match(renderSheet(state, sheetContext), /Filter on: patch 9\.0, against Cloud9, first 10 s\./)
+  assert.doesNotMatch(renderUtility({ ...state, patch: null, opp: null, window: 'all' }, sheetContext), /Filter on|with no filter/)
+})
+
+test('the Operator page writes one round as one round, and says who made each kill', () => {
+  const refs = [['s1', 1, 4, '2024-01-01', 'Cloud9', '9.0'], ['s1', 1, 9, '2024-01-01', 'Cloud9', '9.0']]
+  const lines = [[0, 1, 1, 2, 2, 5000, 'own'], [0, 1, 1, 2, 2, 6000, 'own'], [1, 1, 1, 2, 2, 5000, 'against']]
+  const one = { ...profile, withOperator: 1, openingPicks: 1, killsAgainst: 1, refs, lines }
+  const view = renderOperator({ map: 'haven', side: 'attack', opOwn: true, opAgainst: true }, { ...sheetContext, team: { team: 'Sentinels', operator: [one] } })
+  assert.match(view, /<b>1<\/b><span>Round with an Operator<\/span>/)
+  assert.match(view, /<b>1<\/b><span>Opening pick<\/span>/)
+  assert.match(view, /<b>1<\/b><span>Kill against them<\/span>/)
+  assert.match(view, /<th>Operator kills<\/th>/)
+  assert.match(view, /<td>4<\/td><td>2 by them<\/td>/)
+  assert.match(view, /<td>9<\/td><td>1 against them<\/td>/)
+  assert.match(operatorCounter({ ...profile, withOperator: 4, holders: [['jett', 4]] }), /, always on Jett\./)
+  assert.match(operatorCounter({ ...profile, withOperator: 1, holders: [['jett', 1]] }), /, on Jett\./)
 })
 
 test('print sheet says when its table holds only the first rounds', () => {

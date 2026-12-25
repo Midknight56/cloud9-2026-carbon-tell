@@ -18,6 +18,15 @@ const emptyState = () => ({
     opAgainst: true,
     manual: {},
 });
+/** The filters that are on, in words. Empty when all rounds count. */
+export function filterWords(state) {
+    return [
+        state.patch && `patch ${state.patch}`,
+        state.opp && `against ${state.opp}`,
+        state.window === 'early' && 'first 10 s',
+        state.window === 'late' && '10 to 20 s',
+    ].filter(Boolean).join(', ');
+}
 function validCell(value) {
     if (!value || !/^\d{1,2},\d{1,2}$/.test(value))
         return false;

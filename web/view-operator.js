@@ -15,7 +15,11 @@ function bar(label, value, max, valueLabel) {
 }
 function renderRounds(profile) {
     const refs = profile.refs.slice(0, 40);
-    return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent]) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    const kills = (index) => ['own', 'against'].flatMap((side) => {
+        const count = profile.lines.filter(([ref, , , , , , by]) => ref === index && by === side).length;
+        return count ? [`${count} ${side === 'own' ? 'by' : 'against'} them`] : [];
+    }).join(', ');
+    return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Operator kills</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent], index) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td><td>${html(kills(index))}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 export function renderOperator(state, ctx) {
     const profiles = ctx.team.operator;
@@ -58,9 +62,9 @@ export function renderOperator(state, ctx) {
         <div class="operator-head"><div class="poster-num" aria-hidden="true"><b>${html(share)}</b><i>%</i></div>
         <h2>${keepWhole(html(operatorLine(profile)))}</h2></div>
         <div class="stat-tiles" aria-label="Operator counts">
-          <div class="stat"><b>${html(rounds(profile.withOperator))}</b><span>Rounds with an Operator</span></div>
-          <div class="stat"><b>${html(rounds(profile.openingPicks))}</b><span>Opening picks</span></div>
-          <div class="stat"><b>${html(rounds(profile.killsAgainst))}</b><span>Kills against them</span></div>
+          <div class="stat"><b>${html(rounds(profile.withOperator))}</b><span>${profile.withOperator === 1 ? 'Round' : 'Rounds'} with an Operator</span></div>
+          <div class="stat"><b>${html(rounds(profile.openingPicks))}</b><span>Opening ${profile.openingPicks === 1 ? 'pick' : 'picks'}</span></div>
+          <div class="stat"><b>${html(rounds(profile.killsAgainst))}</b><span>${profile.killsAgainst === 1 ? 'Kill' : 'Kills'} against them</span></div>
         </div>
         <section><h3>Operator share</h3>${bar('Rounds with an Operator', profile.withOperator, profile.rounds, `${rounds(profile.withOperator)} of ${rounds(profile.rounds)} rounds · ${share}%`)}</section>
         <section><h3>Who holds it</h3><div class="operator-bars">${profile.holders.map(([agent, count]) => bar(title(agent), count, maxHolder, `${rounds(count)} ${count === 1 ? 'round' : 'rounds'}`)).join('') || '<p>No holders recorded.</p>'}</div>${profile.holderPlayers ? `<p>${holderLine(profile.holderPlayers)}</p>` : ''}</section>

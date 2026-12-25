@@ -147,6 +147,19 @@ class OperatorProfileTests(unittest.TestCase):
             "Beta had no Operator in 10 defence rounds on Haven.",
         )
 
+    def test_headline_says_always_when_one_agent_held_it_each_time(self):
+        for held, words in ((3, "always on Jett."), (1, "on Jett.")):
+            rounds, facts = sample_data(
+                holders={index: ("jett-1", "jett") for index in range(held)}
+            )
+            for fact in facts.values():
+                fact["kills"] = []
+            self.assertEqual(
+                operator_profiles(rounds, facts)[0]["headline"],
+                f"Alpha had an Operator in {held} of 10 attack rounds on Haven "
+                f"({held * 10}%), {words}",
+            )
+
     def test_out_of_bounds_kill_counts_without_a_line(self):
         rounds, facts = sample_data()
         facts["series-1", "game-1", "round-1"]["kills"] = [

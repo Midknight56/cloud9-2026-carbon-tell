@@ -1,6 +1,7 @@
 import type { Card, Filters, MapEntry, MapsFile, TeamFile } from './model.js'
 import {
   badgeText,
+  cellLabels,
   counterLine,
   evidenceRows,
   filterCasts,
@@ -13,7 +14,7 @@ import {
 import { allocate } from './allocation.js'
 import { cellKeyAt, esc, mapSvg } from './maprender.js'
 import { keepWhole, planNote } from './parts.js'
-import { applyCardFilters, type State } from './state.js'
+import { applyCardFilters, filterWords, type State } from './state.js'
 
 export interface UtilityContext {
   team: TeamFile
@@ -37,11 +38,12 @@ const peerCounts = (card: Card) =>
 
 function renderEvidence(card: Card, filters: Filters, key: string, callout: string): string {
   const rows = evidenceRows(card, key, filters)
+  if (!rows.length) return `<section id="evidence" class="evidence"><h2>Rounds behind ${html(callout)}</h2><p>No round starts here${Object.values(filters).some((value) => value !== undefined) ? ' with these filters' : ''}.</p></section>`
   return `<section id="evidence" class="evidence">
     <h2>Rounds behind ${html(callout)}</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Round evidence table"><table><caption>${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'round' : 'rounds'}</caption>
-      <thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start time in s</th></tr></thead>
-      <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))}</td></tr>`).join('')}</tbody>
+      <thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start</th></tr></thead>
+      <tbody>${rows.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))} s</td></tr>`).join('')}</tbody>
     </table></div>
   </section>`
 }
@@ -49,7 +51,7 @@ function renderEvidence(card: Card, filters: Filters, key: string, callout: stri
 function renderVary(card: Card, names: string[], state: State): string {
   const { counts, choices, labels } = varyChoices(card, names)
   if (!choices.length) {
-    return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No second named spot seen in at least two rounds yet. Nothing to vary.</p></section>`
+    return `<section id="vary" class="vary"><h3>Vary it</h3><p>Spread the next four starts over spots you already use, so a scout reads less.</p><p>No spot with another name has two rounds yet. Nothing to vary.</p></section>`
   }
 
   try {
@@ -93,9 +95,11 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
   const tally = tallyCasts(card, filters, map?.cellNames ?? [])
   const leaderKey = tally.leader ? `${tally.leader[0]},${tally.leader[1]}` : null
   const selectedKey = state.cell ?? leaderKey
-  const selectedCallout = selectedKey ? cellName(selectedKey, map?.cellNames ?? []) : 'No leading spot'
+  const labels = cellLabels(Object.keys(tally.cells), map?.cellNames ?? [])
+  const labelOf = (key: string) => labels[key] || cellName(key, map?.cellNames ?? [])
+  const selectedCallout = selectedKey ? labelOf(selectedKey) : 'No leading spot'
   const alternatives = tally.alternatives.length
-    ? tally.alternatives.map(({ callout, n }) => `${callout} ${n}`).join(', ')
+    ? tally.alternatives.map(({ cell, n }) => `${labelOf(cell.join(','))} · ${n} ${n === 1 ? 'round' : 'rounds'}`).join(', ')
     : 'None with two or more rounds'
   const cells = Object.entries(tally.cells)
     .sort(([keyA, countA], [keyB, countB]) => countB - countA || keyA.localeCompare(keyB))
@@ -114,6 +118,24 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
     : '<p class="map-missing">Map positions are unavailable.</p>'
   const counter = ctx.isCloud9 ? '' : `<p class="counter">${html(counterLine(card, tally, filterCasts(card, filters)))}</p>`
 
+  const tiles = `<div class="stat-tiles" aria-label="Counts behind this habit">
+          <div class="stat"><b>${html(tally.leaderN)}</b><span>Rounds at this spot</span></div>
+          <div class="stat"><b>${html(tally.n)}</b><span>Rounds with the ability</span></div>
+          <div class="stat"><b>${html(tally.series)}</b><span>Series</span></div>
+        </div>`
+  const badge = `<p class="badge">${html(badgeText(card))}</p>
+        <p class="peer-line">${keepWhole(html(peerLine(card)))}</p>`
+  const next = `<p class="alternatives">Next spots: ${html(alternatives)}.</p>`
+  const recorded = `<p>We recorded this ability in ${html(card.recorded)} of ${html(card.eligible)} rounds with ${html(card.agent[0].toUpperCase() + card.agent.slice(1))}.</p>
+        ${ctx.isCloud9 ? renderVary(card, map?.cellNames ?? [], state) : ''}`
+  // A filter changes the count of the headline. The badge, the other teams, the recorded rounds and the plan always count all rounds, so they
+  // stand under their own words then, and they stay away when no round is left.
+  const words = filterWords(state)
+  const filterNote = words ? `<div class="filter-note"><p>Filter on: ${html(words)}.</p><button id="clear-filters" type="button">Show all ${html(card.n.toLocaleString('en-US'))} rounds</button></div>` : ''
+  const body = !words ? [tiles, badge, counter, next, recorded].join('\n        ')
+    : tally.n ? [tiles, counter, next, `<p class="scope-note">All ${html(card.n.toLocaleString('en-US'))} rounds, with no filter:</p>`, badge, recorded].join('\n        ')
+    : ''
+
   return `<section class="utility-layout">
     <div class="map-column">
       <figure id="map-panel" class="map-sheet" tabindex="0">
@@ -123,23 +145,14 @@ export function renderUtility(state: State, ctx: UtilityContext): string {
       <label class="peer-toggle"><input id="peers" type="checkbox" ${state.peers ? 'checked' : ''}> Compare with other teams</label>
       <section class="cell-section" aria-labelledby="cell-heading">
         <h2 id="cell-heading">Map cells</h2>
-        <ol class="cell-list">${cells.map(([key, count]) => `<li><button class="cell-pick" id="cell-${key.replace(',', '-') }" data-cell="${html(key)}" aria-pressed="${key === selectedKey}">${html(cellName(key, map?.cellNames ?? []))} · ${html(count)} ${count === 1 ? 'round' : 'rounds'}</button></li>`).join('')}</ol>
+        <ol class="cell-list">${cells.map(([key, count]) => `<li><button class="cell-pick" id="cell-${key.replace(',', '-') }" data-cell="${html(key)}" aria-pressed="${key === selectedKey}">${html(labelOf(key))} · ${html(count)} ${count === 1 ? 'round' : 'rounds'}</button></li>`).join('')}</ol>
       </section>
     </div>
     <div class="detail-column">
       <article class="card-detail">
         <h2>${keepWhole(html(headline(card, tally)))}</h2>
-        <div class="stat-tiles" aria-label="Counts behind this habit">
-          <div class="stat"><b>${html(tally.leaderN)}</b><span>Rounds at this spot</span></div>
-          <div class="stat"><b>${html(tally.n)}</b><span>Rounds with the ability</span></div>
-          <div class="stat"><b>${html(tally.series)}</b><span>Series</span></div>
-        </div>
-        <p class="badge">${html(badgeText(card))}</p>
-        <p class="peer-line">${keepWhole(html(peerLine(card)))}</p>
-        ${counter}
-        <p class="alternatives">Next spots: ${html(alternatives)}.</p>
-        <p>We recorded this ability in ${html(card.recorded)} of ${html(card.eligible)} rounds with ${html(card.agent[0].toUpperCase() + card.agent.slice(1))}.</p>
-        ${ctx.isCloud9 ? renderVary(card, map?.cellNames ?? [], state) : ''}
+        ${filterNote}
+        ${body}
       </article>
       ${renderCardList(state, cards, ctx.maps)}
       ${selectedKey ? renderEvidence(card, filters, selectedKey, selectedCallout) : '<section id="evidence" class="evidence"><h2>Rounds behind the leading spot</h2><p>No rounds match these filters.</p></section>'}

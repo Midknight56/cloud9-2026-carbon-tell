@@ -148,7 +148,7 @@ export function tallyCasts(card, filters = {}, names = []) {
 }
 export function headline(card, tally) {
     if (!tally.n)
-        return 'No usable casts for this filter.';
+        return 'No round matches these filters.';
     return `${card.team} most often (${roundHalfEven(100 * tally.share)}%) starts ${title(card.agent)}'s ${card.abilityName} at ${tally.callout ?? ''} on ${title(card.map)} ${card.side}: ${tally.leaderN} of ${tally.n} rounds, ${tally.series} series.`;
 }
 export function counterLine(card, tally, casts) {
@@ -191,6 +191,25 @@ export function evidenceRows(card, key, filters = {}) {
         a.sid.localeCompare(b.sid) ||
         a.number - b.number ||
         a.round - b.round);
+}
+/** Names for the used cells of a map. Two cells can share one callout: then each name says which of them it is, so a coach can tell the buttons apart. */
+export function cellLabels(keys, names) {
+    const groups = new Map();
+    for (const key of keys) {
+        const cell = key.split(',').map(Number);
+        const name = labelFor(cell, names) ?? '';
+        groups.set(name, [...(groups.get(name) ?? []), cell]);
+    }
+    const labels = {};
+    for (const [name, cells] of groups) {
+        const [[ax, ay], second] = cells.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        const words = !second ? [name]
+            : cells.length > 2 ? cells.map((_, i) => `${name} (${i + 1})`)
+                : ay !== second[1] ? [`${name} (upper)`, `${name} (lower)`]
+                    : ax < second[0] ? [`${name} (left)`, `${name} (right)`] : [name];
+        cells.forEach((cell, i) => { labels[cellKey(cell)] = words[i]; });
+    }
+    return labels;
 }
 export function varyChoices(card, names) {
     const counts = Object.fromEntries(card.cells.map(([x, y, n]) => [cellKey([x, y]), n]));

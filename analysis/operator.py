@@ -139,10 +139,15 @@ def operator_profiles(rounds, facts, min_rounds=10):
                 f"{side} rounds on {label(map_name)} ({round(100 * share)}%)"
             )
             if holder_rows:
-                headline += (
-                    f", most often on {label(holder_rows[0][0])} "
-                    f"({holder_rows[0][1]} round{'s' if holder_rows[0][1] != 1 else ''})"
-                )
+                agent, count = holder_rows[0]
+                if count < with_operator:
+                    headline += (
+                        f", most often on {label(agent)} "
+                        f"({count} round{'s' if count != 1 else ''})"
+                    )
+                else:
+                    always = "always " if count > 1 else ""
+                    headline += f", {always}on {label(agent)}"
             headline += "."
             if own_kills == 1:
                 when = "in" if timing[0] else "after"

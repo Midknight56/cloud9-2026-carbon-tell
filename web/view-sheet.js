@@ -1,8 +1,8 @@
-import { badgeText, counterLine, evidenceRows, filterCasts, headline, operatorLine, operatorTimingBars, reportLines, tallyCasts, title, varyChoices, } from './model.js';
+import { badgeText, cellLabels, counterLine, evidenceRows, filterCasts, headline, operatorLine, operatorTimingBars, reportLines, tallyCasts, title, varyChoices, } from './model.js';
 import { allocate } from './allocation.js';
 import { esc, mapSvg } from './maprender.js';
 import { opLines, operatorCounter, planNote, planText, sheetEvidence } from './parts.js';
-import { applyCardFilters } from './state.js';
+import { applyCardFilters, filterWords } from './state.js';
 import { cellName } from './view-utility.js';
 const html = (value) => esc(String(value));
 const number = (value) => value.toLocaleString('en-US');
@@ -10,7 +10,7 @@ const countOf = (value, noun) => `${number(value)} ${noun}${value === 1 ? '' : '
 function utilityPlan(card, names, state) {
     const { counts, choices, labels } = varyChoices(card, names);
     if (!choices.length)
-        return 'No second named spot seen in at least two rounds yet. Nothing to vary.';
+        return 'No spot with another name has two rounds yet. Nothing to vary.';
     try {
         const { plan } = allocate(counts, choices, 4, state.manual);
         const note = Object.keys(state.manual).length ? '' : planNote(plan, labels);
@@ -37,6 +37,10 @@ function utilitySheet(state, ctx) {
     const map = ctx.maps[card.map];
     const filters = applyCardFilters(state);
     const tally = tallyCasts(card, filters, map?.cellNames ?? []);
+    const words = filterWords(state);
+    const filter = words && `<p>Filter on: ${html(words)}.</p>`;
+    if (!tally.n)
+        return `<h2>${html(headline(card, tally))}</h2>${filter}`;
     const key = state.cell ?? (tally.leader ? `${tally.leader[0]},${tally.leader[1]}` : null);
     const rows = key ? evidenceRows(card, key, filters) : [];
     const evidence = sheetEvidence(rows, 12);
@@ -56,9 +60,10 @@ function utilitySheet(state, ctx) {
     const countsLine = ctx.isCloud9
         ? utilityPlan(card, map?.cellNames ?? [], state)
         : counterLine(card, tally, filterCasts(card, filters));
-    const spot = key ? ` behind ${html(cellName(key, map?.cellNames ?? []))}` : '';
+    const names = map?.cellNames ?? [];
+    const spot = key ? ` behind ${html(cellLabels(Object.keys(tally.cells), names)[key] || cellName(key, names))}` : '';
     const listed = evidence.length < rows.length ? `The first ${number(evidence.length)} of ${number(rows.length)} rounds` : countOf(rows.length, 'round');
-    return `<h2>${html(headline(card, tally))}</h2><p class="badge">${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${listed}${spot}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`;
+    return `<h2>${html(headline(card, tally))}</h2>${filter}<p class="badge">${words ? 'All rounds. ' : ''}${html(badgeText(card))}</p><figure class="sheet-map">${svg}<figcaption>Each circle counts the rounds that start there. No number means one round. The box is the spot in the table below.</figcaption></figure><p class="sheet-guidance">${html(countsLine)}</p><table class="sheet-evidence"><caption>${listed}${spot}</caption><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Start</th></tr></thead><tbody>${evidence.map((row) => `<tr><td>${html(row.date)}</td><td>${html(row.opp)}</td><td>${html(`${row.sid} · ${row.number}`)}</td><td>${html(row.round)}</td><td>${html((row.ms / 1000).toFixed(1).replace(/\.0$/, ''))} s</td></tr>`).join('')}</tbody></table><p>Counts come from ${number(ctx.index.counts.rounds)} rounds of professional play, first casts in the first 20 seconds.</p>`;
 }
 function operatorSheet(state, ctx) {
     const profile = operatorProfile(state, ctx.team);

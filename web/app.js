@@ -92,13 +92,17 @@ function groupedTeams() {
     return [...groups.entries()].map(([groupName, entries]) => `<optgroup label="${esc(groupName)}">${entries.map((entry) => `<option value="${esc(entry.slug)}" ${entry.slug === state.slug ? 'selected' : ''}>${esc(entry.label)}</option>`).join('')}</optgroup>`).join('');
 }
 function selectField(id, label, emptyLabel, options, value) {
-    return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}"><option value="">${emptyLabel}</option>${options.map((option) => `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} · ${esc(option.cards)}</option>`).join('')}</select></label>`;
+    return `<label class="picker" for="${id}"><span>${label} · cards</span><select id="${id}"><option value="">${emptyLabel}</option>${options.map((option) => `<option value="${esc(option.value)}" ${option.value === value ? 'selected' : ''}>${esc(option.label)} · ${esc(option.cards)}</option>`).join('')}</select></label>`;
 }
+/** The rounds behind each choice of one filter. The other filter counts too, so no pair of choices ends in an empty card. */
 function roundCounts(cards, field) {
     const counts = new Map();
     for (const card of cards) {
         for (const ref of card.refs) {
             const value = field === 'patch' ? ref[5] : ref[4];
+            const other = field === 'patch' ? state.opp : state.patch;
+            if (other && other !== (field === 'patch' ? ref[4] : ref[5]))
+                continue;
             const rounds = counts.get(value) ?? new Set();
             rounds.add(`${ref[0]}:${ref[1]}:${ref[2]}`);
             counts.set(value, rounds);
@@ -109,7 +113,7 @@ function roundCounts(cards, field) {
 }
 function moreFilterSelect(id, label, current, items) {
     const any = id === 'patch' ? 'Any patch' : 'Any opponent';
-    return `<label class="picker" for="${id}"><span>${label}</span><select id="${id}"><option value="">${any}</option>${items.map(({ value, n }) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} · ${n}</option>`).join('')}</select></label>`;
+    return `<label class="picker" for="${id}"><span>${label} · rounds</span><select id="${id}"><option value="">${any}</option>${items.map(({ value, n }) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(value)} · ${n}</option>`).join('')}</select></label>`;
 }
 function render(source) {
     const operatorSelectionChanged = normalizeOperatorSelection();
@@ -172,7 +176,7 @@ function render(source) {
         ${selectField('ability', 'Ability', 'Any ability', options.ability, state.ability)}
       </div>
       <details id="more-filters" class="more-filters">
-        <summary>More filters</summary>
+        <summary id="more-filters-title">More filters</summary>
         <div class="more-filter-grid">
           ${moreFilterSelect('patch', 'Patch', state.patch, roundCounts(available, 'patch'))}
           ${moreFilterSelect('opp', 'Opponent', state.opp, roundCounts(available, 'opp'))}
@@ -204,15 +208,19 @@ function saveChange(message, source) {
     render(source);
 }
 /** A tap can change a map that is out of sight: on a phone it starts below the filters, and the card list stands below it. Bring it up then. */
-function showView() {
+function showView(withTeam = false) {
     const view = document.getElementById('lens-view');
-    if (!view)
+    const controls = document.querySelector('.controls');
+    if (!view || !controls)
         return;
     const { top } = view.getBoundingClientRect();
     if (top >= 0 && top < innerHeight * 0.9)
         return;
+    // After a change of lens the team menu stays in sight, when the map still starts on the same screen.
+    const room = (view.querySelector('.map-sheet') ?? view).getBoundingClientRect().top - controls.getBoundingClientRect().top;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    view.scrollIntoView({ block: 'start', behavior });
+    const start = withTeam && room < innerHeight * 0.9 ? controls : view;
+    start.scrollIntoView({ block: 'start', behavior });
 }
 function firstCardState(team, slug, current) {
     const card = pickCards(team.utility, {})[0];
@@ -336,13 +344,20 @@ root.addEventListener('click', (event) => {
         if (button.dataset.lens) {
             state = { ...state, lens: button.dataset.lens };
             saveChange(`Showing the ${title(state.lens)} lens.`, button);
-            showView();
+            showView(true);
             return;
         }
         if (button.dataset.card !== undefined) {
             state = { ...state, card: Number(button.dataset.card), cell: null, manual: {} };
             saveChange('Selected a utility card.', button);
             showView();
+            return;
+        }
+        if (button.id === 'clear-filters') {
+            state = { ...state, patch: null, opp: null, window: 'all' };
+            saveChange('Showing all rounds.', button);
+            root.querySelector('#more-filters').open = true;
+            document.getElementById('more-filters-title')?.focus({ preventScroll: true });
             return;
         }
         if (button.id === 'more') {
