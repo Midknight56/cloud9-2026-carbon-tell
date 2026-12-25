@@ -29,28 +29,28 @@
       "at": "0:30"
     },
     {
-      "thing": "the word Solid and what it means",
+      "thing": "the word Solid and the number behind it",
       "at": "0:38"
     },
     {
       "thing": "the table of rounds behind a cell",
-      "at": "1:02"
+      "at": "1:05"
     },
     {
-      "thing": "the counter line for an opponent",
-      "at": "1:12"
+      "thing": "the line that says what to expect from an opponent",
+      "at": "1:15"
     },
     {
       "thing": "the Operator kills on a map",
-      "at": "1:39"
+      "at": "1:42"
     },
     {
       "thing": "the Vary it card",
-      "at": "1:52"
+      "at": "1:55"
     },
     {
       "thing": "the printed scouting sheet",
-      "at": "2:00"
+      "at": "2:03"
     }
   ],
   "full_use": [
@@ -64,31 +64,31 @@
     },
     {
       "step": "open the rounds behind a cell",
-      "at": "1:02"
+      "at": "1:05"
     },
     {
       "step": "scout an opponent",
-      "at": "1:09"
-    },
-    {
-      "step": "read where to expect the ability",
       "at": "1:12"
     },
     {
+      "step": "read where to expect the ability",
+      "at": "1:15"
+    },
+    {
       "step": "filter to the first ten seconds",
-      "at": "1:24"
+      "at": "1:27"
     },
     {
       "step": "see who holds the Operator",
-      "at": "1:31"
+      "at": "1:34"
     },
     {
       "step": "plan the next four starts",
-      "at": "1:52"
+      "at": "1:55"
     },
     {
       "step": "print the sheet",
-      "at": "2:00"
+      "at": "2:03"
     }
   ],
   "real_data": {

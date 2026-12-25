@@ -47,8 +47,8 @@ export function planText(plan, labels) {
 export function shareLine(before, after) {
     const top = (uses) => roundHalfEven((100 * Math.max(...Object.values(uses))) / Object.values(uses).reduce((sum, n) => sum + n, 0));
     return top(after) < top(before)
-        ? `The top spot falls from ${top(before)}% to ${top(after)}% of all starts.`
-        : `The top spot then holds ${top(after)}% of all starts.`;
+        ? `After these four, the top spot falls from ${top(before)}% to ${top(after)}% of all starts.`
+        : `After these four, the top spot holds ${top(after)}% of all starts.`;
 }
 /** One spot can take all the starts. Say why, so four equal lines do not read as a mistake. */
 export function planNote(plan, labels) {

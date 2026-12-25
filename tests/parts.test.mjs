@@ -180,9 +180,9 @@ test('opLines converts normalized coordinates and caps the result at 400', () =>
 })
 
 test('a plan says what it does to the top spot, as a share of all starts', () => {
-  assert.equal(shareLine({ a: 31, b: 14, c: 8 }, { a: 31, b: 14, c: 12 }), 'The top spot falls from 58% to 54% of all starts.')
+  assert.equal(shareLine({ a: 31, b: 14, c: 8 }, { a: 31, b: 14, c: 12 }), 'After these four, the top spot falls from 58% to 54% of all starts.')
   // One other spot takes all four starts and passes the old top spot: nothing falls, so the line does not say so.
-  assert.equal(shareLine({ a: 3, b: 2 }, { a: 3, b: 6 }), 'The top spot then holds 67% of all starts.')
+  assert.equal(shareLine({ a: 3, b: 2 }, { a: 3, b: 6 }), 'After these four, the top spot holds 67% of all starts.')
 })
 
 test('planText produces one labeled line per start', () => {

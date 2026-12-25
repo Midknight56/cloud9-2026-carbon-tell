@@ -30,7 +30,7 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 ## Mistakes the checks caught
 
 - The browser flow test timed out when it unticked the Operator kill toggle. Junie had stored the toggle under the wrong state name. The test now covers the toggle.
-- Junie's review found that a map without bounds raised an error. It now falls back to plain cell names, with a test.
+- Junie's review found that the tool stopped with an error when the data gave no size for a map. It now uses plain cell names, with a test.
 - Junie's review found that the printed evidence could refer to a cell the printed map did not mark. The sheet now marks the chosen cell.
 - At first, the lead finding was a habit at the spawn door in the first second. The featured finding now skips spawn callouts and starts under one second.
 - WebStorm listed the same row filter in two screen files. The headline count had its own filter. All three now use one rule. A new test compares count and list on all 4,820 cards.

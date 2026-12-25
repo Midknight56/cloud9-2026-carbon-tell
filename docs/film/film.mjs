@@ -45,25 +45,25 @@ await beat('This one is our own. On Lotus attack, Cloud9 GC starts Fade\'s Haunt
 await beat('On the map, orange circles are <b>where Cloud9 GC players stood</b>. Dashed blue rings are other teams.', async () => {
   await zoomOut(film, 500); await show(film, 'figure#map-panel', 900, 40); await zoomTo(film, 'figure#map-panel', 1.2, 700, 0.5); await moveTo(film, 'svg rect.leader >> nth=0', 900); await sleep(1.4); await moveTo(film, 'figure#map-panel svg circle >> nth=1', 1000)
 })
-await beat('Other teams start it there in only <b>12 percent</b> of casts. <b>Solid</b> means: the count holds when the grid lines move.', async () => {
+await beat('Other teams start it there in only <b>12 percent</b> of casts. <b>Solid</b> means: move the grid lines, and the top spot still has <b>24</b>.', async () => {
   await zoomOut(film, 500); await zoomTo(film, '.card-detail .badge', 1.6, 900, 0.4, 'left'); await moveTo(film, '.card-detail .peer-line', 900, 40, 6); await sleep(3.2); await moveTo(film, '.card-detail .badge', 900, 60, 8)
 })
-await beat('Fade\'s Prowler is marked <b>fragile</b>: that spot sits on a grid line, so check the cells beside it.', async () => {
+await beat('Fade\'s Prowler is marked <b>fragile</b>: move the lines, and only <b>9 of 55</b> rounds are left. So check the cells beside it.', async () => {
   await zoomOut(film, 500); await top(film, 500); await choose('#ability', 'prowler'); await zoomTo(film, '.card-detail .badge', 1.6, 900, 0.4, 'left'); await moveTo(film, '.card-detail .badge', 700, 60, 8)
 })
 await beat('Pick any cell to see its rounds: <b>date, opponent, game and round</b>.', async () => {
   await zoomOut(film, 400); await choose('#ability', 'haunt'); await show(film, '.cell-section', 700, 300); await click(film, 'button.cell-pick >> nth=1', { ms: 700 }); await show(film, '#evidence', 900, 60); await zoomTo(film, '#evidence', 1.7, 700, 0.62, 'left'); await moveTo(film, '#evidence tbody tr >> nth=1', 700)
 }, 9)
 await beat('Now scout an opponent. Pick any team. Here, <b>KRÜ Esports</b>.', async () => { await zoomOut(film, 500); await top(film, 700); await choose('#team', 'kru-esports'); await show(film, 'figure#map-panel', 800, 60) })
-await beat('The counter line is built from numbers only: <b>where the player stands, and when</b>.', async () => { await zoomTo(film, 'p.counter', 1.6, 900, 0.42, 'left'); await moveTo(film, 'p.counter', 900, 0, 20) })
+await beat('One line says what to expect: <b>where the player stands, and when</b>.', async () => { await zoomTo(film, 'p.counter', 1.6, 900, 0.42, 'left'); await moveTo(film, 'p.counter', 900, 0, 20) })
 await beat('Filter by map, agent and ability, or by the <b>first ten seconds</b> of the round.', async () => {
   await zoomOut(film, 500); await top(film, 700); await click(film, '#more-filters summary', { ms: 800 }); await show(film, '#more-filters', 600, 200)
   await click(film, 'label[for="window-early"]', { ms: 800 }); await sleep(0.5); await show(film, '.card-detail', 800, 170); await moveTo(film, '.filter-note', 800, 0, 6)
 }, 9)
 await beat('The Operator lens. <b>Wadada</b>, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.', async () => {
-  await top(film, 700); await choose('#team', 'wadada'); await click(film, '#lens-operator', { ms: 800 }); await moveTo(film, '#lens-view h2 >> nth=0', 900, 0, 30)
+  await top(film, 700); await choose('#team', 'wadada'); await click(film, '#lens-operator', { ms: 700 }); await sleep(0.5); await show(film, '.operator-head', 800, 110); await moveTo(film, '#lens-view h2 >> nth=0', 800, 0, 30)
 })
-await beat('Its Operator kills are on the map. Each line runs <b>from the shooter to the target</b>.', async () => { await show(film, '#op-map-fig', 1000, 40); await zoomTo(film, '#op-map-fig', 1.2, 800, 0.5); await moveTo(film, '#op-map-fig svg', 1100, 40, 40) })
+await beat('Orange lines are its Operator kills, <b>from the shooter to the target</b>. Blue lines are Operator kills against it.', async () => { await show(film, '#op-map-fig', 900, 30); await moveTo(film, '#op-map-fig svg', 1000, -190, -40); await sleep(2.6); await moveTo(film, '#op-map-fig svg', 1000, 150, 30) })
 await beat('For our own team, <b>Vary it</b> plans the next four starts on other spots, so one spot stands out less.', async () => {
   await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await click(film, '#lens-utility', { ms: 700 }); await choose('#agent', 'fade'); await choose('#ability', 'haunt'); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
 }, 11)

@@ -175,10 +175,10 @@ export function peerLine(card) {
         ? 'No other team used this ability here.'
         : `Other teams use this spot in ${roundHalfEven(100 * card.peerShare)}% of ${card.peerN.toLocaleString('en-US')} casts.`;
 }
+/** How many rounds the top spot keeps, at the lowest, when the grid lines move. A plain "it holds" would hide that 31 rounds can become 24. */
 export function badgeText(card) {
-    return card.badge === 'solid'
-        ? 'Solid: the count holds when the grid lines move half a cell.'
-        : 'Fragile: the spot sits on a grid line. Check the cells beside it too.';
+    const left = `${Math.round(card.shiftFloor * card.n).toLocaleString('en-US')} of ${card.n.toLocaleString('en-US')} rounds when the grid lines move half a cell.`;
+    return card.badge === 'solid' ? `Solid: still ${left}` : `Fragile: only ${left} Check the cells beside it too.`;
 }
 export function evidenceRows(card, key, filters = {}) {
     return filterCasts(card, filters)

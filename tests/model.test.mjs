@@ -178,10 +178,12 @@ test('peer and badge wording follows the card values', () => {
   assert.equal(peerLine(makeCard({ peerN: 1135 })), 'Other teams use this spot in 25% of 1,135 casts.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 0 })), 'Another team used this ability here once, from another spot.')
   assert.equal(peerLine(makeCard({ peerN: 1, peerShare: 1 })), 'Another team used this ability here once, from this spot too.')
-  assert.equal(badgeText(card), 'Solid: the count holds when the grid lines move half a cell.')
+  // The mark says the real number: how many rounds the top spot keeps, at the lowest, when the grid lines move.
+  assert.equal(badgeText(makeCard({ shiftFloor: 4 / 12 })), 'Solid: still 4 of 12 rounds when the grid lines move half a cell.')
+  assert.equal(badgeText(makeCard({ shiftFloor: 1130 / 1507, n: 1507 })), 'Solid: still 1,130 of 1,507 rounds when the grid lines move half a cell.')
   assert.equal(
-    badgeText(makeCard({ badge: 'fragile' })),
-    'Fragile: the spot sits on a grid line. Check the cells beside it too.',
+    badgeText(makeCard({ badge: 'fragile', shiftFloor: 2 / 12 })),
+    'Fragile: only 2 of 12 rounds when the grid lines move half a cell. Check the cells beside it too.',
   )
   assert.equal(
     peerLine(makeCard({ peerShare: null })),

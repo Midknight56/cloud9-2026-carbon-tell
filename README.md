@@ -17,7 +17,7 @@ Other teams use this spot in 12% of 1,135 casts.
 
 **Potential Impact**. The [Cloud9 team data](public-data/teams/cloud9.json) records Jett in 57 rounds with an Operator, Raze in 13, Yoru in 13 and Neon in 7. The [Operator view](web/view-operator.js) shows holders, kills and positions for coaches to inspect.
 
-**Quality of the Idea**. Carbon Tell asks where an opponent starts each ability and whether the count at that spot holds when the grid lines move half a cell. The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages: all 417 round winners and sides matched.
+**Quality of the Idea**. Carbon Tell asks where an opponent starts each ability and how much of the count at that spot is left when the grid lines move half a cell. The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages: all 417 round winners and sides matched.
 
 **Presentation**. The headline leads with a finding, and the [one page sheet](web/view-sheet.js) makes the study easy to carry. The [package test](tests/test_package.py) checks every page asset link and JavaScript import in the release archive.
 
@@ -53,7 +53,7 @@ A grid line can cut one group of starts in two. So the tool counts again with th
 
 ## Checked against an outside record
 
-The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages. All 417 round winners and sides matched, and team kill totals matched at 2,275 to 2,275 across 16 games. The check lists the differences in how three rounds ended and the one round without a matching record.
+The [outside check](docs/OUTSIDE-CHECK.md) compares nine series with public match pages. All 417 round winners and sides matched, and team kill totals matched in the 16 games where every round was read, 2,275 to 2,275. The check lists the differences in how three rounds ended and the one round without a matching record.
 
 ## Tests
 

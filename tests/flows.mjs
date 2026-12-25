@@ -264,7 +264,7 @@ try {
   await page.waitForSelector('#vary')
   for (const menu of ['#map', '#side', '#agent']) assert.ok(await page.locator(`${menu} option`).count() > 2, `${menu}: another choice is one pick away`)
   assert.equal(await page.locator('#vary .note').count(), 4)
-  assert.match(await page.textContent('#vary'), /The top spot falls from \d+% to \d+% of all starts\. Check each spot in practice\./)
+  assert.match(await page.textContent('#vary'), /After these four, the top spot falls from \d+% to \d+% of all starts\. Check each spot in practice\./)
   assert.match(await page.textContent('#vary .note'), /^START 1 · PLANNED/)
   assert.match(await page.textContent('figure#map-panel figcaption'), /A circle is where the player stood, not where the ability landed\./)
   assert.match(await page.textContent('details.method'), /after the barriers open/, 'the page says when its clock starts')

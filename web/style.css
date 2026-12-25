@@ -303,7 +303,7 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
   #sheet h3 { margin: 5px 0 2px; font: 700 11pt/1.15 Georgia, serif; }
   #sheet p { margin: 4px 0; }
   #sheet .sheet-map { margin: 6px auto; }
-  #sheet .sheet-map svg { width: 106mm; max-width: 100%; max-height: 106mm; }
+  #sheet .sheet-map svg { width: 103mm; max-width: 100%; max-height: 103mm; }
   #sheet svg > rect:first-of-type { fill: #fff !important; }
   #sheet svg [fill]:where(:not([fill="none"])) { fill: #000 !important; }
   #sheet svg [stroke] { stroke: #000 !important; }
