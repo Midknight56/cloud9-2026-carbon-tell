@@ -53,29 +53,29 @@ await beat('Fade\'s Prowler is marked <b>fragile</b>: move the lines, and only <
 })
 await beat('Pick any cell to see its rounds: <b>date, opponent, game and round</b>.', async () => {
   await zoomOut(film, 400); await choose('#ability', 'haunt'); await show(film, '.cell-section', 700, 300); await click(film, 'button.cell-pick >> nth=1', { ms: 700 }); await show(film, '#evidence', 900, 60); await zoomTo(film, '#evidence', 1.7, 700, 0.62, 'left'); await moveTo(film, '#evidence tbody tr >> nth=1', 700)
-}, 9)
+}, 7.8)
 await beat('Now scout an opponent. Pick any team. Here, <b>KRÜ Esports</b>.', async () => { await zoomOut(film, 500); await top(film, 700); await choose('#team', 'kru-esports'); await show(film, 'figure#map-panel', 800, 60) })
 await beat('One line says what to expect: <b>where the player stands, and when</b>.', async () => { await zoomTo(film, 'p.counter', 1.6, 900, 0.42, 'left'); await moveTo(film, 'p.counter', 900, 0, 20) })
 await beat('Filter by map, agent and ability, or by the <b>first ten seconds</b> of the round.', async () => {
   await zoomOut(film, 500); await top(film, 700); await click(film, '#more-filters summary', { ms: 800 }); await show(film, '#more-filters', 600, 200)
   await click(film, 'label[for="window-early"]', { ms: 800 }); await sleep(0.5); await show(film, '.card-detail', 800, 170); await moveTo(film, '.filter-note', 800, 0, 6)
-}, 9)
+}, 8)
 await beat('The Operator lens. <b>Wadada</b>, a Game Changers team, held an Operator in 33 of 103 Lotus attack rounds, every time on Chamber.', async () => {
   await top(film, 700); await choose('#team', 'wadada'); await click(film, '#lens-operator', { ms: 700 }); await sleep(0.5); await show(film, '.operator-head', 800, 110); await moveTo(film, '#lens-view h2 >> nth=0', 800, 0, 30)
 })
 await beat('Orange lines are its Operator kills, <b>from the shooter to the target</b>. Blue lines are Operator kills against it.', async () => { await show(film, '#op-map-fig', 900, 30); await moveTo(film, '#op-map-fig svg', 1000, -190, -40); await sleep(2.6); await moveTo(film, '#op-map-fig svg', 1000, 150, 30) })
 await beat('For our own team, <b>Vary it</b> plans the next four starts on other spots, so one spot stands out less.', async () => {
   await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await click(film, '#lens-utility', { ms: 700 }); await choose('#agent', 'fade'); await choose('#ability', 'haunt'); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
-}, 11)
+}, 9.2)
 await beat('One page prints as a <b>scouting sheet</b>: the map, the plan, and the rounds to open on film.', async () => {
   await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.45; document.body.style.padding = '22px 30px' }); await sleep(3.6); await page.evaluate(() => window.__film.scrollTo(document.documentElement.scrollHeight - innerHeight, 1300)); await sleep(2.6)
 }, 8.4)
 await beat('Public match pages hold the same <b>417 rounds</b>. Winner, side and agents agree <b>in all of them</b>. Three round endings differ.', async () => {
   await page.emulateMedia({ media: 'screen' }); await openScene(film, scene('outside'))
-})
+}, 9.7)
 await beat('<b>Junie</b> got 13 task files, and 12 of them ask for the test first. <b>PyCharm</b> finds 0 problems now. Then <b>JetBrains Air</b> found a fault in 3 minutes.', async () => { await openScene(film, scene('tools')) }, 10.7)
 await beat('This card counts 7 rounds, but its list showed <b>only 6</b>. A start on a cell border fell into the next cell.', async () => { await openScene(film, scene('fault')) }, 8.6)
-await beat('It was on 166 cards. We wrote a test that failed. With the fix it passes, and <b>all 7 rounds</b> are listed.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.2)
+await beat('It was on 166 cards. We wrote a test that failed. With the fix it passes, and <b>all 7 rounds</b> are listed.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.5)
 await beat('Carbon Tell lets a coach read an opponent <b>the way the opponent can read you</b>.', async () => {
   await openApp(film, base + '/', '#lead h1.finding'); await sleep(0.6); await zoomTo(film, 'header.top', 1.4, 1100, 0.12, 'left'); await moveTo(film, 'p.tagline', 1000, 0, 16)
 })
