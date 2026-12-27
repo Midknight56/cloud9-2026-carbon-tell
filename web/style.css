@@ -129,6 +129,9 @@ select option { color: var(--ink); background: var(--carbon); }
 .lead.is-small { padding-block: 8px; }
 .is-small .lead-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .is-small .finding { max-width: none; font-size: 1.15rem; }
+.finding-back { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; }
+.finding-back:hover { color: var(--orange); }
+@media (min-width: 680px) { .finding-back { margin-block: -11px; } }
 
 /* controls */
 .controls { display: grid; gap: 14px; padding: 16px 18px; border-radius: 12px; background: var(--carbon); }
@@ -160,7 +163,7 @@ input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; accent-
 }
 .map-column, .operator-map-column { order: 2; }
 .detail-column, .operator-detail-column { order: 1; }
-.map-column, .detail-column, .operator-map-column, .operator-detail-column { display: grid; gap: 14px; min-width: 0; }
+.map-column, .detail-column, .operator-map-column, .operator-detail-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .map-sheet, .card-detail, .card-pick, .evidence, .cell-section, .method, .empty, .empty-cards, .map-missing {
   position: relative;
   border-radius: 12px;
@@ -258,6 +261,14 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
   .utility-layout, .operator-layout { grid-template-columns: minmax(0, 1fr); }
   .map-column, .operator-map-column { order: 1; width: 100%; max-width: 720px; margin: 0 auto; }
   .detail-column, .operator-detail-column { order: 2; }
+}
+/* On a phone the answer comes straight after its map, then the cells and the rounds */
+@media screen and (max-width: 679px) {
+  .map-column, .detail-column { display: contents; }
+  .map-sheet, .peer-toggle { order: 1; }
+  .card-detail { order: 2; }
+  .cell-section { order: 3; }
+  .cards, #more, .evidence { order: 4; }
 }
 @media (max-width: 679px) {
   .top .lens-tabs { flex: 1 1 100%; margin-left: 0; }

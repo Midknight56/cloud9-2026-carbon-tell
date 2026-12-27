@@ -48,6 +48,10 @@ function selectedCards() {
     });
 }
 function ensureSelection(team, requested) {
+    // An Operator link names a map and a side. Its agent and ability belong to the other lens
+    if (requested.lens === 'operator' && team.operator.some((profile) => profile.map === requested.map && profile.side === requested.side)) {
+        return { ...requested, agent: null, ability: null, card: 0, cell: null, manual: {} };
+    }
     const matched = pickCards(team.utility, {
         ...(requested.map ? { map: requested.map } : {}),
         ...(requested.side ? { side: requested.side } : {}),
@@ -164,7 +168,7 @@ function render(source) {
       ${leadPercent && !small ? `<div class="poster-num" aria-hidden="true"><b>${esc(leadPercent)}</b><i>%</i></div>` : ''}
       <div class="lead-body">
       <p class="lead-label">A finding from the data</p>
-      <h1 id="finding-heading" class="finding">${keepWhole(esc(leadHeadline))}</h1>
+      <h1 id="finding-heading" class="finding">${small ? `<button id="finding-0" class="finding-back" data-i="0">${keepWhole(esc(leadHeadline))}</button>` : keepWhole(esc(leadHeadline))}</h1>
       ${small ? '' : `<div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) => `<button class="finding-pick" id="finding-${index + 1}" data-i="${index + 1}">${keepWhole(esc(item.headline))}</button>`).join('')}</div>`}
       </div>
     </section>
@@ -196,7 +200,7 @@ function render(source) {
     ${renderSheet(state, { ...viewContext, index: indexData })}
     ${renderMethod({ index: indexData })}`;
     for (const detail of root.querySelectorAll('details')) {
-        detail.open = detailsState.get(detail.id) ?? false;
+        detail.open = detailsState.get(detail.id) ?? (detail.id === 'more-filters' && Boolean(state.patch || state.opp || state.window !== 'all'));
     }
     if (focusId) {
         const target = focusId === 'map' && focusTag === 'FIGURE'
@@ -220,11 +224,12 @@ function showView(withTeam = false) {
     const controls = document.querySelector('.controls');
     if (!view || !controls)
         return;
-    const { top } = view.getBoundingClientRect();
+    const map = view.querySelector('.map-sheet') ?? view;
+    const { top } = map.getBoundingClientRect();
     if (top >= 0 && top < innerHeight * 0.9)
         return;
     // After a change of lens the team menu stays in sight, when the map still starts on the same screen.
-    const room = (view.querySelector('.map-sheet') ?? view).getBoundingClientRect().top - controls.getBoundingClientRect().top;
+    const room = top - controls.getBoundingClientRect().top;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const start = withTeam && room < innerHeight * 0.9 ? controls : view;
     start.scrollIntoView({ block: 'start', behavior });

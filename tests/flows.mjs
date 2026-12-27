@@ -421,6 +421,28 @@ try {
     await view.close()
   }
 
+  // A link to one Operator map opens that map, an active filter is never hidden, the small finding line leads back to the poster,
+  // and on a phone the answer comes straight after the map, with nothing wider than the screen.
+  const link = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  await link.goto(`${url}/#team=sentinels&lens=operator&map=haven&side=defence`)
+  await link.waitForSelector('#op-map-fig svg')
+  await link.evaluate(() => document.fonts.ready)
+  assert.deepEqual(await link.evaluate(() => [document.querySelector('#op-map').value, document.querySelector('#op-side').value]), ['haven', 'defence'], 'the link opens its own map and side')
+  assert.deepEqual(await link.evaluate(() => { const column = document.querySelector('.operator-detail-column').getBoundingClientRect(); return [...document.querySelectorAll('.operator-detail-column > *, .operator-detail-column table')].filter((part) => part.getBoundingClientRect().right > column.right + 1).map((part) => part.className || part.tagName) }), [], 'no part of the Operator page is wider than its column')
+  await link.goto('about:blank')
+  await link.goto(`${url}/#team=cloud9-gc&patch=13.02`)
+  await link.waitForSelector('figure#map-panel svg')
+  assert.ok(await link.locator('#more-filters').evaluate((box) => box.open), 'the box with an active filter is open')
+  await link.goto('about:blank')
+  await link.goto(`${url}/#team=sentinels`)
+  await link.waitForSelector('figure#map-panel svg')
+  const [mapEnd, answer, cells] = await link.evaluate(() => [document.querySelector('#map-panel').getBoundingClientRect().bottom, document.querySelector('.card-detail').getBoundingClientRect().top, document.querySelector('.cell-section').getBoundingClientRect().top])
+  assert.ok(answer > mapEnd && answer < cells, `the answer stands between the map and its cells: ${[mapEnd, answer, cells]}`)
+  await link.locator('#finding-0').click()
+  await link.waitForSelector('#finding-1')
+  assert.match(await link.locator('.card-detail h2').innerText(), /Cloud9 GC/i)
+  await link.close()
+
   // A tap shows what it changed. On a phone the findings and the filters stand above the map, and on every screen the card list stands below it.
   const unseen = []
   for (const [width, height] of [[360, 640], [411, 629], [741, 275], [1366, 768], [1440, 950]]) {
