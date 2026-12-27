@@ -22,7 +22,7 @@
     },
     {
       "thing": "a finding about our own team",
-      "at": "0:09"
+      "at": "0:10"
     },
     {
       "thing": "the map of Lotus",
@@ -34,7 +34,7 @@
     },
     {
       "thing": "the table of rounds behind a cell",
-      "at": "1:04"
+      "at": "1:05"
     },
     {
       "thing": "the line that says what to expect from an opponent",
@@ -46,11 +46,11 @@
     },
     {
       "thing": "the Vary it card",
-      "at": "1:52"
+      "at": "1:53"
     },
     {
       "thing": "the printed scouting sheet",
-      "at": "1:59"
+      "at": "2:00"
     }
   ],
   "full_use": [
@@ -64,7 +64,7 @@
     },
     {
       "step": "open the rounds behind a cell",
-      "at": "1:04"
+      "at": "1:05"
     },
     {
       "step": "scout an opponent",
@@ -84,17 +84,17 @@
     },
     {
       "step": "plan the next four starts",
-      "at": "1:52"
+      "at": "1:53"
     },
     {
       "step": "print the sheet",
-      "at": "1:59"
+      "at": "2:00"
     }
   ],
   "real_data": {
     "what": "13,659 rounds of VCT Americas and Game Changers North America play, 2025 and 2026 (GRID starter data), as small totals in public-data",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:09"
+    "at": "0:10"
   },
   "outside_check": {
     "answer_by": "vlr.gg match pages (public results written by others)",

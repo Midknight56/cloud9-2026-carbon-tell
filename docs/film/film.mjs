@@ -65,7 +65,7 @@ await beat('The Operator lens. <b>Wadada</b>, a Game Changers team, held an Oper
 })
 await beat('Orange lines are its Operator kills, <b>from the shooter to the target</b>. Blue lines are Operator kills against it.', async () => { await show(film, '#op-map-fig', 900, 30); await moveTo(film, '#op-map-fig svg', 1000, -190, -40); await sleep(2.6); await moveTo(film, '#op-map-fig svg', 1000, 150, 30) })
 await beat('For our own team, <b>Vary it</b> plans the next four starts on other spots, so one spot stands out less.', async () => {
-  await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await click(film, '#lens-utility', { ms: 700 }); await choose('#agent', 'fade'); await choose('#ability', 'haunt'); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
+  await zoomOut(film, 500); await top(film, 600); await click(film, '#self-1', { ms: 800 }); await page.waitForSelector('#self-1[aria-pressed="true"]'); await sleep(0.4); await top(film, 500); await click(film, '#lens-utility', { ms: 700 }); await page.waitForSelector('#lens-utility[aria-selected="true"]'); await choose('#agent', 'fade'); await choose('#ability', 'haunt'); await show(film, '#vary', 800, 160); await zoomTo(film, '#vary', 1.35, 800, 0.43, 'left')
 }, 9.2)
 await beat('One page prints as a <b>scouting sheet</b>: the map, the plan, and the rounds to open on film.', async () => {
   await zoomOut(film, 1); await page.emulateMedia({ media: 'print' }); await page.evaluate(() => { scrollTo(0, 0); document.body.style.zoom = 1.45; document.body.style.padding = '22px 30px' }); await sleep(3.6); await page.evaluate(() => window.__film.scrollTo(document.documentElement.scrollHeight - innerHeight, 1300)); await sleep(2.6)
