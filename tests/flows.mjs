@@ -309,6 +309,7 @@ try {
   await page.click('#lens-operator')
   await page.waitForSelector('#op-map-fig svg')
   await page.locator('h2', { hasText: /Operator/ }).first().waitFor()
+  assert.match(await page.locator('.operator-rounds > p').innerText(), /An Operator that a player picks up during a round counts here too\./, 'the list says why there can be more kill rounds than rounds with an Operator')
   await page.uncheck('#op-against')
   await page.check('#op-against')
   const sheet = await page.evaluate(() => document.querySelector('#sheet').textContent)

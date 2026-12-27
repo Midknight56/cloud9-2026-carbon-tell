@@ -32,7 +32,7 @@ function renderRounds(profile: Profile): string {
     const count = profile.lines.filter(([ref, , , , , , by]) => ref === index && by === side).length
     return count ? [`${count} ${side === 'own' ? 'by' : 'against'} them`] : []
   }).join(', ')
-  return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Operator kills</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent], index) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td><td>${html(kills(index))}</td></tr>`).join('')}</tbody></table></div></section>`
+  return `<section class="evidence operator-rounds"><h3>Rounds with an Operator kill</h3><p>${rounds(profile.refs.length)} ${profile.refs.length === 1 ? 'round' : 'rounds'} total. An Operator that a player picks up during a round counts here too.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Operator kill rounds"><table><thead><tr><th>Date</th><th>Opponent</th><th>Series · game</th><th>Round</th><th>Operator kills</th></tr></thead><tbody>${refs.map(([sid, number, round, date, opponent], index) => `<tr><td>${html(date)}</td><td>${html(opponent)}</td><td>${html(`${sid} · ${number}`)}</td><td>${html(round)}</td><td>${html(kills(index))}</td></tr>`).join('')}</tbody></table></div></section>`
 }
 
 export function renderOperator(state: State, ctx: OperatorContext): string {

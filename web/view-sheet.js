@@ -94,7 +94,7 @@ export function renderMethod(ctx) {
     <dt>The grid</dt><dd>The map is cut into 12 by 12 cells. A cell has the name of the nearest place that players call out. When cells share a name, a number or a side tells them apart, as in B Pillars (2).</dd>
     <dt>Other teams</dt><dd>Dashed rings show where all other teams start the same ability.</dd>
     <dt>Solid or fragile</dt><dd>A grid line can cut one group of starts in two. So we count again with the lines moved half a cell: sideways, down, and both. The card shows the lowest of these counts. Solid: it is at least three quarters of the first count. Fragile: it is less.</dd>
-    <dt>Operator</dt><dd>A round counts when a player holds an Operator when freeze time ends; kills come from the feed with both positions.</dd>
+    <dt>Operator</dt><dd>A round with an Operator: a player of the team holds one when the barriers open. The kills count every Operator kill of the round, also with one that a player picked up later.</dd>
     <dt>What we left out</dt><dd>Overtime rounds and rounds without a clean feed are not counted.<ul>${report}</ul></dd>
     <dt>Limits</dt><dd>A habit is a lead, not a rule. Teams change between patches. Check the rounds on film. <a href="public-data/DATA-NOTICE.md">Data notice</a></dd>
   </dl></details>`;
