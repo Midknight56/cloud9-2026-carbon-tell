@@ -23,6 +23,8 @@ Of 1,135 casts by other teams, 12% start here.
 
 ## Try it
 
+**Live page:** <https://carbon-tell.pages.dev/> (no login). **Film, 2:54:** <https://youtu.be/mZZTntCUAhM>. **Download:** <https://github.com/Midknight56/cloud9-2026-carbon-tell/releases/latest>
+
 After a change to the source, run `npm ci` once and then `npm run build`. The compiled `web/*.js` files are checked in, so a ready copy only needs Python.
 
 ```powershell
