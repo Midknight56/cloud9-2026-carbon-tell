@@ -429,6 +429,14 @@ try {
   await link.evaluate(() => document.fonts.ready)
   assert.deepEqual(await link.evaluate(() => [document.querySelector('#op-map').value, document.querySelector('#op-side').value]), ['haven', 'defence'], 'the link opens its own map and side')
   assert.deepEqual(await link.evaluate(() => { const column = document.querySelector('.operator-detail-column').getBoundingClientRect(); return [...document.querySelectorAll('.operator-detail-column > *, .operator-detail-column table')].filter((part) => part.getBoundingClientRect().right > column.right + 1).map((part) => part.className || part.tagName) }), [], 'no part of the Operator page is wider than its column')
+  const wideTables = []
+  for (const width of [360, 375, 390, 412, 430]) {
+    await link.setViewportSize({ width, height: 844 })
+    const [table, room] = await link.evaluate(() => { const list = document.querySelector('.operator-rounds table'); return [list.scrollWidth, list.parentElement.clientWidth] })
+    if (table > room) wideTables.push(`${width}: ${table} in ${room}`)
+  }
+  assert.deepEqual(wideTables, [], 'the table of Operator rounds fits a phone')
+  await link.setViewportSize({ width: 390, height: 844 })
   await link.goto('about:blank')
   await link.goto(`${url}/#team=cloud9-gc&patch=13.02`)
   await link.waitForSelector('figure#map-panel svg')

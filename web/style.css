@@ -377,3 +377,10 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
 
 /* A line break never parts a count such as "8 of 13". */
 .keep { white-space: nowrap; }
+
+/* On a phone the table of Operator rounds needs the full width of its card. */
+@media screen and (min-width: 380px) and (max-width: 679px) {
+  .operator-rounds { padding-inline: 10px; }
+  .operator-rounds th, .operator-rounds td { padding-inline: 3px; }
+}
+@media screen and (max-width: 379px) { .operator-rounds table { font-size: .66rem; } }
