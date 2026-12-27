@@ -2,7 +2,7 @@
 
 In 2024, at VCT Americas, the VALORANT team NRG lost to Leviatán on both maps and won only eight rounds. NRG had practiced a push through its own smoke. Leviatán read it and punished it. A reporter asked NRG's head coach, Chet Singh, what went wrong. "It just kind of felt like they knew everything," he said. For the next days, he wanted his team to look at itself first. ([Strafe interview with Chet Singh](https://www.strafe.com/news/read/nrg-chet-talks-about-the-loss-to-leviatan-we-kind-of-got-exploited))
 
-Carbon Tell is for VALORANT coaches and analysts. It draws its maps from the player positions in 13,659 real rounds and shows where a team starts each ability. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
+Carbon Tell is for VALORANT coaches and analysts. It draws its maps from the player positions in 13,659 real rounds and shows where a team starts the abilities it repeats. See what your next opponent will read about you. Then read them the same way. It is built with PyCharm, WebStorm, JetBrains Air and the Junie coding agent.
 
 ![A real habit of Cloud9 GC on the Lotus map](docs/evidence/0.5.0/main-screen-1920.png)
 

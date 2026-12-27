@@ -509,7 +509,7 @@ try {
   await fs.writeFile(`${folder}/accessibility.json`, JSON.stringify(axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 1))
   assert.deepEqual(axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), [])
   assert.deepEqual(errors, [])
-  console.log('Carbon Tell flows passed: default finding, scout an opponent, our own habits and Vary it, map click, filters, Operator lens, print sheet, broken hash, data failure, three phone widths, accessibility')
+  console.log('Carbon Tell flows passed: default finding, scout an opponent, our own habits and Vary it, map click, filters, Operator lens, print sheet, broken hash, data failure, four phone widths, accessibility')
 } finally {
   await browser?.close()
   run.kill()
