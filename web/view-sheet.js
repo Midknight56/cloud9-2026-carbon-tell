@@ -14,7 +14,7 @@ function utilityPlan(card, names, state) {
     try {
         const { plan } = allocate(counts, choices, 4, state.manual);
         const note = Object.keys(state.manual).length ? '' : planNote(plan, labels);
-        return `Vary it: where to start the next four.\n${planText(plan, labels)}${note && `\n${note}`}`;
+        return `Vary ${title(card.agent)}'s ${card.abilityName}: where to start the next four.\n${planText(plan, labels)}${note && `\n${note}`}`;
     }
     catch (error) {
         if (error instanceof RangeError)

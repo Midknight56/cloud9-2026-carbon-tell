@@ -393,6 +393,33 @@ try {
     await hand.close()
   }
 
+  // The finding is a poster on the first visit. With another team on the screen it is one small line, so the picked team leads.
+  for (const [width, height] of [[411, 629], [1440, 950]]) {
+    const view = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await view.goto(url)
+    await view.waitForSelector('figure#map-panel svg')
+    await view.evaluate(() => document.fonts.ready)
+    const look = () => view.evaluate(() => ({ lead: Math.round(document.querySelector('#lead').getBoundingClientRect().height), type: parseFloat(getComputedStyle(document.querySelector('.finding')).fontSize), poster: Boolean(document.querySelector('.poster-num')), picks: document.querySelectorAll('.finding-pick').length, card: parseFloat(getComputedStyle(document.querySelector('.card-detail h2')).fontSize) }))
+    const first = await look()
+    assert.ok(first.poster && first.picks === 3, `the first visit at ${width} shows the poster and three more findings`)
+    await view.evaluate(() => scrollBy(0, document.querySelector('#team').getBoundingClientRect().top - 100))
+    const menuTop = () => view.$eval('#team', (menu) => Math.round(menu.getBoundingClientRect().top))
+    const before = await menuTop()
+    await view.selectOption('#team', 'sentinels')
+    await view.waitForFunction(() => document.querySelector('.card-detail h2')?.textContent.includes('Sentinels'))
+    const small = await look()
+    assert.ok(!small.poster && small.picks === 0 && small.lead < first.lead / 2 && small.type < small.card, `at ${width} the picked team leads: ${JSON.stringify([first, small])}`)
+    const moved = await menuTop() - before
+    assert.ok(Math.abs(moved) <= 1 || await view.evaluate(() => scrollY) === 0, `at ${width} the team menu stays under the finger (moved ${moved})`)
+    await view.goto('about:blank')
+    await view.goto(url)
+    await view.waitForSelector('#finding-1')
+    await view.locator('#finding-1').press('Enter')
+    await view.waitForFunction(() => !document.querySelector('#finding-1'))
+    assert.equal(await view.evaluate(() => document.activeElement.id), 'team', 'the keyboard goes on at the team menu')
+    await view.close()
+  }
+
   // A tap shows what it changed. On a phone the findings and the filters stand above the map, and on every screen the card list stands below it.
   const unseen = []
   for (const [width, height] of [[360, 640], [411, 629], [741, 275], [1366, 768], [1440, 950]]) {

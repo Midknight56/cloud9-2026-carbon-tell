@@ -125,6 +125,11 @@ select option { color: var(--ink); background: var(--carbon); }
 .finding-picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .finding-pick { flex: 1 1 280px; min-width: 0; padding: 10px 14px; border-color: #4a372c; background: var(--panel); text-align: left; font-size: .88rem; font-weight: 600; letter-spacing: 0; }
 
+/* the finding once another team is picked: one line */
+.lead.is-small { padding-block: 8px; }
+.is-small .lead-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.is-small .finding { max-width: none; font-size: 1.15rem; }
+
 /* controls */
 .controls { display: grid; gap: 14px; padding: 16px 18px; border-radius: 12px; background: var(--carbon); }
 .team-controls, .card-filters, .more-filter-grid {
@@ -324,10 +329,11 @@ footer { max-width: 1920px; margin: 0 auto; padding: 8px clamp(14px, 1.8vw, 32px
 .top { padding-block: 10px; }
 .data-line { flex-basis: auto; order: 3; margin-left: 0; }
 .tagline { flex: 1 1 200px; }
-.lead { margin-block: 12px; padding: 14px clamp(18px, 2.2vw, 32px); }
+.lead:not(.is-small) { padding: 14px clamp(18px, 2.2vw, 32px); }
+.lead { margin-block: 12px; }
 .poster-num b { font-size: clamp(72px, 7.4vw, 140px); }
 .poster-num i { font-size: clamp(32px, 3.2vw, 60px); }
-.finding { font-size: clamp(1.35rem, 2vw, 2.3rem); max-width: 52ch; }
+.lead:not(.is-small) .finding { font-size: clamp(1.35rem, 2vw, 2.3rem); max-width: 52ch; }
 .finding-pick { padding: 8px 12px; font-size: .82rem; }
 .lead-body { gap: 8px; }
 .print-button { min-height: 38px; margin-top: 12px; padding-block: 5px; }

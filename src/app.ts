@@ -187,6 +187,10 @@ function render(source?: HTMLElement) {
 
   const leadHeadline = featured(indexData)[0]?.headline ?? ''
   const leadPercent = /\((\d+)%\)/.exec(leadHeadline)?.[1] ?? ''
+  // With another team on the screen the poster becomes one line. The controls under it stay where they are.
+  const small = state.slug !== featured(indexData)[0]?.slug
+  const controlsTop = () => root.querySelector('.controls')?.getBoundingClientRect().top
+  const topBefore = controlsTop()
   root.innerHTML = `<header class="top">
       <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M12 24L20 12L28 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg> <span>Carbon Tell</span></div>
       <p class="tagline">See what your next opponent will read about you. Then read them the same way.</p>
@@ -197,14 +201,14 @@ function render(source?: HTMLElement) {
       <button id="print" class="print-button">Print this page as a sheet</button>
       <p class="data-line">${esc(indexData.counts.rounds.toLocaleString('en-US'))} rounds · ${esc(indexData.counts.series.toLocaleString('en-US'))} series · ${esc(indexData.counts.teams.toLocaleString('en-US'))} teams</p>
     </header>
-    <section id="lead" class="lead" aria-labelledby="finding-heading">
-      ${leadPercent ? `<div class="poster-num" aria-hidden="true"><b>${esc(leadPercent)}</b><i>%</i></div>` : ''}
+    <section id="lead" class="lead${small ? ' is-small' : ''}" aria-labelledby="finding-heading">
+      ${leadPercent && !small ? `<div class="poster-num" aria-hidden="true"><b>${esc(leadPercent)}</b><i>%</i></div>` : ''}
       <div class="lead-body">
       <p class="lead-label">A finding from the data</p>
       <h1 id="finding-heading" class="finding">${keepWhole(esc(leadHeadline))}</h1>
-      <div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) =>
+      ${small ? '' : `<div class="finding-picks">${featured(indexData).slice(1, 4).map((item, index) =>
         `<button class="finding-pick" id="finding-${index + 1}" data-i="${index + 1}">${keepWhole(esc(item.headline))}</button>`,
-      ).join('')}</div>
+      ).join('')}</div>`}
       </div>
     </section>
     <section class="controls" aria-label="Scouting controls">
@@ -243,10 +247,12 @@ function render(source?: HTMLElement) {
   if (focusId) {
     const target = focusId === 'map' && focusTag === 'FIGURE'
       ? root.querySelector<HTMLElement>('figure#map-panel')
-      : document.getElementById(focusId)
+      : document.getElementById(focusId) ?? (focusId.startsWith('finding-') ? document.getElementById('team') : null)
     target?.focus({ preventScroll: true })
   }
   window.scrollTo(scrollX, scrollY)
+  const topAfter = controlsTop()
+  if (topBefore !== undefined && topAfter !== undefined) window.scrollTo(scrollX, window.scrollY + topAfter - topBefore)
 }
 
 function saveChange(message: string, source?: HTMLElement) {

@@ -71,7 +71,7 @@ test('a filter that leaves no round hides every line about all rounds', () => {
   for (const line of [/Solid:/, /Other teams|No other team/, /We recorded this ability/, /id="vary"/, /class="stat-tiles"/, /Next spots/]) assert.doesNotMatch(view, line)
   const sheet = renderSheet(state, { ...sheetContext, pickedCards: [rounds], isCloud9: true })
   assert.match(sheet, /No round matches these filters\./)
-  for (const line of [/Solid:/, /Vary it/, /<table/]) assert.doesNotMatch(sheet, line)
+  for (const line of [/Solid:/, /Vary /, /<table/]) assert.doesNotMatch(sheet, line)
 })
 
 test('a filter that leaves some rounds says which lines still count all rounds', () => {
@@ -118,7 +118,7 @@ test('print sheet says what the four starts of a plan are for', () => {
   const refs = casts.map((_, i) => [`series-${i}`, 1, 1, '2024-01-01', 'Sentinels', '9.0'])
   const card = { ...utilityCard, casts, refs, n: 5, cells: [[0, 0, 3], [1, 1, 2]] }
   const sheet = renderSheet({ lens: 'utility', card: 0, cell: null, window: 'all', manual: {} }, { ...sheetContext, pickedCards: [card], isCloud9: true })
-  assert.match(sheet, /Vary it: where to start the next four\.\nStart 1: C Lobby/)
+  assert.match(sheet, /Vary Jett&#39;s Updraft: where to start the next four\.\nStart 1: C Lobby/)
   assert.match(sheet, /A circle is where the player stood\. Its number counts the rounds, no number means one\./)
 })
 
