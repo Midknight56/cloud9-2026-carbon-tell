@@ -509,5 +509,88 @@
         "count": 1
       }
     ]
+  },
+  {
+    "local_start": "2026-12-27T14:50:18-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "060bc0f983251d82e4f2568b9f6b5d0d158b09db8724eb207a68656ac7b90de5",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "CssInvalidPropertyValue",
+        "lines": [
+          229
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          26
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "GrazieInspection",
+        "lines": [
+          74
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          62,
+          67,
+          68,
+          74,
+          116,
+          129,
+          136,
+          146,
+          158,
+          229,
+          237,
+          238,
+          239
+        ],
+        "count": 14
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          80,
+          84,
+          149,
+          202,
+          203,
+          222
+        ],
+        "count": 6
+      },
+      {
+        "inspection": "JSUnusedGlobalSymbols",
+        "lines": [
+          460
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "TrivialIfJS",
+        "lines": [
+          301
+        ],
+        "count": 1
+      }
+    ]
   }
 ]
